@@ -12,6 +12,7 @@ try {
   const desktop = await browser.newPage({
     viewport: { width: 1440, height: 1100 },
     deviceScaleFactor: 1,
+    reducedMotion: "reduce",
   });
   await desktop.goto(baseURL, { waitUntil: "networkidle" });
   await desktop.evaluate(() => document.fonts.ready);
@@ -24,6 +25,7 @@ try {
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
+    reducedMotion: "reduce",
   });
   await page.goto(baseURL, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);

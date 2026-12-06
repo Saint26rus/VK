@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type CSSProperties,
+} from "react";
 import {
   ArrowDownToLine,
   ArrowLeft,
@@ -39,6 +45,7 @@ import {
   type Category,
 } from "@/lib/catalog";
 import HelpContent from "./help";
+import { useStoreMotion } from "./use-store-motion";
 
 type DemoOrder = {
   id: string;
@@ -125,6 +132,9 @@ function Empty({
 
 export default function Store() {
   const path = usePathname();
+  const sceneRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  useStoreMotion(sceneRef, headerRef, path);
   const searchParams = useSearchParams();
   const requestedCategory = searchParams.get("category");
   const router = useRouter();
@@ -269,7 +279,7 @@ export default function Store() {
   function HomeContent() {
     return (
       <>
-        <section className="hero">
+        <section className="hero" data-reveal>
           <div className="hero-copy">
             <span className="hero-eyebrow">
               <span /> МАЛЕНЬКИЕ ИКОНКИ. БОЛЬШИЕ ВОЗМОЖНОСТИ.
@@ -317,7 +327,11 @@ export default function Store() {
             <Sparkles className="hero-sparkle" size={32} />
           </div>
         </section>
-        <section className="benefits" aria-label="Как устроен магазин">
+        <section
+          className="benefits"
+          aria-label="Как устроен магазин"
+          data-reveal
+        >
           <div>
             <span className="benefit-icon">
               <Compass />
@@ -347,7 +361,7 @@ export default function Store() {
           </div>
         </section>
         <div className="home-columns">
-          <section className="panel popular-panel">
+          <section className="panel popular-panel" data-reveal>
             <div className="section-head">
               <div>
                 <span className="eyebrow">НА КАЖДЫЙ ДЕНЬ</span>
@@ -366,7 +380,7 @@ export default function Store() {
               Демонстрационные позиции и цены на услугу установки.
             </p>
           </section>
-          <aside className="discovery-card">
+          <aside className="discovery-card" data-reveal>
             <div className="discovery-top">
               <span className="eyebrow">СОБРАЛИ ДЛЯ ВАС</span>
               <span className="tiny-arrow">
@@ -403,6 +417,8 @@ export default function Store() {
                 href={`/catalog?category=${encodeURIComponent(value)}`}
                 key={value}
                 className={`category-tile category-${i}`}
+                data-reveal
+                style={{ "--reveal-delay": `${i * 40}ms` } as CSSProperties}
               >
                 <CategoryIcon value={value} />
                 <span>{value}</span>
@@ -411,7 +427,7 @@ export default function Store() {
             ))}
           </div>
         </section>
-        <section className="help-banner">
+        <section className="help-banner" data-reveal>
           <span className="help-banner-icon">
             <ListChecks />
           </span>
@@ -475,8 +491,15 @@ export default function Store() {
         </div>
         {filtered.length ? (
           <div className="catalog-grid">
-            {filtered.map((app) => (
-              <article className="catalog-card" key={app.id}>
+            {filtered.map((app, index) => (
+              <article
+                className="catalog-card"
+                key={app.id}
+                data-reveal
+                style={
+                  { "--reveal-delay": `${(index % 4) * 40}ms` } as CSSProperties
+                }
+              >
                 <Link href={`/apps/${app.id}`} className="catalog-card-link">
                   <div className="catalog-card-top">
                     <AppIcon app={app} />
@@ -578,7 +601,7 @@ export default function Store() {
               </div>
             </section>
           </section>
-          <aside className="purchase-panel panel">
+          <aside className="purchase-panel panel" data-reveal>
             <span className="small-label">УСЛУГА УСТАНОВКИ</span>
             <div className="purchase-price">
               {money(app.price)}
@@ -634,7 +657,7 @@ export default function Store() {
         ) : selected.length ? (
           <div className="checkout-grid">
             <section>
-              <div className="panel order-items">
+              <div className="panel order-items" data-reveal>
                 {selected.map((app) => (
                   <div className="order-line" key={app.id}>
                     <AppIcon app={app} />
@@ -681,7 +704,7 @@ export default function Store() {
                 </p>
               </div>
             </section>
-            <aside className="panel checkout-summary">
+            <aside className="panel checkout-summary" data-reveal>
               <h2>Итого</h2>
               <div className="summary-line">
                 <span>Приложения</span>
@@ -1012,7 +1035,7 @@ export default function Store() {
         <span>— демонстрация магазина, реальные покупки пока недоступны</span>
         <span className="demo-dot" /> Прототип
       </div>
-      <header className="site-header">
+      <header className="site-header" ref={headerRef}>
         <div className="header-inner">
           <Link href="/" aria-label="applo — главная" className="wordmark">
             applo
@@ -1052,7 +1075,7 @@ export default function Store() {
           </div>
         </div>
       </header>
-      <main className="main-container" id="main">
+      <main className="main-container" id="main" ref={sceneRef}>
         {storageError && (
           <p className="storage-warning" role="alert">
             Возникла проблема с данными браузера. Проверьте заказ; сохранение
