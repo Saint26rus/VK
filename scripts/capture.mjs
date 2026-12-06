@@ -1,0 +1,88 @@
+import { chromium } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+
+const baseURL = process.env.BASE_URL || "http://127.0.0.1:3000";
+const output = "docs/design";
+await mkdir(output, { recursive: true });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+});
+try {
+  const desktop = await browser.newPage({
+    viewport: { width: 1440, height: 1100 },
+    deviceScaleFactor: 1,
+  });
+  await desktop.goto(baseURL, { waitUntil: "networkidle" });
+  await desktop.evaluate(() => document.fonts.ready);
+  await desktop.screenshot({
+    path: `${output}/01-home-desktop.png`,
+    fullPage: true,
+  });
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  await page.goto(baseURL, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${output}/01-home-mobile.png` });
+  for (const [name, path] of [
+    ["02-catalog", "/catalog"],
+    ["03-app", "/apps/sber"],
+  ]) {
+    await page.goto(baseURL + path, { waitUntil: "networkidle" });
+    await page.screenshot({
+      path: `${output}/${name}-mobile.png`,
+      fullPage: true,
+    });
+  }
+  await page.evaluate(() => {
+    localStorage.setItem("applo.cart.v1", JSON.stringify(["sber", "alfa"]));
+    localStorage.setItem(
+      "applo.demo-orders.v1",
+      JSON.stringify([
+        {
+          id: "DEMO-PREVIEW",
+          createdAt: "2026-12-06T12:00:00Z",
+          appIds: ["sber", "alfa"],
+          progress: { sber: 1, alfa: 0 },
+        },
+      ]),
+    );
+  });
+  for (const [name, path] of [
+    ["04-checkout", "/checkout"],
+    ["05-orders", "/orders"],
+    ["06-guide", "/guide/DEMO-PREVIEW/sber"],
+    ["07-help", "/help"],
+  ]) {
+    await page.goto(baseURL + path, { waitUntil: "networkidle" });
+    await page.screenshot({
+      path: `${output}/${name}-mobile.png`,
+      fullPage: true,
+    });
+  }
+  const demoState = await page.evaluate(() => ({
+    cart: localStorage.getItem("applo.cart.v1"),
+    orders: localStorage.getItem("applo.demo-orders.v1"),
+  }));
+  await desktop.evaluate((state) => {
+    localStorage.setItem("applo.cart.v1", state.cart || "[]");
+    localStorage.setItem("applo.demo-orders.v1", state.orders || "[]");
+  }, demoState);
+  for (const [name, path] of [
+    ["04-checkout", "/checkout"],
+    ["06-guide", "/guide/DEMO-PREVIEW/sber"],
+  ]) {
+    await desktop.goto(baseURL + path, { waitUntil: "networkidle" });
+    await desktop.screenshot({
+      path: `${output}/${name}-desktop.png`,
+      fullPage: true,
+    });
+  }
+  console.log("Captured 10 screens in docs/design.");
+} finally {
+  await browser.close();
+}
