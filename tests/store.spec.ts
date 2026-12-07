@@ -257,7 +257,7 @@ test("category deep links react to query navigation and a plain catalog resets t
     page.getByRole("heading", { name: "Ритм", exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("link", { name: "applo — главная", exact: true })
+    .getByRole("link", { name: "Тапли — главная", exact: true })
     .click();
   await page.getByRole("link", { name: "Весь каталог", exact: false }).click();
   await expect(page).toHaveURL(/\/catalog$/);

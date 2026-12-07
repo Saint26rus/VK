@@ -282,17 +282,18 @@ export default function Store() {
         <section className="hero" data-reveal>
           <div className="hero-copy">
             <span className="hero-eyebrow">
-              <span /> МАЛЕНЬКИЕ ИКОНКИ. БОЛЬШИЕ ВОЗМОЖНОСТИ.
+              <span /> ПРИЛОЖЕНИЯ ДЛЯ ВАШЕГО IPHONE
             </span>
             <h1>
-              Ваш iPhone.
+              Нужные приложения
               <br />
-              Снова <span>всё под рукой.</span>
+              <span>— под рукой.</span>
             </h1>
             <p>
-              Нужные приложения в одном месте.
+              Тапли — приложения для вашего iPhone в одном месте.
               <br />
-              Выбирайте, оформляйте и устанавливайте по шагам.
+              Находите нужное в удобном каталоге, оформляйте заказ и
+              устанавливайте по понятной пошаговой инструкции.
             </p>
             <Link className="button button-primary" href="/catalog">
               Найти приложение <ArrowRight size={18} />
@@ -1031,14 +1032,14 @@ export default function Store() {
   return (
     <>
       <div className="demo-strip">
-        Знакомьтесь, applo{" "}
+        Знакомьтесь, Тапли{" "}
         <span>— демонстрация магазина, реальные покупки пока недоступны</span>
         <span className="demo-dot" /> Прототип
       </div>
       <header className="site-header" ref={headerRef}>
         <div className="header-inner">
-          <Link href="/" aria-label="applo — главная" className="wordmark">
-            applo
+          <Link href="/" aria-label="Тапли — главная" className="wordmark">
+            tapli
             <span />
           </Link>
           <nav className="desktop-nav" aria-label="Основная навигация">
@@ -1087,13 +1088,13 @@ export default function Store() {
       <footer className="site-footer">
         <div>
           <Link className="wordmark" href="/">
-            applo
+            tapli
             <span />
           </Link>
           <p>
-            Маленькие приложения.
+            Больше возможностей
             <br />
-            Больше возможностей.
+            для вашего iPhone.
           </p>
         </div>
         <div>

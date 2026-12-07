@@ -3,11 +3,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "applo — приложения для вашего iPhone",
-    template: "%s · applo",
+    default: "Тапли · Нужные приложения — под рукой",
+    template: "%s · Тапли",
   },
   description:
-    "Демонстрация магазина приложений для iPhone: каталог, оформление заказа и пошаговые инструкции.",
+    "Тапли — приложения для вашего iPhone в одном месте. Находите нужное в удобном каталоге, оформляйте заказ и устанавливайте по понятной пошаговой инструкции.",
   robots: { index: false, follow: false },
 };
 export default function RootLayout({

@@ -126,7 +126,7 @@ test("reduced motion keeps content visible and the purchase path usable", async 
     ).toBe(true);
   }
   await page
-    .getByRole("link", { name: "applo — главная", exact: true })
+    .getByRole("link", { name: "Тапли — главная", exact: true })
     .click();
   await page
     .getByRole("link", { name: "Найти приложение", exact: true })

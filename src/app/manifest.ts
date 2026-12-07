@@ -2,9 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "applo — приложения для iPhone",
-    short_name: "applo",
-    description: "Демонстрация магазина приложений для iPhone",
+    name: "Тапли",
+    short_name: "tapli",
+    description:
+      "Тапли — приложения для вашего iPhone в одном месте. Находите нужное в удобном каталоге, оформляйте заказ и устанавливайте по понятной пошаговой инструкции.",
     start_url: "/",
     display: "standalone",
     background_color: "#f8f9fc",
