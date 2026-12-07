@@ -84,7 +84,27 @@ try {
       fullPage: true,
     });
   }
-  console.log("Captured 10 screens in docs/design.");
+  await desktop.goto(baseURL + "/trial?app=tbank", {
+    waitUntil: "networkidle",
+  });
+  await desktop.getByRole("checkbox").check();
+  await desktop.screenshot({
+    path: `${output}/10-trial-choice-desktop.png`,
+    fullPage: true,
+  });
+  await page.goto(baseURL + "/trial?app=tbank", { waitUntil: "networkidle" });
+  await page.getByRole("checkbox").check();
+  await page.locator(".trial-summary").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${output}/10-trial-summary-mobile.png` });
+  await desktop
+    .getByRole("button", { name: "Оформить пробный демозаказ" })
+    .click();
+  await desktop.getByText("Бесплатно · 0 ₽", { exact: true }).waitFor();
+  await desktop.screenshot({
+    path: `${output}/11-trial-order-desktop.png`,
+    fullPage: true,
+  });
+  console.log("Captured 13 screens in docs/design.");
 } finally {
   await browser.close();
 }

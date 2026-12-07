@@ -20,6 +20,7 @@ import {
   Compass,
   CreditCard,
   Grid2X2,
+  Gift,
   Headphones,
   Heart,
   Home,
@@ -46,15 +47,19 @@ import {
 } from "@/lib/catalog";
 import HelpContent from "./help";
 import { useStoreMotion } from "./use-store-motion";
+import TrialPicker, { type DemoTrial } from "./trial-picker";
 
 type DemoOrder = {
   id: string;
   createdAt: string;
   appIds: string[];
   progress: Record<string, number>;
+  kind?: "standard" | "trial";
+  total?: number;
 };
 const CART_KEY = "applo.cart.v1";
 const ORDERS_KEY = "applo.demo-orders.v1";
+const TRIAL_KEY = "tapli.trial.v1";
 const nav = [
   { href: "/", label: "Главная", icon: Home },
   { href: "/catalog", label: "Каталог", icon: Grid2X2 },
@@ -137,6 +142,7 @@ export default function Store() {
   useStoreMotion(sceneRef, headerRef, path);
   const searchParams = useSearchParams();
   const requestedCategory = searchParams.get("category");
+  const requestedTrialApp = searchParams.get("app");
   const router = useRouter();
   const [cart, setCart] = useState<string[]>([]);
   const [orders, setOrders] = useState<DemoOrder[]>([]);
@@ -146,7 +152,11 @@ export default function Store() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category>("Все");
   const [agreed, setAgreed] = useState(false);
+  const [trial, setTrial] = useState<DemoTrial | null>(null);
+  const [trialChoice, setTrialChoice] = useState<string | null>(null);
+  const [trialAgreed, setTrialAgreed] = useState(false);
   useEffect(() => {
+    let restoredOrders: DemoOrder[] = [];
     try {
       const savedCart: unknown = JSON.parse(
         localStorage.getItem(CART_KEY) || "[]",
@@ -166,30 +176,63 @@ export default function Store() {
       const savedOrders: unknown = JSON.parse(
         localStorage.getItem(ORDERS_KEY) || "[]",
       );
-      if (Array.isArray(savedOrders))
-        setOrders(
-          savedOrders.filter((value): value is DemoOrder => {
-            if (!value || typeof value !== "object") return false;
-            const o = value as Partial<DemoOrder>;
-            return (
-              typeof o.id === "string" &&
-              /^[a-zA-Z0-9-]+$/.test(o.id) &&
-              typeof o.createdAt === "string" &&
-              !Number.isNaN(Date.parse(o.createdAt)) &&
-              Array.isArray(o.appIds) &&
-              o.appIds.length > 0 &&
-              o.appIds.every((id) => typeof id === "string" && !!findApp(id)) &&
-              !!o.progress &&
-              typeof o.progress === "object" &&
-              Object.values(o.progress).every(
-                (n) => Number.isInteger(n) && n >= 0 && n <= 3,
-              )
-            );
-          }),
-        );
+      if (Array.isArray(savedOrders)) {
+        restoredOrders = savedOrders.filter((value): value is DemoOrder => {
+          if (!value || typeof value !== "object") return false;
+          const o = value as Partial<DemoOrder>;
+          return (
+            typeof o.id === "string" &&
+            /^[a-zA-Z0-9-]+$/.test(o.id) &&
+            typeof o.createdAt === "string" &&
+            !Number.isNaN(Date.parse(o.createdAt)) &&
+            Array.isArray(o.appIds) &&
+            o.appIds.length > 0 &&
+            (o.kind === undefined ||
+              o.kind === "standard" ||
+              o.kind === "trial") &&
+            (o.kind !== "trial" || (o.appIds.length === 1 && o.total === 0)) &&
+            o.appIds.every((id) => typeof id === "string" && !!findApp(id)) &&
+            !!o.progress &&
+            typeof o.progress === "object" &&
+            Object.values(o.progress).every(
+              (n) => Number.isInteger(n) && n >= 0 && n <= 3,
+            )
+          );
+        });
+        setOrders(restoredOrders);
+      }
     } catch {
       setStorageError(true);
     }
+    let restoredTrial: DemoTrial | null = null;
+    try {
+      const value = JSON.parse(
+        localStorage.getItem(TRIAL_KEY) || "null",
+      ) as Partial<DemoTrial> | null;
+      if (
+        value &&
+        typeof value.orderId === "string" &&
+        /^[a-zA-Z0-9-]+$/.test(value.orderId) &&
+        typeof value.appId === "string" &&
+        findApp(value.appId) &&
+        typeof value.createdAt === "string" &&
+        !Number.isNaN(Date.parse(value.createdAt))
+      ) {
+        restoredTrial = value as DemoTrial;
+      }
+    } catch {
+      setStorageError(true);
+    }
+    const restoredTrialOrder = restoredOrders.find(
+      (order) => order.kind === "trial",
+    );
+    if (restoredTrialOrder)
+      restoredTrial = {
+        orderId: restoredTrialOrder.id,
+        appId: restoredTrialOrder.appIds[0],
+        createdAt: restoredTrialOrder.createdAt,
+      };
+    setTrial(restoredTrial);
     setReady(true);
   }, []);
   useEffect(() => {
@@ -197,10 +240,11 @@ export default function Store() {
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      if (trial) localStorage.setItem(TRIAL_KEY, JSON.stringify(trial));
     } catch {
       setStorageError(true);
     }
-  }, [cart, orders, ready]);
+  }, [cart, orders, trial, ready]);
   useEffect(() => {
     if (!toast) return;
     const timeout = setTimeout(() => setToast(""), 2800);
@@ -209,10 +253,25 @@ export default function Store() {
   useEffect(() => {
     setAgreed(false);
   }, [path]);
+  useEffect(() => {
+    setTrialAgreed(false);
+  }, [trialChoice, path]);
+  useEffect(() => {
+    if (path === "/trial")
+      setTrialChoice(
+        requestedTrialApp && findApp(requestedTrialApp)
+          ? requestedTrialApp
+          : null,
+      );
+  }, [path, requestedTrialApp]);
 
   const selected = cart.map(findApp).filter((app): app is CatalogApp => !!app);
   const total = selected.reduce((sum, app) => sum + app.price, 0);
   function add(app: CatalogApp) {
+    if (trial?.appId === app.id) {
+      router.push(`/guide/${trial.orderId}/${app.id}`);
+      return;
+    }
     if (cart.includes(app.id)) {
       router.push("/checkout");
       return;
@@ -224,6 +283,7 @@ export default function Store() {
     if (!agreed || !selected.length || !ready) return;
     const order: DemoOrder = {
       id: `DEMO-${crypto.randomUUID()}`,
+      kind: "standard",
       createdAt: new Date().toISOString(),
       appIds: [...cart],
       progress: Object.fromEntries(cart.map((id) => [id, 0])),
@@ -231,6 +291,64 @@ export default function Store() {
     setOrders((current) => [order, ...current]);
     setCart([]);
     router.push(`/orders/${order.id}`);
+  }
+  function createTrialOrder() {
+    const app = trialChoice && findApp(trialChoice);
+    if (
+      !ready ||
+      trial ||
+      !app ||
+      !trialAgreed ||
+      orders.some((order) => order.kind === "trial")
+    )
+      return;
+    const order: DemoOrder = {
+      id: `DEMO-TRIAL-${crypto.randomUUID()}`,
+      createdAt: new Date().toISOString(),
+      appIds: [app.id],
+      progress: { [app.id]: 0 },
+      kind: "trial",
+      total: 0,
+    };
+    setOrders((current) => [order, ...current]);
+    setTrial({ orderId: order.id, appId: app.id, createdAt: order.createdAt });
+    setCart((current) => current.filter((id) => id !== app.id));
+    router.push(`/orders/${order.id}`);
+  }
+  function renderTrialBanner(compact = false) {
+    return (
+      <section
+        className={`trial-banner ${compact ? "is-compact" : ""}`}
+        data-reveal
+      >
+        <span className="trial-banner-icon">
+          <Gift size={25} />
+        </span>
+        <div className="trial-banner-copy">
+          <span className="trial-kicker">ПОПРОБУЙТЕ ТАПЛИ</span>
+          <h2>
+            {trial
+              ? "Ваша бесплатная проба — в заказах"
+              : "Первое знакомство — за наш счёт"}
+          </h2>
+          <p>
+            {trial
+              ? "Вернитесь к выбранному приложению и продолжите по шагам."
+              : "Одно приложение на выбор бесплатно, чтобы оценить сервис до покупки."}
+          </p>
+          <small>
+            Предпросмотр предложения · реальная установка пока недоступна
+          </small>
+        </div>
+        {!trial && <span className="trial-banner-badge">0 ₽</span>}
+        <div className="trial-banner-actions">
+          <Link href="/trial" className="button button-primary">
+            {trial ? "К пробному заказу" : "Выбрать бесплатно"}
+            <ArrowRight size={17} />
+          </Link>
+        </div>
+      </section>
+    );
   }
   function progress(orderId: string, appId: string, step: number) {
     setOrders((current) =>
@@ -255,12 +373,20 @@ export default function Store() {
           className={`price-button ${cart.includes(app.id) ? "is-added" : ""}`}
           onClick={() => add(app)}
           aria-label={
-            cart.includes(app.id)
-              ? `${app.name}: перейти в заказ`
-              : `Добавить ${app.name} за ${money(app.price)}`
+            trial?.appId === app.id
+              ? `${app.name}: открыть пробную инструкцию`
+              : cart.includes(app.id)
+                ? `${app.name}: перейти в заказ`
+                : `Добавить ${app.name} за ${money(app.price)}`
           }
         >
-          {cart.includes(app.id) ? <Check size={17} /> : money(app.price)}
+          {trial?.appId === app.id ? (
+            "Открыть"
+          ) : cart.includes(app.id) ? (
+            <Check size={17} />
+          ) : (
+            money(app.price)
+          )}
         </button>
       </article>
     );
@@ -295,9 +421,15 @@ export default function Store() {
               Находите нужное в удобном каталоге, оформляйте заказ и
               устанавливайте по понятной пошаговой инструкции.
             </p>
-            <Link className="button button-primary" href="/catalog">
-              Найти приложение <ArrowRight size={18} />
-            </Link>
+            <div className="hero-actions">
+              <Link className="button button-primary" href="/catalog">
+                Найти приложение <ArrowRight size={18} />
+              </Link>
+              <Link className="button button-secondary" href="/trial">
+                {trial ? "Моя бесплатная проба" : "Попробовать бесплатно"}
+                <Gift size={17} />
+              </Link>
+            </div>
             <div className="hero-note">
               <Smartphone size={15} /> Создано для вашего iPhone
             </div>
@@ -361,6 +493,7 @@ export default function Store() {
             </span>
           </div>
         </section>
+        {renderTrialBanner()}
         <div className="home-columns">
           <section className="panel popular-panel" data-reveal>
             <div className="section-head">
@@ -460,6 +593,7 @@ export default function Store() {
             Для работы, общения и всего, что важно каждый день.
           </p>
         </div>
+        {renderTrialBanner(true)}
         <div className="catalog-toolbar">
           <label className="search-field">
             <Search size={20} />
@@ -517,7 +651,9 @@ export default function Store() {
                     className={`price-button ${cart.includes(app.id) ? "is-added" : ""}`}
                     onClick={() => add(app)}
                   >
-                    {cart.includes(app.id) ? (
+                    {trial?.appId === app.id ? (
+                      "Открыть"
+                    ) : cart.includes(app.id) ? (
                       <Check size={17} />
                     ) : (
                       money(app.price)
@@ -603,10 +739,18 @@ export default function Store() {
             </section>
           </section>
           <aside className="purchase-panel panel" data-reveal>
-            <span className="small-label">УСЛУГА УСТАНОВКИ</span>
+            <span className="small-label">
+              {trial?.appId === app.id
+                ? "ВАШ ПРОБНЫЙ ВЫБОР"
+                : "УСЛУГА УСТАНОВКИ"}
+            </span>
             <div className="purchase-price">
-              {money(app.price)}
-              <span>разовый платёж</span>
+              {trial?.appId === app.id ? "0 ₽" : money(app.price)}
+              <span>
+                {trial?.appId === app.id
+                  ? "бесплатная проба"
+                  : "разовый платёж"}
+              </span>
             </div>
             <p>Самостоятельно по пошаговой инструкции.</p>
             <div className="purchase-features">
@@ -624,9 +768,19 @@ export default function Store() {
               className="button button-primary full-width"
               onClick={() => add(app)}
             >
-              {cart.includes(app.id) ? "Перейти к заказу" : "Добавить в заказ"}
+              {trial?.appId === app.id
+                ? "К пробной инструкции"
+                : cart.includes(app.id)
+                  ? "Перейти к заказу"
+                  : "Добавить в заказ"}
               <ShoppingBag size={18} />
             </button>
+            {!trial && (
+              <Link className="trial-offer-link" href={`/trial?app=${app.id}`}>
+                <Gift size={16} /> Выбрать бесплатно для пробы{" "}
+                <ArrowRight size={15} />
+              </Link>
+            )}
             <div className="notice">
               <strong>Демонстрационная карточка</strong>
               <p>
@@ -653,6 +807,7 @@ export default function Store() {
           <h1 className="page-title">Ваш заказ</h1>
           <p className="page-lead">Нужные приложения — в одном месте.</p>
         </div>
+        {!trial && renderTrialBanner(true)}
         {!ready ? (
           <p role="status">Загружаем заказ…</p>
         ) : selected.length ? (
@@ -792,17 +947,24 @@ export default function Store() {
         ) : currentOrders.length ? (
           <div className="orders-stack">
             {currentOrders.map((order) => (
-              <section className="panel saved-order" key={order.id}>
+              <section
+                className={`panel saved-order ${order.kind === "trial" ? "trial-order" : ""}`}
+                key={order.id}
+              >
                 <div className="saved-order-head">
                   <div>
                     <strong>
-                      Демозаказ № {order.id.slice(-6).toUpperCase()}
+                      {order.kind === "trial"
+                        ? "Пробный демозаказ"
+                        : `Демозаказ № ${order.id.slice(-6).toUpperCase()}`}
                     </strong>
                     <small>
                       {new Date(order.createdAt).toLocaleDateString("ru-RU")}
                     </small>
                   </div>
-                  <span className="status-badge">Без оплаты</span>
+                  <span className="status-badge">
+                    {order.kind === "trial" ? "Бесплатно · 0 ₽" : "Без оплаты"}
+                  </span>
                 </div>
                 {order.appIds.map((id) => {
                   const app = findApp(id)!;
@@ -1003,6 +1165,20 @@ export default function Store() {
   const segments = path.split("/").filter(Boolean);
   let content: ReactNode;
   if (path === "/") content = HomeContent();
+  else if (path === "/trial")
+    content = (
+      <TrialPicker
+        apps={apps}
+        selectedId={trialChoice}
+        onSelect={setTrialChoice}
+        acknowledged={trialAgreed}
+        onAcknowledge={setTrialAgreed}
+        onConfirm={createTrialOrder}
+        ready={ready}
+        trial={trial}
+        renderIcon={(app) => <AppIcon app={app} />}
+      />
+    );
   else if (path === "/catalog") content = CatalogContent();
   else if (
     segments[0] === "apps" &&
