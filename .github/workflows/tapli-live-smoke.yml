@@ -1,0 +1,42 @@
+name: Tapli live smoke
+on:
+  push:
+    branches: [codex/tapli-live-smoke]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check published account page and disabled account API
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://applo-store-demo.onrender.com
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          fetch() {
+            curl --silent --show-error --max-time 90 --retry 1 \
+              --dump-header "$tmp/headers" --output "$tmp/body" \
+              --write-out '%{http_code}' "$base$1"
+          }
+          status=$(fetch /api/health)
+          echo "Health: HTTP $status"
+          test "$status" = 200
+          jq -e '.status == "ok" and .checkout == "disabled"' "$tmp/body" >/dev/null
+          status=$(fetch /account)
+          echo "Account page: HTTP $status"
+          test "$status" = 200
+          grep -q 'Личный кабинет' "$tmp/body"
+          status=$(fetch /api/account)
+          echo "Account API: HTTP $status"
+          test "$status" = 503
+          jq -e '.code == "AUTH_DISABLED"' "$tmp/body" >/dev/null
+          grep -qi '^cache-control:.*no-store' "$tmp/headers"
+          if grep -qi '^set-cookie:' "$tmp/headers"; then
+            echo "Unexpected session cookie"
+            exit 1
+          fi
+          echo "PASS: published account page; authentication and checkout remain disabled."
