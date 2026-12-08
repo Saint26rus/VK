@@ -39,7 +39,8 @@ function config() {
     )
       return null;
     const trialEnabled = process.env.TAPLI_TRIAL_ENABLED === "true";
-    return { url, key, origin, signupEnabled, pilotUserId, trialEnabled };
+    const pilotEnabled = process.env.TAPLI_TEST_DOWNLOAD_ENABLED === "true";
+    return { url, key, origin, signupEnabled, pilotUserId, trialEnabled, pilotEnabled };
   } catch {
     return null;
   }
@@ -87,7 +88,7 @@ async function identity(cfg: Config, token: string) {
 async function trialGateway(
   cfg: Config,
   token: string,
-  action: "catalog" | "claim" | "download",
+  action: "catalog" | "claim" | "download" | "pilot_status" | "pilot_download",
   body?: unknown,
   itemId?: string,
   method?: string,
@@ -188,6 +189,25 @@ export async function GET(request: NextRequest) {
           401,
         ),
       );
+    if (request.nextUrl.searchParams.has("test_download")) {
+      if (!cfg.pilotEnabled || request.nextUrl.searchParams.get("test_download") !== "1" ||
+          request.nextUrl.searchParams.has("download"))
+        return json({ code: "PILOT_UNAVAILABLE" }, 404);
+      if (request.headers.has("range")) return new Response(null, { status: 416, headers });
+      const result = await trialGateway(cfg, token, "pilot_download");
+      if (result.status !== 200 || result.headers.get("content-length") !== "85" ||
+          !result.headers.get("content-type")?.startsWith("text/plain"))
+        return json({ code: "PILOT_UNAVAILABLE" }, 404);
+      const bytes = await result.arrayBuffer();
+      if (bytes.byteLength !== 85)
+        return json({ code: "PILOT_UNAVAILABLE" }, 503);
+      return new Response(bytes, { headers: {
+        ...headers, "Content-Type": "text/plain; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="tapli-test.txt"',
+        "Content-Length": "85", "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+      } });
+    }
     if (request.nextUrl.searchParams.has("download"))
       return await downloadTrial(request, cfg, token);
     const [profile, orders, trial, paidHistory] = await Promise.all([
@@ -228,7 +248,17 @@ export async function GET(request: NextRequest) {
         // Do not block the rest of the account when trial service is unavailable.
       }
     }
+    let pilotDownload = false;
+    if (cfg.pilotEnabled) {
+      try {
+        const result = await trialGateway(cfg, token, "pilot_status");
+        if (result.ok) pilotDownload = (await result.json()).enabled === true;
+      } catch {
+        // Fail closed; the account remains usable.
+      }
+    }
     return json({
+      pilotDownload,
       trialEnabled: cfg.trialEnabled,
       trialEligible,
       trialApps,
