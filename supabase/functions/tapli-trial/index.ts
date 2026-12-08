@@ -57,6 +57,23 @@ Deno.serve(async (req: Request) => {
     }
     const u = new URL(req.url);
     const action = u.searchParams.get("action");
+    // Independent of the actual free-app entitlement and its production switch.
+    if ((action === "pilot_status" || action === "pilot_download") && req.method === "GET") {
+      const r = await rpc("tapli_account_download_pilot", {});
+      if (!r.ok) return json({ code: "PILOT_UNAVAILABLE" }, 503);
+      const rows = await r.json();
+      const allowed = Array.isArray(rows) && rows.length === 1;
+      if (action === "pilot_status") return json({ enabled: allowed });
+      if (!allowed) return json({ code: "PILOT_UNAVAILABLE" }, 404);
+      if (req.headers.has("range")) return new Response(null, { status: 416, headers });
+      const bytes = await reader.readPilotText(rows[0]);
+      if (!bytes) return json({ code: "PILOT_UNAVAILABLE" }, 503);
+      return new Response(bytes, { status: 200, headers: {
+        ...headers, "Content-Type": "text/plain; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="tapli-test.txt"',
+        "Content-Length": "85",
+      } });
+    }
     if (action === "catalog" && req.method === "GET") {
       const unique = new Map<string, { app_id: string; name: string; terms_version: string }>();
       for (const row of await candidates()) {
