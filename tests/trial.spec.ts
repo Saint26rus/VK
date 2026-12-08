@@ -142,3 +142,25 @@ test("live trial endpoint fails closed for an unconfigured service", async ({
   });
   expect(response.status()).toBe(503);
 });
+
+test("a previous paid purchase blocks the free offer", async ({ page }) => {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        profile: [],
+        orders: [],
+        trial: [],
+        trialEnabled: true,
+        trialEligible: false,
+        trialApps: [app],
+      },
+    }),
+  );
+  await page.goto("/account");
+  await expect(
+    page.getByText("Бесплатная проба доступна только до первой покупки."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Получить бесплатно", exact: true }),
+  ).toHaveCount(0);
+});
