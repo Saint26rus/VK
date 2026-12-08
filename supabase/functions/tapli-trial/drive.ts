@@ -117,5 +117,43 @@ export function createDriveReader(config: DriveConfig, fetcher: typeof fetch = f
     await r.body?.cancel();
     return ok;
   }
-  return { valid, inspect, open, available };
+  // Only for the isolated text diagnostic, never for approved app binaries.
+  async function readPilotText(source: {
+    folder_id: string; file_id: string; content_sha256: string;
+  }) {
+    if (source.folder_id !== config.folderId || !id.test(source.file_id) ||
+        !/^[a-f0-9]{64}$/.test(source.content_sha256)) return null;
+    const url = "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(source.file_id);
+    const meta = await get(url + "?fields=id,parents,trashed,size,sha256Checksum,mimeType,capabilities(canDownload)");
+    if (!meta.ok) return null;
+    const file = await meta.json();
+    if (file.id !== source.file_id || file.trashed !== false ||
+        !Array.isArray(file.parents) || !file.parents.includes(config.folderId) ||
+        file.mimeType !== "text/plain" || file.size !== "85" ||
+        file.sha256Checksum !== source.content_sha256 ||
+        file.capabilities?.canDownload !== true) return null;
+    const response = await get(url + "?alt=media");
+    if (response.status !== 200 || response.headers.get("content-length") !== "85" || !response.body) {
+      await response.body?.cancel();
+      return null;
+    }
+    const reader = response.body.getReader();
+    const bytes = new Uint8Array(85);
+    let offset = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (offset + value.length > bytes.length) {
+          await reader.cancel();
+          return null;
+        }
+        bytes.set(value, offset);
+        offset += value.length;
+      }
+    } finally { reader.releaseLock(); }
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), b => b.toString(16).padStart(2, "0")).join("");
+    return offset === bytes.length && hash === source.content_sha256 ? bytes : null;
+  }
+  return { valid, inspect, open, available, readPilotText };
 }
