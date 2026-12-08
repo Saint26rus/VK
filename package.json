@@ -11,6 +11,8 @@
     "test:db": "node supabase/tests/rls-smoke.mjs",
     "test:install-security": "node scripts/test-install-security.mjs",
     "test:private-db": "node supabase/tests/private-delivery-smoke.mjs",
+    "manifests:generate": "node scripts/generate-manifests.mjs",
+    "manifests:check": "node scripts/generate-manifests.mjs --check",
     "capture": "node scripts/capture.mjs",
     "format": "prettier --write src tests scripts playwright.config.ts next.config.ts",
     "format:check": "prettier --check src tests scripts playwright.config.ts next.config.ts"
