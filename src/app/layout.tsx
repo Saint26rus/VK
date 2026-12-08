@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import "./globals.css";
 import "./trial.css";
 
@@ -17,12 +16,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ru">
-      <body>
-        {children}
-        <div className="account-entry">
-          <Link href="/account">Личный кабинет</Link>
-        </div>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
