@@ -17,6 +17,13 @@ const config: NextConfig = {
           },
         ],
       },
+      {
+        source: "/api/install/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
     ];
   },
 };
