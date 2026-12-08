@@ -39,6 +39,12 @@ try {
       path: `${output}/${name}-mobile.png`,
       fullPage: true,
     });
+    if (name === "03-app") {
+      await page.locator(".purchase-panel").scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: `${output}/15-install-entry-mobile.png`,
+      });
+    }
   }
   await page.evaluate(() => {
     localStorage.setItem(

@@ -895,10 +895,18 @@ export default function Store() {
               </strong>
               <p>
                 {app.installationStatus === "preparing"
-                  ? "Проверяем установку этой версии на iPhone. Пока можно посмотреть оформление демозаказа — без оплаты и установки."
+                  ? "Ссылка на установку выдаётся отдельно. Пока доступно демооформление без оплаты."
                   : "Цена условная. Способ установки и срок доступа ещё не определены. Реальная покупка пока недоступна."}
               </p>
             </div>
+            {app.installationStatus === "preparing" && (
+              <Link
+                href={`/install/${app.id}`}
+                className="button button-secondary full-width"
+              >
+                Страница установки <ArrowRight size={17} />
+              </Link>
+            )}
             <p className="purchase-price-note">
               Цена за услугу установки и помощь. Подписки и покупки внутри
               приложения не входят.

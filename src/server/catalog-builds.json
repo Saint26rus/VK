@@ -81,7 +81,13 @@
     "hasCodeResources": true,
     "hasProvisioningProfile": false,
     "encrypted": true,
-    "manifestStatus": "metadata-read"
+    "manifestStatus": "metadata-read",
+    "ownerTestReport": {
+      "reportedAt": "2026-12-08",
+      "ownerReportedCompletion": true,
+      "homeScreenIconObserved": true,
+      "launchStatus": "awaiting-confirmation"
+    }
   },
   {
     "appId": "ps-app",
