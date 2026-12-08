@@ -22,8 +22,8 @@ jobs:
       - name: Check formatting and show proposed changes on failure
         run: |
           if ! npm run format:check; then
-            npx --no-install prettier --write src/app/account/page.tsx src/app/api/account/route.ts
-            git diff -- src/app/account/page.tsx src/app/api/account/route.ts
+            npm run format
+            git diff -- src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts
             exit 1
           fi
       - run: npm run manifests:check
