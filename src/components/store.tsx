@@ -10,7 +10,6 @@ import {
   type CSSProperties,
 } from "react";
 import {
-  ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -21,14 +20,11 @@ import {
   CreditCard,
   Grid2X2,
   Gift,
-  Headphones,
-  Heart,
   Home,
   Layers,
   ListChecks,
   MessageCircle,
   Music2,
-  Plus,
   Search,
   ShoppingBag,
   SlidersHorizontal,
@@ -47,23 +43,12 @@ import {
 } from "@/lib/catalog";
 import HelpContent from "./help";
 import { useStoreMotion } from "./use-store-motion";
-import TrialPicker, { type DemoTrial } from "./trial-picker";
 
-type DemoOrder = {
-  id: string;
-  createdAt: string;
-  appIds: string[];
-  progress: Record<string, number>;
-  kind?: "standard" | "trial";
-  total?: number;
-};
 const CART_KEY = "applo.cart.v1";
-const ORDERS_KEY = "applo.demo-orders.v1";
-const TRIAL_KEY = "tapli.trial.v1";
 const nav = [
   { href: "/", label: "Главная", icon: Home },
   { href: "/catalog", label: "Каталог", icon: Grid2X2 },
-  { href: "/orders", label: "Мои приложения", icon: Layers },
+  { href: "/account", label: "Мои приложения", icon: Layers },
   { href: "/help", label: "Помощь", icon: CircleHelp },
 ];
 
@@ -144,28 +129,21 @@ function Empty({
   );
 }
 
-export default function Store() {
+export default function Store({ accountContent }: { accountContent?: ReactNode } = {}) {
   const path = usePathname();
   const sceneRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   useStoreMotion(sceneRef, headerRef, path);
   const searchParams = useSearchParams();
   const requestedCategory = searchParams.get("category");
-  const requestedTrialApp = searchParams.get("app");
   const router = useRouter();
   const [cart, setCart] = useState<string[]>([]);
-  const [orders, setOrders] = useState<DemoOrder[]>([]);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [toast, setToast] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category>("Все");
-  const [agreed, setAgreed] = useState(false);
-  const [trial, setTrial] = useState<DemoTrial | null>(null);
-  const [trialChoice, setTrialChoice] = useState<string | null>(null);
-  const [trialAgreed, setTrialAgreed] = useState(false);
   useEffect(() => {
-    let restoredOrders: DemoOrder[] = [];
     try {
       const savedCart: unknown = JSON.parse(
         localStorage.getItem(CART_KEY) || "[]",
@@ -181,148 +159,37 @@ export default function Store() {
     } catch {
       setStorageError(true);
     }
+    // Retire only old local demonstration records, never real account data.
     try {
-      const savedOrders: unknown = JSON.parse(
-        localStorage.getItem(ORDERS_KEY) || "[]",
-      );
-      if (Array.isArray(savedOrders)) {
-        restoredOrders = savedOrders.filter((value): value is DemoOrder => {
-          if (!value || typeof value !== "object") return false;
-          const o = value as Partial<DemoOrder>;
-          return (
-            typeof o.id === "string" &&
-            /^[a-zA-Z0-9-]+$/.test(o.id) &&
-            typeof o.createdAt === "string" &&
-            !Number.isNaN(Date.parse(o.createdAt)) &&
-            Array.isArray(o.appIds) &&
-            o.appIds.length > 0 &&
-            (o.kind === undefined ||
-              o.kind === "standard" ||
-              o.kind === "trial") &&
-            (o.kind !== "trial" || (o.appIds.length === 1 && o.total === 0)) &&
-            o.appIds.every((id) => typeof id === "string" && !!findApp(id)) &&
-            !!o.progress &&
-            typeof o.progress === "object" &&
-            Object.values(o.progress).every(
-              (n) => Number.isInteger(n) && n >= 0 && n <= 3,
-            )
-          );
-        });
-        setOrders(restoredOrders);
-      }
+      localStorage.removeItem("applo.demo-orders.v1");
+      localStorage.removeItem("tapli.trial.v1");
     } catch {
       setStorageError(true);
     }
-    let restoredTrial: DemoTrial | null = null;
-    try {
-      const value = JSON.parse(
-        localStorage.getItem(TRIAL_KEY) || "null",
-      ) as Partial<DemoTrial> | null;
-      if (
-        value &&
-        typeof value.orderId === "string" &&
-        /^[a-zA-Z0-9-]+$/.test(value.orderId) &&
-        typeof value.appId === "string" &&
-        findApp(value.appId) &&
-        typeof value.createdAt === "string" &&
-        !Number.isNaN(Date.parse(value.createdAt))
-      ) {
-        restoredTrial = value as DemoTrial;
-      }
-    } catch {
-      setStorageError(true);
-    }
-    const restoredTrialOrder = restoredOrders.find(
-      (order) => order.kind === "trial",
-    );
-    if (restoredTrialOrder)
-      restoredTrial = {
-        orderId: restoredTrialOrder.id,
-        appId: restoredTrialOrder.appIds[0],
-        createdAt: restoredTrialOrder.createdAt,
-      };
-    setTrial(restoredTrial);
     setReady(true);
   }, []);
   useEffect(() => {
     if (!ready) return;
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
-      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-      if (trial) localStorage.setItem(TRIAL_KEY, JSON.stringify(trial));
     } catch {
       setStorageError(true);
     }
-  }, [cart, orders, trial, ready]);
+  }, [cart, ready]);
   useEffect(() => {
     if (!toast) return;
     const timeout = setTimeout(() => setToast(""), 2800);
     return () => clearTimeout(timeout);
   }, [toast]);
-  useEffect(() => {
-    setAgreed(false);
-  }, [path]);
-  useEffect(() => {
-    setTrialAgreed(false);
-  }, [trialChoice, path]);
-  useEffect(() => {
-    if (path === "/trial")
-      setTrialChoice(
-        requestedTrialApp && findApp(requestedTrialApp)
-          ? requestedTrialApp
-          : null,
-      );
-  }, [path, requestedTrialApp]);
-
   const selected = cart.map(findApp).filter((app): app is CatalogApp => !!app);
   const total = selected.reduce((sum, app) => sum + app.price, 0);
   function add(app: CatalogApp) {
-    if (trial?.appId === app.id) {
-      router.push(`/guide/${trial.orderId}/${app.id}`);
-      return;
-    }
     if (cart.includes(app.id)) {
       router.push("/checkout");
       return;
     }
     setCart((current) => [...current, app.id]);
     setToast(`${app.name} добавлено в заказ`);
-  }
-  function createDemoOrder() {
-    if (!agreed || !selected.length || !ready) return;
-    const order: DemoOrder = {
-      id: `DEMO-${crypto.randomUUID()}`,
-      kind: "standard",
-      createdAt: new Date().toISOString(),
-      appIds: [...cart],
-      progress: Object.fromEntries(cart.map((id) => [id, 0])),
-    };
-    setOrders((current) => [order, ...current]);
-    setCart([]);
-    router.push(`/orders/${order.id}`);
-  }
-  function createTrialOrder() {
-    const app = trialChoice && findApp(trialChoice);
-    if (
-      !ready ||
-      trial ||
-      !app ||
-      !trialAgreed ||
-      orders.some((order) => order.kind === "trial")
-    )
-      return;
-    const order: DemoOrder = {
-      id: `DEMO-TRIAL-${crypto.randomUUID()}`,
-      createdAt: new Date().toISOString(),
-      appIds: [app.id],
-      progress: { [app.id]: 0 },
-      kind: "trial",
-      total: 0,
-    };
-    setOrders((current) => [order, ...current]);
-    setTrial({ orderId: order.id, appId: app.id, createdAt: order.createdAt });
-    setCart((current) => current.filter((id) => id !== app.id));
-    router.push(`/orders/${order.id}`);
   }
   function renderTrialBanner(compact = false) {
     return (
@@ -335,37 +202,18 @@ export default function Store() {
         </span>
         <div className="trial-banner-copy">
           <span className="trial-kicker">ПОПРОБУЙТЕ ТАПЛИ</span>
-          <h2>
-            {trial
-              ? "Ваша бесплатная проба — в заказах"
-              : "Первое знакомство — за наш счёт"}
-          </h2>
-          <p>
-            {trial
-              ? "Вернитесь к выбранному приложению и продолжите по шагам."
-              : "Одно приложение на выбор бесплатно, чтобы оценить сервис до покупки."}
-          </p>
-          <small>
-            Предпросмотр предложения · реальная установка пока недоступна
-          </small>
+          <h2>Первое знакомство — за наш счёт</h2>
+          <p>Одно разрешённое приложение бесплатно на аккаунт.</p>
+          <small>Доступность и право на получение проверяются в личном кабинете.</small>
         </div>
-        {!trial && <span className="trial-banner-badge">0 ₽</span>}
+        <span className="trial-banner-badge">0 ₽</span>
         <div className="trial-banner-actions">
-          <Link href="/trial" className="button button-primary">
-            {trial ? "К пробному заказу" : "Выбрать бесплатно"}
+          <Link href="/account" className="button button-primary">
+            Выбрать бесплатно
             <ArrowRight size={17} />
           </Link>
         </div>
       </section>
-    );
-  }
-  function progress(orderId: string, appId: string, step: number) {
-    setOrders((current) =>
-      current.map((order) =>
-        order.id === orderId
-          ? { ...order, progress: { ...order.progress, [appId]: step } }
-          : order,
-      ),
     );
   }
   function AppRow({ app }: { app: CatalogApp }) {
@@ -384,16 +232,12 @@ export default function Store() {
           className={`price-button ${cart.includes(app.id) ? "is-added" : ""}`}
           onClick={() => add(app)}
           aria-label={
-            trial?.appId === app.id
-              ? `${app.name}: открыть пробную инструкцию`
-              : cart.includes(app.id)
+            cart.includes(app.id)
                 ? `${app.name}: перейти в заказ`
                 : `Добавить ${app.name} за ${money(app.price)}`
           }
         >
-          {trial?.appId === app.id ? (
-            "Открыть"
-          ) : cart.includes(app.id) ? (
+          {cart.includes(app.id) ? (
             <Check size={17} />
           ) : (
             money(app.price)
@@ -456,7 +300,7 @@ export default function Store() {
                 Найти приложение <ArrowRight size={18} />
               </Link>
               <Link className="button button-secondary" href="/trial">
-                {trial ? "Моя бесплатная проба" : "Попробовать бесплатно"}
+                Попробовать бесплатно
                 <Gift size={17} />
               </Link>
             </div>
@@ -724,16 +568,12 @@ export default function Store() {
                             className={`price-button ${cart.includes(app.id) ? "is-added" : ""}`}
                             onClick={() => add(app)}
                             aria-label={
-                              trial?.appId === app.id
-                                ? `${app.name}: открыть пробную инструкцию`
-                                : cart.includes(app.id)
+                              cart.includes(app.id)
                                   ? `${app.name}: перейти в заказ`
                                   : `Добавить ${app.name} за ${money(app.price)}`
                             }
                           >
-                            {trial?.appId === app.id ? (
-                              "Открыть"
-                            ) : cart.includes(app.id) ? (
+                            {cart.includes(app.id) ? (
                               <Check size={17} />
                             ) : (
                               money(app.price)
@@ -846,16 +686,12 @@ export default function Store() {
           </section>
           <aside className="purchase-panel panel" data-reveal>
             <span className="small-label">
-              {trial?.appId === app.id
-                ? "ВАШ ПРОБНЫЙ ВЫБОР"
-                : "УСЛУГА УСТАНОВКИ"}
+              УСЛУГА УСТАНОВКИ
             </span>
             <div className="purchase-price">
-              {trial?.appId === app.id ? "0 ₽" : money(app.price)}
+              {money(app.price)}
               <span>
-                {trial?.appId === app.id
-                  ? "бесплатная проба"
-                  : "разовый платёж"}
+                разовый платёж
               </span>
             </div>
             <p>Самостоятельно по пошаговой инструкции.</p>
@@ -874,19 +710,15 @@ export default function Store() {
               className="button button-primary full-width"
               onClick={() => add(app)}
             >
-              {trial?.appId === app.id
-                ? "К пробной инструкции"
-                : cart.includes(app.id)
+              {cart.includes(app.id)
                   ? "Перейти к заказу"
                   : "Добавить в заказ"}
               <ShoppingBag size={18} />
             </button>
-            {!trial && (
-              <Link className="trial-offer-link" href={`/trial?app=${app.id}`}>
+            <Link className="trial-offer-link" href="/account">
                 <Gift size={16} /> Выбрать бесплатно для пробы{" "}
                 <ArrowRight size={15} />
               </Link>
-            )}
             <div className="notice">
               <strong>
                 {app.installationStatus === "preparing"
@@ -895,7 +727,7 @@ export default function Store() {
               </strong>
               <p>
                 {app.installationStatus === "preparing"
-                  ? "Ссылка на установку выдаётся отдельно. Пока доступно демооформление без оплаты."
+                  ? "Ссылка на установку выдаётся отдельно. Выдача пока закрыта."
                   : "Цена условная. Способ установки и срок доступа ещё не определены. Реальная покупка пока недоступна."}
               </p>
             </div>
@@ -930,7 +762,7 @@ export default function Store() {
           <h1 className="page-title">Ваш заказ</h1>
           <p className="page-lead">Нужные приложения — в одном месте.</p>
         </div>
-        {!trial && renderTrialBanner(true)}
+        {renderTrialBanner(true)}
         {!ready ? (
           <p role="status">Загружаем заказ…</p>
         ) : selected.length ? (
@@ -1002,31 +834,19 @@ export default function Store() {
                 <div>
                   <strong>Оплата пока отключена</strong>
                   <p>
-                    Можно пройти демонстрацию оформления. Деньги не списываются.
+                    Покупки пока недоступны. Выбранные приложения остаются в корзине.
                   </p>
                 </div>
               </div>
-              <label className="agreement">
-                <input
-                  type="checkbox"
-                  checked={agreed}
-                  onChange={(e) => setAgreed(e.target.checked)}
-                />
-                <span>
-                  Понимаю, что создаю демонстрационный заказ без оплаты и
-                  реальной установки.
-                </span>
-              </label>
               <button
                 className="button button-primary full-width"
-                disabled={!agreed || !ready}
-                onClick={createDemoOrder}
+                disabled
               >
-                Создать демозаказ <ArrowRight size={17} />
+                Оформление пока недоступно
               </button>
-              <p className="summary-note">
-                Пример сохранится только в этом браузере.
-              </p>
+              <Link href="/account" className="text-link">
+                Перейти в личный кабинет <ArrowRight size={17} />
+              </Link>
             </aside>
           </div>
         ) : (
@@ -1043,237 +863,6 @@ export default function Store() {
       </>
     );
   }
-  function OrdersContent({ orderId }: { orderId?: string }) {
-    const currentOrders = orderId
-      ? orders.filter((o) => o.id === orderId)
-      : orders;
-    return (
-      <>
-        {orderId && (
-          <Link href="/orders" className="back-link">
-            <ArrowLeft size={17} /> Все заказы
-          </Link>
-        )}
-        <div className="page-heading">
-          <span className="eyebrow">ВСЁ ВАШЕ — ЗДЕСЬ</span>
-          <h1 className="page-title">
-            {orderId ? "Заказ создан" : "Мои приложения"}
-          </h1>
-          <p className="page-lead">
-            {orderId
-              ? "Демонстрация оформления завершена. Посмотрите, как устроена инструкция."
-              : "Ваши заказы и инструкции. Продолжайте с того места, где остановились."}
-          </p>
-        </div>
-        {!ready ? (
-          <p role="status">Загружаем заказы…</p>
-        ) : currentOrders.length ? (
-          <div className="orders-stack">
-            {currentOrders.map((order) => (
-              <section
-                className={`panel saved-order ${order.kind === "trial" ? "trial-order" : ""}`}
-                key={order.id}
-              >
-                <div className="saved-order-head">
-                  <div>
-                    <strong>
-                      {order.kind === "trial"
-                        ? "Пробный демозаказ"
-                        : `Демозаказ № ${order.id.slice(-6).toUpperCase()}`}
-                    </strong>
-                    <small>
-                      {new Date(order.createdAt).toLocaleDateString("ru-RU")}
-                    </small>
-                  </div>
-                  <span className="status-badge">
-                    {order.kind === "trial" ? "Бесплатно · 0 ₽" : "Без оплаты"}
-                  </span>
-                </div>
-                {order.appIds.map((id) => {
-                  const app = findApp(id)!;
-                  const done = (order.progress[id] || 0) >= 3;
-                  return (
-                    <div className="saved-app" key={id}>
-                      <AppIcon app={app} />
-                      <div>
-                        <strong>{app.name}</strong>
-                        <small>
-                          {done
-                            ? "Демонстрация пройдена"
-                            : `Инструкция · ${order.progress[id] || 0} из 3 шагов`}
-                        </small>
-                      </div>
-                      <Link
-                        href={`/guide/${order.id}/${id}`}
-                        className="button button-secondary"
-                      >
-                        {done ? "Посмотреть" : "К инструкции"}
-                        <ArrowRight size={16} />
-                      </Link>
-                    </div>
-                  );
-                })}
-              </section>
-            ))}
-          </div>
-        ) : (
-          <Empty
-            icon={<Layers />}
-            title={
-              orderId ? "Заказ не найден" : "Ваши приложения появятся здесь"
-            }
-            text="Демонстрационные заказы хранятся в этом браузере. Начните с выбора приложения в каталоге."
-          >
-            <Link href="/catalog" className="button button-primary">
-              Открыть каталог <ArrowRight size={17} />
-            </Link>
-          </Empty>
-        )}
-      </>
-    );
-  }
-  function GuideContent({
-    orderId,
-    appId,
-  }: {
-    orderId: string;
-    appId: string;
-  }) {
-    const order = orders.find(
-      (o) => o.id === orderId && o.appIds.includes(appId),
-    );
-    const app = findApp(appId);
-    if (!ready) return <p role="status">Загружаем инструкцию…</p>;
-    if (!order || !app)
-      return (
-        <Empty
-          icon={<ListChecks />}
-          title="Инструкция не найдена"
-          text="Откройте приложение из сохранённого заказа."
-        >
-          <Link href="/orders" className="button button-primary">
-            Мои приложения
-          </Link>
-        </Empty>
-      );
-    const step = order.progress[appId] || 0;
-    const content = [
-      {
-        title: "Проверьте условия",
-        text: "В рабочем магазине на этом шаге будут указаны поддерживаемые устройства, версия iOS и необходимые действия. Сейчас вы просматриваете пример инструкции.",
-        icon: Smartphone,
-      },
-      {
-        title: "Следуйте инструкции",
-        text: "Здесь будут проверенные шаги установки и поясняющие скриншоты для выбранного приложения. Реальные ссылки и действия появятся после выбора и проверки способа установки.",
-        icon: ArrowDownToLine,
-      },
-      {
-        title: "Проверьте результат",
-        text: "В рабочем магазине здесь покупатель проверит запуск приложения и подтвердит результат. В демонстрации кнопка завершает только просмотр сценария.",
-        icon: CheckCircle2,
-      },
-    ];
-    const active = content[Math.min(step, 2)];
-    const Icon = active.icon;
-    return (
-      <>
-        <Link href="/orders" className="back-link">
-          <ArrowLeft size={17} /> Мои приложения
-        </Link>
-        <div className="guide-layout">
-          <aside className="guide-sidebar">
-            <AppIcon app={app} />
-            <h2>{app.name}</h2>
-            <p>Пошаговая инструкция</p>
-            <ol>
-              {content.map((item, index) => (
-                <li
-                  className={
-                    index === step ? "current" : step > index ? "complete" : ""
-                  }
-                  key={item.title}
-                >
-                  <span>{step > index ? <Check size={15} /> : index + 1}</span>
-                  {item.title}
-                </li>
-              ))}
-            </ol>
-            <span className="status-badge">Пример инструкции</span>
-          </aside>
-          <section className="panel guide-content">
-            {step < 3 ? (
-              <>
-                <div className="guide-top">
-                  <span className="eyebrow">ШАГ {step + 1} ИЗ 3</span>
-                  <span>{Math.round((step / 3) * 100)}%</span>
-                </div>
-                <div className="progress-track">
-                  <span style={{ width: `${(step / 3) * 100}%` }} />
-                </div>
-                <div className="guide-illustration">
-                  <div className="guide-phone">
-                    <span className="phone-notch" />
-                    <Icon size={54} strokeWidth={1.4} />
-                    <span className="phone-lines" />
-                    <span className="phone-home" />
-                  </div>
-                  <span className="guide-number">0{step + 1}</span>
-                </div>
-                <h1>{active.title}</h1>
-                <p>{active.text}</p>
-                <div className="guide-actions">
-                  <button
-                    className="button button-secondary"
-                    disabled={step === 0}
-                    onClick={() => progress(orderId, appId, step - 1)}
-                  >
-                    <ArrowLeft size={17} /> Назад
-                  </button>
-                  <button
-                    className="button button-primary"
-                    onClick={() => progress(orderId, appId, step + 1)}
-                  >
-                    {step === 2 ? "Завершить просмотр" : "Далее"}
-                    <ArrowRight size={17} />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="guide-complete">
-                <span className="success-icon">
-                  <Check size={35} />
-                </span>
-                <span className="eyebrow">ВСЕ ШАГИ ПОЗАДИ</span>
-                <h1>Теперь всё знакомо</h1>
-                <p>
-                  Вы прошли демонстрацию инструкции. Реальное приложение не
-                  устанавливалось, оплата не проводилась.
-                </p>
-                <Link href="/orders" className="button button-primary">
-                  Мои приложения <ArrowRight size={17} />
-                </Link>
-                <button
-                  className="text-link"
-                  onClick={() => progress(orderId, appId, 0)}
-                >
-                  Посмотреть ещё раз
-                </button>
-              </div>
-            )}
-            <div className="guide-help">
-              <CircleHelp size={18} />
-              <span>Нужна подсказка?</span>
-              <Link href="/help" className="text-link">
-                Открыть помощь <ArrowRight size={15} />
-              </Link>
-            </div>
-          </section>
-        </div>
-      </>
-    );
-  }
-
   useEffect(() => {
     if (path !== "/catalog") return;
     if (requestedCategory === "services") setCategory("Сервисы");
@@ -1288,20 +877,7 @@ export default function Store() {
   const segments = path.split("/").filter(Boolean);
   let content: ReactNode;
   if (path === "/") content = HomeContent();
-  else if (path === "/trial")
-    content = (
-      <TrialPicker
-        apps={apps}
-        selectedId={trialChoice}
-        onSelect={setTrialChoice}
-        acknowledged={trialAgreed}
-        onAcknowledge={setTrialAgreed}
-        onConfirm={createTrialOrder}
-        ready={ready}
-        trial={trial}
-        renderIcon={(app) => <AppIcon app={app} />}
-      />
-    );
+  else if (path === "/account" && accountContent) content = accountContent;
   else if (path === "/catalog") content = CatalogContent();
   else if (
     segments[0] === "apps" &&
@@ -1310,10 +886,6 @@ export default function Store() {
   )
     content = DetailContent({ app: findApp(segments[1])! });
   else if (path === "/checkout") content = CheckoutContent();
-  else if (segments[0] === "orders" && segments.length <= 2)
-    content = OrdersContent({ orderId: segments[1] });
-  else if (segments[0] === "guide" && segments.length === 3)
-    content = GuideContent({ orderId: segments[1], appId: segments[2] });
   else if (path === "/help") content = <HelpContent />;
   else
     content = (
@@ -1332,8 +904,8 @@ export default function Store() {
     <>
       <div className="demo-strip">
         Знакомьтесь, Тапли{" "}
-        <span>— демонстрация магазина, реальные покупки пока недоступны</span>
-        <span className="demo-dot" /> Прототип
+        <span>— покупки и выдача приложений пока недоступны</span>
+        <span className="demo-dot" /> Тестовый запуск
       </div>
       <header className="site-header" ref={headerRef}>
         <div className="header-inner">
@@ -1346,9 +918,7 @@ export default function Store() {
               <Link
                 className={
                   path === item.href ||
-                  (item.href === "/catalog" && segments[0] === "apps") ||
-                  (item.href === "/orders" &&
-                    ["orders", "guide"].includes(segments[0]))
+                  (item.href === "/catalog" && segments[0] === "apps")
                     ? "active"
                     : ""
                 }
@@ -1360,8 +930,8 @@ export default function Store() {
             ))}
           </nav>
           <div className="header-actions">
-            <Link href="/help" aria-label="Помощь" className="header-help">
-              <MessageCircle size={21} />
+            <Link href="/account" aria-label="Личный кабинет" className="header-help">
+              <Layers size={21} />
             </Link>
             <Link
               href="/checkout"
@@ -1398,7 +968,7 @@ export default function Store() {
         </div>
         <div>
           <span>Сделано с вниманием к деталям</span>
-          <p>Демонстрационный проект · 2026</p>
+          <p>Тапли · 2026</p>
         </div>
         <Link href="/help">
           Остались вопросы? <ArrowRight size={16} />
@@ -1414,8 +984,6 @@ export default function Store() {
           <Link
             className={
               path === item.href ||
-              (item.href === "/orders" &&
-                ["orders", "guide"].includes(segments[0])) ||
               (item.href === "/catalog" && segments[0] === "apps")
                 ? "active"
                 : ""
