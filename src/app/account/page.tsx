@@ -16,7 +16,9 @@ type Order = {
 type Account = {
   profile: { display_name: string }[];
   orders: Order[];
-  trial: { claimed_at: string }[];
+  trial: { claimed_at: string; order_item_id: string; app_id: string }[];
+  trialEnabled?: boolean;
+  trialApps?: { app_id: string; name: string; terms_version: string }[];
 };
 
 const messages: Record<string, string> = {
@@ -50,6 +52,7 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(true);
   const [disabled, setDisabled] = useState(false);
   const [signupEnabled, setSignupEnabled] = useState(false);
+  const [trialAccepted, setTrialAccepted] = useState(false);
 
   async function load() {
     try {
@@ -108,6 +111,40 @@ export default function AccountPage() {
     }
   }
 
+  async function claimTrial(appId: string, termsVersion: string) {
+    if (!trialAccepted) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await fetch("/api/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "claim_trial",
+          appId,
+          termsVersion,
+          accepted: true,
+        }),
+      });
+      if (result.ok) {
+        setTrialAccepted(false);
+        await load();
+        setMessage("Бесплатное приложение добавлено в ваш кабинет.");
+      } else {
+        const data = await result.json();
+        setMessage(
+          data.code === "TRIAL_ALREADY_CLAIMED"
+            ? "Бесплатное право уже использовано."
+            : "Приложение пока недоступно для бесплатной выдачи.",
+        );
+      }
+    } catch {
+      setMessage(messages.ACCOUNT_UNAVAILABLE);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function logout() {
     setBusy(true);
     try {
@@ -146,7 +183,53 @@ export default function AccountPage() {
                 ? "Бесплатное право уже использовано."
                 : "Бесплатное право ещё не использовано."}
             </p>
-            <p>Выдача приложений пока отключена.</p>
+            {!account.trialEnabled ? (
+              <p>Выдача приложений пока отключена.</p>
+            ) : account.trial.length > 0 ? (
+              <p>
+                <a
+                  href={
+                    "/api/account?download=" +
+                    encodeURIComponent(account.trial[0].order_item_id)
+                  }
+                  download
+                >
+                  Скачать разрешённый IPA
+                </a>
+              </p>
+            ) : account.trialApps?.length ? (
+              <>
+                <p>
+                  Выберите одно приложение. Бесплатное право действует один раз
+                  на аккаунт.
+                </p>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={trialAccepted}
+                    onChange={(event) => setTrialAccepted(event.target.checked)}
+                  />
+                  Я понимаю, что выбор нельзя заменить после получения.
+                </label>
+                {account.trialApps.map((app) => (
+                  <article key={app.app_id} className="account-order">
+                    <strong>{app.name}</strong>
+                    <span>0 ₽</span>
+                    <button
+                      type="button"
+                      disabled={busy || !trialAccepted}
+                      onClick={() => claimTrial(app.app_id, app.terms_version)}
+                    >
+                      Получить бесплатно
+                    </button>
+                  </article>
+                ))}
+              </>
+            ) : (
+              <p>
+                Проверенные приложения для бесплатной выдачи пока отсутствуют.
+              </p>
+            )}
             <h2>Мои заказы</h2>
             {account.orders.length === 0 && <p>У вас пока нет заказов.</p>}
             {account.orders.map((order) => (
