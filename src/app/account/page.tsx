@@ -1,0 +1,214 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import "./account.css";
+
+type Order = {
+  id: string;
+  kind: string;
+  status: string;
+  created_at: string;
+  total_minor: number;
+  currency: string;
+};
+
+type Account = {
+  profile: { display_name: string }[];
+  orders: Order[];
+  trial: { claimed_at: string }[];
+};
+
+const messages: Record<string, string> = {
+  AUTH_DISABLED: "Личный кабинет пока не открыт. Скоро здесь появится вход.",
+  LOGIN_FAILED: "Проверьте почту, пароль и подтверждение адреса.",
+  SIGNUP_FAILED: "Не удалось зарегистрироваться. Проверьте данные.",
+  INVALID_INPUT: "Введите почту и пароль от 8 до 128 символов.",
+  RATE_LIMITED: "Слишком много попыток. Попробуйте позже.",
+  ACCOUNT_UNAVAILABLE: "Сервис временно недоступен. Попробуйте ещё раз.",
+  FORBIDDEN: "Запрос отклонён. Обновите страницу.",
+  CHECK_EMAIL: "Если регистрация доступна, подтвердите адрес по письму и войдите.",
+};
+
+const statuses: Record<string, string> = {
+  pending_payment: "Ожидает оплаты",
+  paid: "Оплачен",
+  fulfilled: "Выдано",
+  refunded: "Возвращён",
+  partially_refunded: "Частичный возврат",
+  cancelled: "Отменён",
+};
+
+export default function AccountPage() {
+  const [account, setAccount] = useState<Account | null>(null);
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(true);
+  const [disabled, setDisabled] = useState(false);
+
+  async function load() {
+    try {
+      const response = await fetch("/api/account", { cache: "no-store" });
+      const data = await response.json();
+      if (response.ok) {
+        setAccount(data);
+        setDisabled(false);
+      } else {
+        setAccount(null);
+        setDisabled(data.code === "AUTH_DISABLED");
+        if (response.status !== 401)
+          setMessage(messages[data.code] ?? messages.ACCOUNT_UNAVAILABLE);
+      }
+    } catch {
+      setMessage(messages.ACCOUNT_UNAVAILABLE);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    // No implicit token or authorization code is consumed by this page.
+    if (location.search || location.hash)
+      history.replaceState(null, "", "/account");
+    void load();
+  }, []);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: mode, email, password }),
+      });
+      const data = await response.json();
+      if (response.ok && mode === "login") {
+        setPassword("");
+        await load();
+      } else {
+        setMessage(messages[data.code] ?? messages.ACCOUNT_UNAVAILABLE);
+        if (data.code === "CHECK_EMAIL") {
+          setMode("login");
+          setPassword("");
+        }
+      }
+    } catch {
+      setMessage(messages.ACCOUNT_UNAVAILABLE);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function logout() {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+      if (!response.ok) throw new Error("logout failed");
+      setAccount(null);
+      setEmail("");
+      setPassword("");
+      setMessage("");
+    } catch {
+      setMessage(messages.ACCOUNT_UNAVAILABLE);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="tapli-account">
+      <Link href="/" className="wordmark">
+        Тапли<span />
+      </Link>
+      <section className="account-panel">
+        <h1>Личный кабинет</h1>
+        {message && <p role="status">{message}</p>}
+        {account ? (
+          <>
+            <p>{account.profile[0]?.display_name || "Ваш аккаунт"}</p>
+            <h2>Первое приложение</h2>
+            <p>
+              {account.trial.length
+                ? "Бесплатное право уже использовано."
+                : "Бесплатное право ещё не использовано."}
+            </p>
+            <p>Выдача приложений пока отключена.</p>
+            <h2>Мои заказы</h2>
+            {account.orders.length === 0 && <p>У вас пока нет заказов.</p>}
+            {account.orders.map((order) => (
+              <article key={order.id} className="account-order">
+                <strong>
+                  {order.kind === "trial" ? "Бесплатное приложение" : "Заказ"}
+                </strong>
+                <span>{statuses[order.status] || "Обрабатывается"}</span>
+                <span>
+                  {new Intl.NumberFormat("ru-RU", {
+                    style: "currency",
+                    currency: order.currency,
+                  }).format(order.total_minor / 100)}
+                </span>
+              </article>
+            ))}
+            <button type="button" disabled={busy} onClick={logout}>
+              Выйти
+            </button>
+          </>
+        ) : (
+          <form onSubmit={submit}>
+            <h2>{mode === "login" ? "Вход" : "Регистрация"}</h2>
+            <label>
+              Электронная почта
+              <input
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                disabled={busy || disabled}
+              />
+            </label>
+            <label>
+              Пароль
+              <input
+                type="password"
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                required
+                minLength={8}
+                maxLength={128}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                disabled={busy || disabled}
+              />
+            </label>
+            <button type="submit" disabled={busy || disabled}>
+              {mode === "login" ? "Войти" : "Создать аккаунт"}
+            </button>
+            <button
+              type="button"
+              disabled={busy || disabled}
+              onClick={() => {
+                setMode(mode === "login" ? "signup" : "login");
+                setPassword("");
+                setMessage("");
+              }}
+            >
+              {mode === "login" ? "Зарегистрироваться" : "У меня есть аккаунт"}
+            </button>
+          </form>
+        )}
+        <Link href="/">Вернуться в каталог</Link>
+      </section>
+    </main>
+  );
+}
