@@ -1,4 +1,6 @@
 -- Server-only trial approval, claim and retrieval. Closed until explicitly enabled.
+-- The trusted caller MUST verify the current user and confirmed email via Auth.
+-- No additional privileges on auth.users are granted to the service role.
 create table private_delivery.trial_settings (
   singleton boolean primary key default true check (singleton),
   enabled boolean not null default false,
@@ -21,6 +23,10 @@ alter table private_delivery.distribution_approvals enable row level security;
 revoke all on private_delivery.trial_settings, private_delivery.distribution_approvals
   from public, anon, authenticated;
 grant select on private_delivery.trial_settings, private_delivery.distribution_approvals to service_role;
+-- PostgreSQL row locks require UPDATE on at least one column. The private
+-- schema is not exposed via REST and the service role is trusted.
+grant update (terms_version) on private_delivery.trial_settings to service_role;
+grant update (rights_reference) on private_delivery.distribution_approvals to service_role;
 
 -- Only an exact, rights-approved, verified object in a private bucket is eligible.
 -- A recorded storage version is mandatory; hash verification at ingestion is also required.
@@ -50,9 +56,7 @@ language sql security invoker set search_path = '' as $$
   join public.apps a on a.trial_eligible and a.is_published and a.is_available and not a.is_demo
   join private_delivery.approved_trial_files f on f.app_id = a.id
   join public.installation_guides g on g.id = a.active_guide_id and g.app_id = a.id
-  join auth.users u on u.id = p_user_id and u.email_confirmed_at is not null
-    and not u.is_anonymous
-  join public.profiles p on p.user_id = u.id
+  join public.profiles p on p.user_id = p_user_id
   where s.enabled and a.installation_verified_at <= now()
     and g.published_at <= now() and g.access_minutes is not null
     and not exists (select 1 from public.trial_claims c where c.user_id = p_user_id)
@@ -72,10 +76,6 @@ begin
   select s.terms_version into v_terms from private_delivery.trial_settings s
     where s.singleton and s.enabled for share;
   if not found or p_terms_version is distinct from v_terms then
-    raise exception 'TRIAL_UNAVAILABLE';
-  end if;
-  if not exists (select 1 from auth.users u where u.id = p_user_id
-      and u.email_confirmed_at is not null and not u.is_anonymous) then
     raise exception 'TRIAL_UNAVAILABLE';
   end if;
   perform 1 from public.profiles p where p.user_id = p_user_id for update;
@@ -115,7 +115,6 @@ language sql security invoker set search_path = '' as $$
   select f.storage_bucket, f.object_key, f.byte_size
   from private_delivery.trial_settings s
   join public.trial_claims c on c.user_id = p_user_id and c.order_item_id = p_order_item_id
-  join auth.users u on u.id = c.user_id and u.email_confirmed_at is not null and not u.is_anonymous
   join private_delivery.entitlement_artifacts b on b.order_item_id = c.order_item_id and b.user_id = c.user_id
   join private_delivery.approved_trial_files f on f.artifact_id = b.artifact_id
   cross join lateral private_delivery.current_entitlement(b.user_id,b.order_item_id,b.artifact_id) e
