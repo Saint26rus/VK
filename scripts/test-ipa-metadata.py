@@ -115,6 +115,52 @@ class MetadataTests(unittest.TestCase):
         with self.assertRaises(reader.MetadataReadError):
             reader.scan_folder(self.folder)
 
+    def test_explicit_root_and_child_folders_are_combined_without_recursion(self):
+        self.ipa("In-Tapli.ipa")
+        root_ipa = self.root / "In-Root.ipa"
+        root_ipa.write_bytes(self.ipa("Temporary.ipa").read_bytes())
+        (self.folder / "Temporary.ipa").unlink()
+        nested = self.folder / "Not-Selected"
+        nested.mkdir()
+        (nested / "Hidden.ipa").write_bytes(b"not read")
+        report = reader.scan_folders([self.root, self.folder])
+        self.assertEqual([item["sourceLabel"] for item in report["items"]], ["In-Root", "In-Tapli"])
+        self.assertEqual(report["errors"], [])
+        self.assertNotIn(str(self.root), json.dumps(report))
+
+    def test_repeated_folders_are_deduplicated_and_symlink_folders_are_rejected(self):
+        self.ipa()
+        report = reader.scan_folders([self.folder, self.folder / ".", str(self.folder)])
+        self.assertEqual(len(report["items"]), 1)
+        link = self.root / "Linked"
+        link.symlink_to(self.folder, target_is_directory=True)
+        with self.assertRaises(reader.MetadataReadError):
+            reader.scan_folders([link])
+        with self.assertRaises(reader.MetadataReadError):
+            reader.scan_folders([])
+
+    def test_file_limit_is_shared_by_all_selected_folders(self):
+        second = self.root / "Second"
+        second.mkdir()
+        for index in range(60):
+            (self.folder / f"{index}.ipa").write_bytes(b"not read")
+        for index in range(41):
+            (second / f"{index}.ipa").write_bytes(b"not read")
+        with self.assertRaises(reader.MetadataReadError):
+            reader.scan_folders([self.folder, second])
+
+    def test_report_must_be_outside_every_selected_source_folder(self):
+        self.ipa()
+        second = self.root / "Second"
+        second.mkdir()
+        report = reader.scan_folders([self.folder, second])
+        for folder in [self.folder, second]:
+            with self.assertRaises(reader.MetadataReadError):
+                reader.write_report(report, folder / "metadata.json", [self.folder, second])
+        destination = self.root / "output" / "metadata.json"
+        reader.write_report(report, destination, [self.folder, second])
+        self.assertEqual(json.loads(destination.read_text()), report)
+
     def test_hostile_binary_object_count_fails_before_plistlib(self):
         data = bytearray(plistlib.dumps(self.info, fmt=plistlib.FMT_BINARY))
         struct.pack_into(">Q", data, len(data) - 24, 2**60)

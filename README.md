@@ -12,7 +12,7 @@
 
 ## Что работает
 
-- Главная и каталог из 28 файлов коллекции: 6 групп, поиск, фильтры, карточки с версиями, размерами и стартовыми ценами услуги 149–299 ₽. Все установки пока готовятся.
+- Главная и каталог из 44 файлов коллекции: 8 групп, поиск, фильтры, карточки с версиями, размерами и стартовыми ценами услуги 149–299 ₽. Все установки пока готовятся.
 - Корзина с несколькими приложениями, удаление позиций и пересчёт суммы.
 - Единый личный кабинет `/account` вместо локальных демозаказов; прежние `/trial`, `/orders` и `/guide` перенаправляют в него.
 - Подготовлены закрытые пилотные вход, профиль, заказы и пробная выдача с серверной проверкой аккаунта. Условия включения — в документах [личного кабинета](docs/account-pilot.md) и [Drive-выдачи](docs/drive-delivery-pilot.md). Наличие кода не подтверждает успешную реальную выдачу.
@@ -103,6 +103,7 @@ npm run capture
 | Страница установки | [Компьютер](docs/design/14-install-desktop.png) · [iPhone](docs/design/14-install-mobile.png) |
 | Переход из карточки | [Страница установки на iPhone](docs/design/15-install-entry-mobile.png) |
 | Подготовка Info.plist | [Компьютер](docs/design/13-info-plist-desktop.png) · [iPhone](docs/design/13-info-plist-mobile.png) |
+| Новые приложения и изображения | [Компьютер](docs/design/17-new-apps-desktop.png) · [iPhone](docs/design/17-new-app-mobile.png) |
 | Подготовка прямо из IPA | [Компьютер](docs/design/16-ipa-import-desktop.png) · [iPhone](docs/design/16-ipa-import-mobile.png) |
 | Каталог коллекции | [Компьютер](docs/design/12-catalog-desktop.png) · [iPhone](docs/design/12-catalog-mobile.png) |
 | Закрытая выдача | [Схема доступа, манифеста и IPA](docs/private-delivery.mmd) |
@@ -112,7 +113,7 @@ npm run capture
 ## Подготовка настоящих продаж
 
 - [Группы и стартовые цены](docs/catalog-pricing.md)
-- [28 шаблонов манифестов и состояние проверки](docs/catalog-manifests.md)
+- [44 шаблона манифестов и состояние проверки](docs/catalog-manifests.md)
 - [Как получить Info.plist для крупных IPA](docs/info-plist-tool.md)
 - [Добавить данные прямо из IPA без отдельного Info.plist](docs/ipa-direct-import.md)
 - [Страницы установки и временный тест владельца](docs/install-pages.md)

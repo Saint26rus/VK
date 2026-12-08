@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowDownToLine, ArrowLeft, ShieldCheck } from "lucide-react";
 import { verifyOwnerTestLink } from "@/lib/owner-test-link";
 import type { CatalogApp } from "@/lib/catalog";
+import { appArtworkStyle } from "@/lib/app-artwork";
 
 type InstallLink = {
   appId: string;
@@ -117,6 +118,7 @@ export default function InstallLanding({
   }
 
   const ready = state === "ready" && link !== null;
+  const artwork = appArtworkStyle(app.artworkTile);
   const message =
     state === "ready"
       ? "Пробная ссылка готова"
@@ -142,14 +144,15 @@ export default function InstallLanding({
         <section className="install-card" aria-labelledby="install-title">
           <div className="install-card-head">
             <div
-              className="install-app-icon"
+              className={`install-app-icon${artwork ? " app-icon-artwork" : ""}`}
               style={{
                 background: app.color,
                 color: app.id === "snapchat" ? "#1c2638" : "#fff",
+                ...artwork,
               }}
               aria-hidden="true"
             >
-              {app.mark || app.name.slice(0, 2)}
+              {artwork ? null : app.mark || app.name.slice(0, 2)}
             </div>
             <span className="install-trial">Пробная установка · 0 ₽</span>
           </div>

@@ -43,6 +43,7 @@ import {
 } from "@/lib/catalog";
 import HelpContent from "./help";
 import { useStoreMotion } from "./use-store-motion";
+import { appArtworkStyle } from "@/lib/app-artwork";
 
 const CART_KEY = "applo.cart.v1";
 const nav = [
@@ -59,13 +60,14 @@ export function AppIcon({
   app: CatalogApp;
   large?: boolean;
 }) {
+  const artwork = appArtworkStyle(app.artworkTile);
   return (
     <span
       aria-hidden="true"
-      className={`app-icon icon-${app.id} ${large ? "app-icon-large" : ""}`}
-      style={app.mark ? { background: app.color } : undefined}
+      className={`app-icon icon-${app.id} ${large ? "app-icon-large" : ""}${artwork ? " app-icon-artwork" : ""}`}
+      style={artwork ?? (app.mark ? { background: app.color } : undefined)}
     >
-      {app.mark ? (
+      {artwork ? null : app.mark ? (
         <span className="app-lettermark">{app.mark}</span>
       ) : app.id === "sber" ? (
         <span className="sber-mark">

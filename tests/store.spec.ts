@@ -1,8 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
-import { apps, findApp, money } from "../src/lib/catalog";
+import {
+  apps,
+  categories as catalogCategories,
+  findApp,
+  money,
+} from "../src/lib/catalog";
 
 const primary = findApp("snapchat")!;
 const secondary = findApp("rutube")!;
+const countInCategory = (category: string) =>
+  apps.filter((app) => app.category === category).length;
 
 async function addApp(page: Page, id: string, count: number) {
   await page.goto(`/apps/${id}`);
@@ -38,7 +45,9 @@ test("search keeps keyboard focus, categories narrow results, and filters can be
     .getByRole("group", { name: "Категории" })
     .getByRole("button", { name: "ИИ", exact: true })
     .click();
-  await expect(page.locator(".catalog-card")).toHaveCount(4);
+  await expect(page.locator(".catalog-card")).toHaveCount(
+    countInCategory("ИИ"),
+  );
   await search.fill("приложение-которого-нет");
   await expect(
     page.getByRole("heading", { name: "Ничего не нашлось", exact: true }),
@@ -47,39 +56,26 @@ test("search keeps keyboard focus, categories narrow results, and filters can be
     .getByRole("button", { name: "Сбросить фильтры", exact: true })
     .click();
   await expect(search).toHaveValue("");
-  await expect(page.locator(".catalog-card")).toHaveCount(28);
+  await expect(page.locator(".catalog-card")).toHaveCount(apps.length);
 });
 
-test("all 28 imported apps appear in their category without private source links", async ({
+test("all imported apps appear in their category without private source links", async ({
   page,
 }) => {
   await page.goto("/catalog");
   const cards = page.locator(".catalog-card");
-  await expect(cards).toHaveCount(28);
+  await expect(cards).toHaveCount(apps.length);
   await expect
     .poll(async () => (await cards.locator("h2").allTextContents()).sort())
     .toEqual(apps.map((app) => app.name).sort());
   await expect(
     cards.getByText("Готовим установку", { exact: true }),
-  ).toHaveCount(28);
+  ).toHaveCount(apps.length);
   const categoryControls = page.getByRole("group", { name: "Категории" });
-  await expect(categoryControls.getByRole("button")).toHaveText([
-    "Все",
-    "Общение",
-    "Видео",
-    "Игры",
-    "ИИ",
-    "Покупки",
-    "Сервисы",
-  ]);
-  for (const category of [
-    "Общение",
-    "Видео",
-    "Игры",
-    "ИИ",
-    "Покупки",
-    "Сервисы",
-  ]) {
+  await expect(categoryControls.getByRole("button")).toHaveText(
+    catalogCategories,
+  );
+  for (const category of catalogCategories.slice(1)) {
     await categoryControls
       .getByRole("button", { name: category, exact: true })
       .click();
@@ -97,6 +93,77 @@ test("all 28 imported apps appear in their category without private source links
       'a[href*="drive.google.com"], a[href^="itms-services:"], a[href$=".ipa"]',
     ),
   ).toHaveCount(0);
+});
+
+test("the 16 new apps have distinct local artwork tiles and visible service prices", async ({
+  page,
+  request,
+}) => {
+  const illustrated = apps.filter((app) => app.artworkTile !== undefined);
+  expect(apps).toHaveLength(44);
+  expect(illustrated).toHaveLength(16);
+  expect(
+    illustrated.map((app) => app.artworkTile).sort((a, b) => a! - b!),
+  ).toEqual(Array.from({ length: 16 }, (_, index) => index));
+  const artwork = await request.get("/artwork/new-app-icons.png");
+  expect(artwork.status()).toBe(200);
+  expect(artwork.headers()["content-type"]).toContain("image/png");
+  expect(Array.from((await artwork.body()).subarray(0, 8))).toEqual([
+    137, 80, 78, 71, 13, 10, 26, 10,
+  ]);
+
+  const requestedOrigins = new Set<string>();
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (/^https?:$/.test(url.protocol)) requestedOrigins.add(url.origin);
+  });
+  await page.goto("/catalog", { waitUntil: "networkidle" });
+  const origin = new URL(page.url()).origin;
+  const positions = new Set<string>();
+  for (const app of illustrated) {
+    const card = page.locator(
+      `.catalog-card:has(.catalog-card-link[href="/apps/${app.id}"])`,
+    );
+    const icon = card.locator(".app-icon-artwork");
+    await expect(icon).toHaveCount(1);
+    await expect(icon).toHaveCSS(
+      "background-image",
+      `url("${origin}/artwork/new-app-icons.png")`,
+    );
+    const position = await icon.evaluate(
+      (element) => getComputedStyle(element).backgroundPosition,
+    );
+    positions.add(position);
+    expect(app.price).toBeGreaterThanOrEqual(149);
+    expect(app.price).toBeLessThanOrEqual(299);
+    await expect(
+      card.getByRole("button", {
+        name: `Добавить ${app.name} за ${money(app.price)}`,
+        exact: true,
+      }),
+    ).toHaveText(money(app.price));
+  }
+  expect(positions.size).toBe(illustrated.length);
+  expect([...requestedOrigins]).toEqual([origin]);
+
+  const app = findApp("yandex-pay")!;
+  await page.goto(`/apps/${app.id}`);
+  const main = page.getByRole("main");
+  await expect(
+    main.getByRole("heading", { level: 1, name: app.name, exact: true }),
+  ).toBeVisible();
+  const detailIcons = main.locator(".app-icon-artwork.app-icon-large");
+  await expect(detailIcons).toHaveCount(2);
+  for (const icon of await detailIcons.all()) {
+    await expect(icon).toHaveCSS(
+      "background-image",
+      `url("${origin}/artwork/new-app-icons.png")`,
+    );
+  }
+  await expect(main.locator(".purchase-price")).toContainText(money(app.price));
+  await expect(
+    main.getByRole("link", { name: "Страница установки", exact: true }),
+  ).toHaveAttribute("href", `/install/${app.id}`);
 });
 
 test("an imported app displays its version, compatibility, preparation state and service price", async ({
@@ -183,7 +250,9 @@ test("category deep links react to query navigation and a plain catalog resets t
   await expect(
     categories.getByRole("button", { name: "Сервисы", exact: true }),
   ).toHaveClass("active");
-  await expect(page.locator(".catalog-card")).toHaveCount(6);
+  await expect(page.locator(".catalog-card")).toHaveCount(
+    countInCategory("Сервисы"),
+  );
 
   // Same-document query navigation must update useSearchParams without remounting.
   await page.evaluate(() =>
@@ -196,14 +265,16 @@ test("category deep links react to query navigation and a plain catalog resets t
   await expect(
     categories.getByRole("button", { name: "ИИ", exact: true }),
   ).toHaveClass("active");
-  await expect(page.locator(".catalog-card")).toHaveCount(4);
+  await expect(page.locator(".catalog-card")).toHaveCount(
+    countInCategory("ИИ"),
+  );
   await page.evaluate(() =>
     window.history.pushState({}, "", "/catalog?category=unknown"),
   );
   await expect(
     categories.getByRole("button", { name: "Все", exact: true }),
   ).toHaveClass("active");
-  await expect(page.locator(".catalog-card")).toHaveCount(28);
+  await expect(page.locator(".catalog-card")).toHaveCount(apps.length);
 
   await page.evaluate(() =>
     window.history.pushState(
@@ -212,7 +283,9 @@ test("category deep links react to query navigation and a plain catalog resets t
       `/catalog?category=${encodeURIComponent("Игры")}`,
     ),
   );
-  await expect(page.locator(".catalog-card")).toHaveCount(4);
+  await expect(page.locator(".catalog-card")).toHaveCount(
+    countInCategory("Игры"),
+  );
   await expect(
     page.getByRole("heading", { name: "Roblox", exact: true }),
   ).toBeVisible();
@@ -224,7 +297,7 @@ test("category deep links react to query navigation and a plain catalog resets t
   await expect(
     categories.getByRole("button", { name: "Все", exact: true }),
   ).toHaveClass("active");
-  await expect(page.locator(".catalog-card")).toHaveCount(28);
+  await expect(page.locator(".catalog-card")).toHaveCount(apps.length);
 });
 
 test("live checkout endpoint fails closed", async ({ request }) => {

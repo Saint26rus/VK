@@ -194,5 +194,117 @@
     "template": "2gis.plist.template",
     "metadataStatus": "awaiting-metadata",
     "installationEnabled": false
+  },
+  {
+    "appId": "mail-ru",
+    "title": "Почта Mail.ru",
+    "template": "mail-ru.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "sber-finance-online",
+    "title": "СберБанк · Финансы Онлайн",
+    "template": "sber-finance-online.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "sber-assets-online",
+    "title": "СберБанк · Активы Онлайн",
+    "template": "sber-assets-online.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "tiktok",
+    "title": "TikTok",
+    "template": "tiktok.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "max",
+    "title": "MAX",
+    "template": "max.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "yandex-pay",
+    "title": "Яндекс Пэй",
+    "template": "yandex-pay.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "vk-video",
+    "title": "VK Видео",
+    "template": "vk-video.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "vk-music",
+    "title": "VK Музыка",
+    "template": "vk-music.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "vk-vkusnyashka",
+    "title": "ВКонтакте · Вкусняшка",
+    "template": "vk-vkusnyashka.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "vk-original",
+    "title": "ВКонтакте",
+    "template": "vk-original.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "avito-ios",
+    "title": "Авито",
+    "template": "avito-ios.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "whatsapp-business",
+    "title": "WhatsApp Business",
+    "template": "whatsapp-business.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "whatsapp",
+    "title": "WhatsApp",
+    "template": "whatsapp.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "wechat",
+    "title": "WeChat",
+    "template": "wechat.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "viber",
+    "title": "Viber",
+    "template": "viber.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "v2raytun",
+    "title": "V2RayTun",
+    "template": "v2raytun.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
   }
 ]

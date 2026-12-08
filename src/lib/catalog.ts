@@ -44,7 +44,23 @@ export type AppId =
   | "capcut"
   | "auto-ru"
   | "aliexpress"
-  | "2gis";
+  | "2gis"
+  | "mail-ru"
+  | "sber-finance-online"
+  | "sber-assets-online"
+  | "tiktok"
+  | "max"
+  | "yandex-pay"
+  | "vk-video"
+  | "vk-music"
+  | "vk-vkusnyashka"
+  | "vk-original"
+  | "avito-ios"
+  | "whatsapp-business"
+  | "whatsapp"
+  | "wechat"
+  | "viber"
+  | "v2raytun";
 export interface CatalogApp {
   id: AppId;
   name: string;
@@ -59,10 +75,262 @@ export interface CatalogApp {
   minimumIos?: string | null;
   sizeBytes?: number;
   installationStatus?: "preparing";
+  artworkTile?: number;
 }
 // Launch prices cover the installation/help service, not subscriptions or premium features.
-// 17 version/iOS labels were checked against Info.plist; 11 still come from filenames. Installation verification is separate.
+// 22 version/iOS labels were checked against Info.plist; 22 still come from filenames. Installation verification is separate.
 export const apps: CatalogApp[] = [
+  {
+    id: "mail-ru",
+    name: "Почта Mail.ru",
+    category: "Сервисы",
+    tagline: "Письма и вложения под рукой",
+    description: "Почта, поиск писем и работа с вложениями в одном приложении.",
+    color: "#1768d6",
+    price: 149,
+    mark: "@",
+    version: "15.92.0",
+    minimumIos: "16.0",
+    sizeBytes: 574576527,
+    installationStatus: "preparing",
+    artworkTile: 0,
+  },
+  {
+    id: "sber-finance-online",
+    name: "СберБанк · Финансы Онлайн",
+    category: "Финансы",
+    tagline: "Сборка «Финансы Онлайн»",
+    description:
+      "Сборка из коллекции с названием «Финансы Онлайн». Возможности и совместимость уточняются перед установкой.",
+    color: "#229965",
+    price: 299,
+    mark: "СФ",
+    version: "17.0.0",
+    minimumIos: "15.0",
+    sizeBytes: 503892913,
+    installationStatus: "preparing",
+    artworkTile: 1,
+  },
+  {
+    id: "sber-assets-online",
+    name: "СберБанк · Активы Онлайн",
+    category: "Финансы",
+    tagline: "Сборка «Активы Онлайн»",
+    description:
+      "Отдельная сборка из коллекции с названием «Активы Онлайн». Возможности и совместимость уточняются перед установкой.",
+    color: "#168c73",
+    price: 299,
+    mark: "СА",
+    version: "16.13.0",
+    minimumIos: "15.0",
+    sizeBytes: 510647504,
+    installationStatus: "preparing",
+    artworkTile: 2,
+  },
+  {
+    id: "tiktok",
+    name: "TikTok",
+    category: "Видео",
+    tagline: "Короткие видео для вашего дня",
+    description:
+      "Просмотр коротких роликов, поиск авторов и создание собственных видео.",
+    color: "#282b3c",
+    price: 249,
+    mark: "TT",
+    version: "48.1.0",
+    minimumIos: "15.0",
+    sizeBytes: 989859341,
+    installationStatus: "preparing",
+    artworkTile: 3,
+  },
+  {
+    id: "max",
+    name: "MAX",
+    category: "Общение",
+    tagline: "Сообщения и звонки в одном месте",
+    description: "Переписка, общение в группах и звонки знакомым.",
+    color: "#7056d9",
+    price: 149,
+    mark: "M",
+    version: "26.17.3",
+    minimumIos: "15.5",
+    sizeBytes: 91218280,
+    installationStatus: "preparing",
+    artworkTile: 4,
+  },
+  {
+    id: "yandex-pay",
+    name: "Яндекс Пэй",
+    category: "Финансы",
+    tagline: "Повседневные платежи под рукой",
+    description:
+      "Сборка из коллекции с названием «Яндекс Банк» внутри IPA. Доступность платежей и финансовых сервисов определяется самим приложением.",
+    color: "#af852c",
+    price: 199,
+    mark: "ЯП",
+    version: "0.234.4",
+    minimumIos: "15.0",
+    sizeBytes: 91439474,
+    installationStatus: "preparing",
+    artworkTile: 5,
+  },
+  {
+    id: "vk-video",
+    name: "VK Видео",
+    category: "Видео",
+    tagline: "Видео, авторы и прямые эфиры",
+    description:
+      "Просмотр видеороликов, поиск каналов и знакомство с авторами.",
+    color: "#286bd3",
+    price: 199,
+    mark: "V▶",
+    version: "8.183",
+    minimumIos: "17.6",
+    sizeBytes: 248143733,
+    installationStatus: "preparing",
+    artworkTile: 6,
+  },
+  {
+    id: "vk-music",
+    name: "VK Музыка",
+    category: "Музыка",
+    tagline: "Любимые треки и новые открытия",
+    description:
+      "Поиск музыки, плейлисты и рекомендации. Музыкальная подписка приобретается отдельно.",
+    color: "#7957d1",
+    price: 199,
+    mark: "V♫",
+    version: "8.30.1",
+    minimumIos: "16.6",
+    sizeBytes: 189516244,
+    installationStatus: "preparing",
+    artworkTile: 7,
+  },
+  {
+    id: "vk-vkusnyashka",
+    name: "ВКонтакте · Вкусняшка",
+    category: "Общение",
+    tagline: "Отдельная сборка «Вкусняшка»",
+    description:
+      "Вариант из коллекции с названием «Вкусняшка». Возможности и совместимость уточняются перед установкой.",
+    color: "#376fd0",
+    price: 249,
+    mark: "ВК+",
+    version: "1.0.4",
+    minimumIos: "17.6",
+    sizeBytes: 724256172,
+    installationStatus: "preparing",
+    artworkTile: 8,
+  },
+  {
+    id: "vk-original",
+    name: "ВКонтакте",
+    category: "Общение",
+    tagline: "Друзья, сообщества и переписка",
+    description: "Общение с друзьями, новости сообществ и просмотр публикаций.",
+    color: "#2472d2",
+    price: 199,
+    mark: "ВК",
+    version: "8.183.1",
+    minimumIos: "17.6",
+    sizeBytes: 437237606,
+    installationStatus: "preparing",
+    artworkTile: 9,
+  },
+  {
+    id: "avito-ios",
+    name: "Авито",
+    category: "Покупки",
+    tagline: "Находки, услуги и объявления",
+    description:
+      "Поиск товаров, услуг и предложений, переписка по объявлениям.",
+    color: "#8151c9",
+    price: 199,
+    mark: "Ав",
+    version: "200.5",
+    minimumIos: "15.2",
+    sizeBytes: 843707496,
+    installationStatus: "preparing",
+    artworkTile: 10,
+  },
+  {
+    id: "whatsapp-business",
+    name: "WhatsApp Business",
+    category: "Общение",
+    tagline: "Общение с покупателями",
+    description:
+      "Сообщения и инструменты для общения с покупателями. Дополнительные платные услуги сервиса не включены.",
+    color: "#267c69",
+    price: 249,
+    mark: "WB",
+    version: "26.47.74",
+    minimumIos: "15.5",
+    sizeBytes: 319099318,
+    installationStatus: "preparing",
+    artworkTile: 11,
+  },
+  {
+    id: "whatsapp",
+    name: "WhatsApp",
+    category: "Общение",
+    tagline: "Разговоры с близкими каждый день",
+    description: "Личная переписка, групповые чаты и звонки знакомым.",
+    color: "#248c59",
+    price: 199,
+    mark: "WA",
+    version: "26.47.74",
+    minimumIos: "15.5",
+    sizeBytes: 318382586,
+    installationStatus: "preparing",
+    artworkTile: 12,
+  },
+  {
+    id: "wechat",
+    name: "WeChat",
+    category: "Общение",
+    tagline: "Сообщения и общение с друзьями",
+    description: "Переписка, звонки и общение в группах.",
+    color: "#369d4c",
+    price: 199,
+    mark: "WC",
+    version: "8.0.81",
+    minimumIos: "15.0",
+    sizeBytes: 903115128,
+    installationStatus: "preparing",
+    artworkTile: 13,
+  },
+  {
+    id: "viber",
+    name: "Viber",
+    category: "Общение",
+    tagline: "Звонки и чаты без лишних шагов",
+    description:
+      "Сообщения, звонки и групповые беседы. Дополнительные платные услуги сервиса не включены.",
+    color: "#7b58bd",
+    price: 199,
+    mark: "Vi",
+    version: "29.8.0",
+    minimumIos: "16.4",
+    sizeBytes: 347569564,
+    installationStatus: "preparing",
+    artworkTile: 14,
+  },
+  {
+    id: "v2raytun",
+    name: "V2RayTun",
+    category: "Сервисы",
+    tagline: "Управление сетевыми подключениями",
+    description:
+      "Клиент для настройки сетевых подключений. Собственный сервер, конфигурация и доступ к сети приобретаются или настраиваются отдельно.",
+    color: "#338da7",
+    price: 199,
+    mark: "V2",
+    version: "2.4.7",
+    minimumIos: "16.0",
+    sizeBytes: 100262322,
+    installationStatus: "preparing",
+    artworkTile: 15,
+  },
   {
     id: "snapchat",
     name: "Snapchat",
@@ -574,6 +842,8 @@ export const categories: Category[] = [
   "ИИ",
   "Покупки",
   "Сервисы",
+  "Финансы",
+  "Музыка",
 ];
 export const money = (value: number) =>
   new Intl.NumberFormat("ru-RU").format(value) + " ₽";

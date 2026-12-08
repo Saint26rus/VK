@@ -167,20 +167,39 @@ def read_ipa(path):
     }
 
 
-def scan_folder(folder):
-    folder = Path(folder)
-    if not folder.is_dir():
-        raise MetadataReadError("Не найдена выбранная папка с IPA.")
+def source_folders(folders):
+    if isinstance(folders, (str, os.PathLike)):
+        folders = [folders]
+    result = []
+    seen = set()
+    for folder in folders:
+        folder = Path(folder)
+        if folder.is_symlink() or not folder.is_dir():
+            raise MetadataReadError("Не найдена выбранная папка с IPA или выбрана ссылка.")
+        folder = folder.resolve()
+        if folder not in seen:
+            seen.add(folder)
+            result.append(folder)
+    if not result:
+        raise MetadataReadError("Укажите хотя бы одну папку с IPA.")
+    return result
+
+
+def scan_folders(folders):
+    folders = source_folders(folders)
     candidates = []
-    for path in folder.iterdir():
-        if path.suffix.lower() == ".ipa":
-            candidates.append(path)
-            if len(candidates) > MAX_FILES:
-                raise MetadataReadError("Выберите папку не более чем со 100 IPA.")
+    for folder in folders:
+        folder_candidates = []
+        for path in folder.iterdir():
+            if path.suffix.lower() == ".ipa":
+                folder_candidates.append(path)
+                if len(candidates) + len(folder_candidates) > MAX_FILES:
+                    raise MetadataReadError("Выберите папки суммарно не более чем со 100 IPA.")
+        candidates.extend(sorted(folder_candidates, key=lambda item: item.name.casefold()))
     if not candidates:
-        raise MetadataReadError("В выбранной папке нет IPA-файлов.")
+        raise MetadataReadError("В выбранных папках нет IPA-файлов.")
     report = {"schemaVersion": 1, "items": [], "errors": []}
-    for path in sorted(candidates, key=lambda item: item.name.casefold()):
+    for path in candidates:
         try:
             report["items"].append(read_ipa(path))
         except Exception as error:
@@ -192,11 +211,17 @@ def scan_folder(folder):
     return report
 
 
-def write_report(report, destination, source_folder):
+def scan_folder(folder):
+    return scan_folders([folder])
+
+
+def write_report(report, destination, folders):
     destination = Path(destination).resolve()
-    source_folder = Path(source_folder).resolve()
-    if destination.suffix.lower() != ".json" or destination.is_relative_to(source_folder):
-        raise MetadataReadError("Сохраните JSON-отчёт вне исходной папки IPA.")
+    folders = source_folders(folders)
+    if destination.suffix.lower() != ".json" or any(
+        destination.is_relative_to(folder) for folder in folders
+    ):
+        raise MetadataReadError("Сохраните JSON-отчёт вне всех исходных папок IPA.")
     data = (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if len(data) > MAX_REPORT_BYTES:
         raise MetadataReadError("Отчёт слишком велик. Выберите меньше IPA.")
@@ -215,12 +240,12 @@ def write_report(report, destination, source_folder):
 
 def main():
     parser = argparse.ArgumentParser(description="Получить метаданные непосредственно из IPA.")
-    parser.add_argument("folder", type=Path)
+    parser.add_argument("folders", type=Path, nargs="+")
     parser.add_argument("--out", required=True, type=Path)
     arguments = parser.parse_args()
     try:
-        report = scan_folder(arguments.folder)
-        write_report(report, arguments.out, arguments.folder)
+        report = scan_folders(arguments.folders)
+        write_report(report, arguments.out, arguments.folders)
     except Exception as error:
         print(str(error) if isinstance(error, MetadataReadError) else "Не удалось подготовить отчёт IPA.")
         return 1
