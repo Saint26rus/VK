@@ -127,7 +127,8 @@ export default function AccountPage() {
   return (
     <main className="tapli-account">
       <Link href="/" className="wordmark">
-        Тапли<span />
+        Тапли
+        <span />
       </Link>
       <section className="account-panel">
         <h1>Личный кабинет</h1>
