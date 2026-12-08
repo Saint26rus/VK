@@ -117,10 +117,16 @@ async function downloadTrial(request: NextRequest, cfg: Config, token: string) {
   if (!(await identity(cfg, token)))
     return json({ code: "SIGN_IN_REQUIRED" }, 401);
   const result = await trialGateway(
-    cfg, token, "download", undefined, itemId, request.method,
+    cfg,
+    token,
+    "download",
+    undefined,
+    itemId,
+    request.method,
     request.headers.get("range") ?? undefined,
   );
-  if (result.status === 416) return new Response(null, { status: 416, headers });
+  if (result.status === 416)
+    return new Response(null, { status: 416, headers });
   if (![200, 206].includes(result.status))
     return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
   const out = new Headers(headers);
@@ -144,7 +150,10 @@ export async function HEAD(request: NextRequest) {
   if (!cfg || !token) return new Response(null, { status: 404, headers });
   try {
     const result = await downloadTrial(request, cfg, token);
-    return new Response(null, { status: result.status, headers: result.headers });
+    return new Response(null, {
+      status: result.status,
+      headers: result.headers,
+    });
   } catch {
     return new Response(null, { status: 503, headers });
   }
@@ -188,11 +197,16 @@ export async function GET(request: NextRequest) {
         "/rest/v1/orders?select=id,kind,status,created_at,total_minor,currency&order=created_at.desc&limit=100",
         token,
       ),
-      upstream(cfg, "/rest/v1/trial_claims?select=claimed_at,order_item_id,app_id", token),
+      upstream(
+        cfg,
+        "/rest/v1/trial_claims?select=claimed_at,order_item_id,app_id",
+        token,
+      ),
     ]);
     if (![profile, orders, trial].every((r) => r.ok))
       return json({ code: "ACCOUNT_UNAVAILABLE" }, 503);
-    let trialApps: { app_id: string; name: string; terms_version: string }[] = [];
+    let trialApps: { app_id: string; name: string; terms_version: string }[] =
+      [];
     if (cfg.trialEnabled) {
       try {
         const result = await trialGateway(cfg, token, "catalog");
@@ -253,10 +267,15 @@ export async function POST(request: NextRequest) {
       });
       if (!result.ok) {
         const data = await result.json().catch(() => ({}));
-        return json({
-          code: data.code === "TRIAL_ALREADY_CLAIMED"
-            ? "TRIAL_ALREADY_CLAIMED" : "TRIAL_UNAVAILABLE",
-        }, 409);
+        return json(
+          {
+            code:
+              data.code === "TRIAL_ALREADY_CLAIMED"
+                ? "TRIAL_ALREADY_CLAIMED"
+                : "TRIAL_UNAVAILABLE",
+          },
+          409,
+        );
       }
       return json({ ok: true });
     }
