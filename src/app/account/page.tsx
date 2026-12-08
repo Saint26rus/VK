@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
+import Store from "@/components/store";
 import Link from "next/link";
 import "./account.css";
 
@@ -43,7 +44,7 @@ const statuses: Record<string, string> = {
   cancelled: "Отменён",
 };
 
-export default function AccountPage() {
+function AccountPanel() {
   const [account, setAccount] = useState<Account | null>(null);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
@@ -166,11 +167,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="tapli-account">
-      <Link href="/" className="wordmark">
-        Тапли
-        <span />
-      </Link>
+    <div className="tapli-account">
       <section className="account-panel">
         <h1>Личный кабинет</h1>
         {message && <p role="status">{message}</p>}
@@ -184,7 +181,7 @@ export default function AccountPage() {
                 : "Бесплатное право ещё не использовано."}
             </p>
             {!account.trialEnabled ? (
-              <p>Выдача приложений пока отключена.</p>
+              <p>Выдача приложений пока отключена. Право на бесплатное приложение сохраняется.</p>
             ) : account.trial.length > 0 ? (
               <p>
                 <a
@@ -252,6 +249,7 @@ export default function AccountPage() {
           </>
         ) : (
           <form onSubmit={submit}>
+            <p>Войдите, чтобы проверить право на бесплатное приложение и увидеть свои заказы.</p>
             <h2>{mode === "login" ? "Вход" : "Регистрация"}</h2>
             <label>
               Электронная почта
@@ -297,8 +295,16 @@ export default function AccountPage() {
             </button>
           </form>
         )}
-        <Link href="/">Вернуться в каталог</Link>
+        <Link href="/catalog">Вернуться в каталог</Link>
       </section>
-    </main>
+    </div>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <Suspense fallback={<p role="status">Загружаем личный кабинет…</p>}>
+      <Store accountContent={<AccountPanel />} />
+    </Suspense>
   );
 }
