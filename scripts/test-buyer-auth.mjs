@@ -31,7 +31,8 @@ const request = (authorization) =>
   });
 const bearer = request("Bearer fixture.token.signature");
 assert.equal(await authenticate(request()), null);
-assert.equal(await authenticate(request("Bearer sb_publishable_fixture")), null);
+const invalidKeyRequest = request("Bearer sb_publishable_fixture");
+assert.equal(await authenticate(invalidKeyRequest), null);
 assert.equal(calls, 0);
 assert.equal(await authenticate(bearer), userId);
 for (const record of [
