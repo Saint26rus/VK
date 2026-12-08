@@ -19,7 +19,13 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npm run format:check
+      - name: Check formatting and show proposed changes on failure
+        run: |
+          if ! npm run format:check; then
+            npx --no-install prettier --write src/app/account/page.tsx src/app/api/account/route.ts
+            git diff -- src/app/account/page.tsx src/app/api/account/route.ts
+            exit 1
+          fi
       - run: npm run manifests:check
       - run: npm run build
       - run: npm run test:db

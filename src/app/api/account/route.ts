@@ -1,0 +1,216 @@
+import { createHash, randomBytes } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { createBuyerAuthenticator } from "@/server/buyer-auth";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const sessionCookie = "__Host-tapli-buyer";
+const headers = { "Cache-Control": "private, no-store" };
+
+function json(body: unknown, status = 200) {
+  return NextResponse.json(body, { status, headers });
+}
+
+function config() {
+  const url = process.env.TAPLI_SUPABASE_URL;
+  const key = process.env.TAPLI_SUPABASE_PUBLISHABLE_KEY;
+  const origin = process.env.TAPLI_PUBLIC_ORIGIN;
+  if (process.env.TAPLI_AUTH_ENABLED !== "true" || !url || !key || !origin)
+    return null;
+  try {
+    const project = new URL(url);
+    const site = new URL(origin);
+    if (
+      project.protocol !== "https:" ||
+      project.origin !== url ||
+      site.protocol !== "https:" ||
+      site.origin !== origin ||
+      !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)
+    )
+      return null;
+    return { url, key, origin };
+  } catch {
+    return null;
+  }
+}
+
+type Config = NonNullable<ReturnType<typeof config>>;
+
+async function upstream(
+  cfg: Config,
+  path: string,
+  token?: string,
+  body?: unknown,
+  prefer?: string,
+) {
+  return fetch(new URL(path, cfg.url), {
+    method: body === undefined ? "GET" : "POST",
+    headers: {
+      apikey: cfg.key,
+      ...(token ? { Authorization: "Bearer " + token } : {}),
+      ...(prefer ? { Prefer: prefer } : {}),
+      "Content-Type": "application/json",
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(8000),
+  });
+}
+
+async function identity(cfg: Config, token: string) {
+  const authenticate = createBuyerAuthenticator({
+    projectUrl: cfg.url,
+    publishableKey: cfg.key,
+  });
+  return authenticate(
+    new Request(cfg.origin, {
+      headers: { authorization: "Bearer " + token },
+    }),
+  );
+}
+
+function clearSession(response: NextResponse) {
+  response.cookies.set(sessionCookie, "", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+  return response;
+}
+
+export async function GET(request: NextRequest) {
+  const cfg = config();
+  if (!cfg) return json({ code: "AUTH_DISABLED" }, 503);
+  const token = request.cookies.get(sessionCookie)?.value;
+  if (!token) return json({ code: "SIGN_IN_REQUIRED" }, 401);
+  try {
+    const userId = await identity(cfg, token);
+    if (!userId) return clearSession(json({ code: "SIGN_IN_REQUIRED" }, 401));
+    const [profile, orders, trial] = await Promise.all([
+      upstream(cfg, "/rest/v1/profiles?select=display_name", token),
+      upstream(
+        cfg,
+        "/rest/v1/orders?select=id,kind,status,created_at,total_minor,currency&order=created_at.desc&limit=100",
+        token,
+      ),
+      upstream(cfg, "/rest/v1/trial_claims?select=claimed_at", token),
+    ]);
+    if (![profile, orders, trial].every((r) => r.ok))
+      return json({ code: "ACCOUNT_UNAVAILABLE" }, 503);
+    return json({
+      profile: await profile.json(),
+      orders: await orders.json(),
+      trial: await trial.json(),
+    });
+  } catch {
+    return json({ code: "ACCOUNT_UNAVAILABLE" }, 503);
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const cfg = config();
+  if (!cfg) return json({ code: "AUTH_DISABLED" }, 503);
+  if (
+    request.headers.get("origin") !== cfg.origin ||
+    !request.headers.get("content-type")?.startsWith("application/json")
+  )
+    return json({ code: "FORBIDDEN" }, 403);
+
+  try {
+    const raw = await request.text();
+    if (raw.length > 4096) return json({ code: "INVALID_INPUT" }, 400);
+    const input = JSON.parse(raw);
+    if (input?.action === "logout") {
+      const token = request.cookies.get(sessionCookie)?.value;
+      if (token) {
+        try {
+          await upstream(cfg, "/auth/v1/logout?scope=local", token, {});
+        } catch {
+          // Local cookie is removed even if provider is unreachable.
+        }
+      }
+      return clearSession(json({ ok: true }));
+    }
+
+    const email = input?.email;
+    const password = input?.password;
+    if (
+      !["signup", "login"].includes(input?.action) ||
+      typeof email !== "string" ||
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      typeof password !== "string" ||
+      password.length < 8 ||
+      password.length > 128
+    )
+      return json({ code: "INVALID_INPUT" }, 400);
+
+    if (input.action === "signup") {
+      // PKCE prevents a session token from being returned in the URL fragment.
+      // Confirmation is followed by a fresh password login, not code exchange.
+      const challenge = createHash("sha256")
+        .update(randomBytes(32).toString("base64url"))
+        .digest("base64url");
+      const redirect = encodeURIComponent(cfg.origin + "/account");
+      const result = await upstream(
+        cfg,
+        "/auth/v1/signup?redirect_to=" + redirect,
+        undefined,
+        {
+          email,
+          password,
+          code_challenge: challenge,
+          code_challenge_method: "s256",
+        },
+      );
+      if (result.status === 429) return json({ code: "RATE_LIMITED" }, 429);
+      if (!result.ok) return json({ code: "SIGNUP_FAILED" }, 400);
+      return json({ code: "CHECK_EMAIL" });
+    }
+
+    const result = await upstream(
+      cfg,
+      "/auth/v1/token?grant_type=password",
+      undefined,
+      { email, password },
+    );
+    if (result.status === 429) return json({ code: "RATE_LIMITED" }, 429);
+    if (!result.ok) return json({ code: "LOGIN_FAILED" }, 401);
+    const session = await result.json();
+    const token = session.access_token;
+    if (
+      typeof token !== "string" ||
+      token.length > 3500 ||
+      !Number.isFinite(session.expires_in) ||
+      session.expires_in <= 0 ||
+      !session.user?.email_confirmed_at
+    )
+      return json({ code: "LOGIN_FAILED" }, 401);
+    const userId = await identity(cfg, token);
+    if (!userId) return json({ code: "LOGIN_FAILED" }, 401);
+    const profile = await upstream(
+      cfg,
+      "/rest/v1/profiles?on_conflict=user_id",
+      token,
+      { user_id: userId },
+      "resolution=ignore-duplicates,return=minimal",
+    );
+    if (!profile.ok) return json({ code: "ACCOUNT_UNAVAILABLE" }, 503);
+
+    const response = json({ ok: true });
+    response.cookies.set(sessionCookie, token, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: Math.min(Math.floor(session.expires_in), 3600),
+    });
+    return response;
+  } catch {
+    return json({ code: "ACCOUNT_UNAVAILABLE" }, 503);
+  }
+}
