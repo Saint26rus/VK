@@ -21,6 +21,7 @@ type Account = {
 
 const messages: Record<string, string> = {
   AUTH_DISABLED: "Личный кабинет пока не открыт. Скоро здесь появится вход.",
+  SIGNUP_CLOSED: "Регистрация пока закрыта.",
   LOGIN_FAILED: "Проверьте почту, пароль и подтверждение адреса.",
   SIGNUP_FAILED: "Не удалось зарегистрироваться. Проверьте данные.",
   INVALID_INPUT: "Введите почту и пароль от 8 до 128 символов.",
@@ -48,6 +49,7 @@ export default function AccountPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
   const [disabled, setDisabled] = useState(false);
+  const [signupEnabled, setSignupEnabled] = useState(false);
 
   async function load() {
     try {
@@ -59,6 +61,8 @@ export default function AccountPage() {
       } else {
         setAccount(null);
         setDisabled(data.code === "AUTH_DISABLED");
+        setSignupEnabled(data.signupEnabled === true);
+        if (data.signupEnabled !== true) setMode("login");
         if (response.status !== 401)
           setMessage(messages[data.code] ?? messages.ACCOUNT_UNAVAILABLE);
       }
@@ -198,7 +202,8 @@ export default function AccountPage() {
             </button>
             <button
               type="button"
-              disabled={busy || disabled}
+              hidden={!signupEnabled}
+              disabled={busy || disabled || !signupEnabled}
               onClick={() => {
                 setMode(mode === "login" ? "signup" : "login");
                 setPassword("");
