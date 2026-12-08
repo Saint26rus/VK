@@ -38,7 +38,8 @@ function config() {
       )
     )
       return null;
-    return { url, key, origin, signupEnabled, pilotUserId };
+    const trialEnabled = process.env.TAPLI_TRIAL_ENABLED === "true";
+    return { url, key, origin, signupEnabled, pilotUserId, trialEnabled };
   } catch {
     return null;
   }
@@ -83,6 +84,72 @@ async function identity(cfg: Config, token: string) {
   return userId;
 }
 
+async function trialGateway(
+  cfg: Config,
+  token: string,
+  action: "catalog" | "claim" | "download",
+  body?: unknown,
+  itemId?: string,
+  method?: string,
+  range?: string,
+) {
+  const url = new URL("/functions/v1/tapli-trial", cfg.url);
+  url.searchParams.set("action", action);
+  if (itemId) url.searchParams.set("item", itemId);
+  return fetch(url, {
+    method: method ?? (body === undefined ? "GET" : "POST"),
+    headers: {
+      apikey: cfg.key,
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+      ...(range ? { Range: range } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    cache: "no-store",
+    redirect: "error",
+  });
+}
+
+async function downloadTrial(request: NextRequest, cfg: Config, token: string) {
+  const itemId = request.nextUrl.searchParams.get("download") ?? "";
+  if (!cfg.trialEnabled || !/^[0-9a-f-]{36}$/i.test(itemId))
+    return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
+  if (!(await identity(cfg, token)))
+    return json({ code: "SIGN_IN_REQUIRED" }, 401);
+  const result = await trialGateway(
+    cfg, token, "download", undefined, itemId, request.method,
+    request.headers.get("range") ?? undefined,
+  );
+  if (result.status === 416) return new Response(null, { status: 416, headers });
+  if (![200, 206].includes(result.status))
+    return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
+  const out = new Headers(headers);
+  out.set("Content-Type", "application/octet-stream");
+  out.set("Content-Disposition", 'attachment; filename="tapli-app.ipa"');
+  out.set("Referrer-Policy", "no-referrer");
+  out.set("X-Content-Type-Options", "nosniff");
+  for (const key of ["content-length", "content-range", "accept-ranges"]) {
+    const value = result.headers.get(key);
+    if (value !== null) out.set(key, value);
+  }
+  return new Response(request.method === "HEAD" ? null : result.body, {
+    status: result.status,
+    headers: out,
+  });
+}
+
+export async function HEAD(request: NextRequest) {
+  const cfg = config();
+  const token = request.cookies.get(sessionCookie)?.value;
+  if (!cfg || !token) return new Response(null, { status: 404, headers });
+  try {
+    const result = await downloadTrial(request, cfg, token);
+    return new Response(null, { status: result.status, headers: result.headers });
+  } catch {
+    return new Response(null, { status: 503, headers });
+  }
+}
+
 function clearSession(response: NextResponse) {
   response.cookies.set(sessionCookie, "", {
     httpOnly: true,
@@ -112,6 +179,8 @@ export async function GET(request: NextRequest) {
           401,
         ),
       );
+    if (request.nextUrl.searchParams.has("download"))
+      return downloadTrial(request, cfg, token);
     const [profile, orders, trial] = await Promise.all([
       upstream(cfg, "/rest/v1/profiles?select=display_name", token),
       upstream(
@@ -119,11 +188,25 @@ export async function GET(request: NextRequest) {
         "/rest/v1/orders?select=id,kind,status,created_at,total_minor,currency&order=created_at.desc&limit=100",
         token,
       ),
-      upstream(cfg, "/rest/v1/trial_claims?select=claimed_at", token),
+      upstream(cfg, "/rest/v1/trial_claims?select=claimed_at,order_item_id,app_id", token),
     ]);
     if (![profile, orders, trial].every((r) => r.ok))
       return json({ code: "ACCOUNT_UNAVAILABLE" }, 503);
+    let trialApps = [];
+    if (cfg.trialEnabled) {
+      try {
+        const result = await trialGateway(cfg, token, "catalog");
+        if (result.ok) {
+          const data = await result.json();
+          if (Array.isArray(data.apps)) trialApps = data.apps;
+        }
+      } catch {
+        // Do not block the rest of the account when trial service is unavailable.
+      }
+    }
     return json({
+      trialEnabled: cfg.trialEnabled,
+      trialApps,
       profile: await profile.json(),
       orders: await orders.json(),
       trial: await trial.json(),
@@ -156,6 +239,26 @@ export async function POST(request: NextRequest) {
         }
       }
       return clearSession(json({ ok: true }));
+    }
+
+    if (input?.action === "claim_trial") {
+      const token = request.cookies.get(sessionCookie)?.value;
+      if (!cfg.trialEnabled) return json({ code: "TRIAL_UNAVAILABLE" }, 503);
+      if (!token || !(await identity(cfg, token)))
+        return json({ code: "SIGN_IN_REQUIRED" }, 401);
+      const result = await trialGateway(cfg, token, "claim", {
+        appId: input.appId,
+        termsVersion: input.termsVersion,
+        accepted: input.accepted,
+      });
+      if (!result.ok) {
+        const data = await result.json().catch(() => ({}));
+        return json({
+          code: data.code === "TRIAL_ALREADY_CLAIMED"
+            ? "TRIAL_ALREADY_CLAIMED" : "TRIAL_UNAVAILABLE",
+        }, 409);
+      }
+      return json({ ok: true });
     }
 
     const email = input?.email;
