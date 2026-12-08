@@ -56,6 +56,7 @@ npm start
 | `/orders/:id` | Конкретный демозаказ |
 | `/guide/:orderId/:appId` | Пример инструкции и прогресс |
 | `/help` | Помощь |
+| `/tools/info-plist.html` | Локальное извлечение оригинальных Info.plist из IPA, без отправки приложений на сервер |
 | `/api/health` | Ответ `status: ok`, `mode: demo` |
 | `POST /api/checkout` | `503 CHECKOUT_NOT_CONFIGURED` — реальная оплата закрыта |
 | `POST /api/trial` | `503 TRIAL_NOT_CONFIGURED` — реальная пробная выдача закрыта |
@@ -98,6 +99,7 @@ npm run capture
 | Поддержка | [Помощь](docs/design/07-help-mobile.png) |
 | Движение | [Короткое видео взаимодействий](docs/design/08-interactions.mp4) |
 | Бесплатная проба | [Выбор](docs/design/10-trial-choice-desktop.png) · [Итог на iPhone](docs/design/10-trial-summary-mobile.png) · [Пробный заказ](docs/design/11-trial-order-desktop.png) |
+| Подготовка Info.plist | [Компьютер](docs/design/13-info-plist-desktop.png) · [iPhone](docs/design/13-info-plist-mobile.png) |
 | Каталог коллекции | [Компьютер](docs/design/12-catalog-desktop.png) · [iPhone](docs/design/12-catalog-mobile.png) |
 | Закрытая выдача | [Схема доступа, манифеста и IPA](docs/private-delivery.mmd) |
 
@@ -107,6 +109,7 @@ npm run capture
 
 - [Группы и стартовые цены](docs/catalog-pricing.md)
 - [28 шаблонов манифестов и состояние проверки](docs/catalog-manifests.md)
+- [Как получить Info.plist для крупных IPA](docs/info-plist-tool.md)
 - [Схема продукта](docs/product-flow.md)
 - [Что нужно для старта](docs/startup-requirements.md)
 - [Конфиденциальная выдача и её ограничения](docs/private-delivery.md) · [Схема](docs/private-delivery.mmd)
