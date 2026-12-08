@@ -1,4 +1,6 @@
-export {};
+import { createDriveReader, type DriveSource } from "./drive.ts";
+
+let drive: ReturnType<typeof createDriveReader> | undefined;
 declare const Deno: {
   env: { get(name: string): string | undefined };
   serve(handler: (request: Request) => Promise<Response>): void;
@@ -40,12 +42,32 @@ Deno.serve(async (req: Request) => {
         body: JSON.stringify({ ...args, p_user_id: user.id }),
         redirect: "error", signal: AbortSignal.timeout(8000),
       });
+    const folderId = Deno.env.get("TAPLI_DRIVE_FOLDER_ID");
+    const clientEmail = Deno.env.get("TAPLI_DRIVE_CLIENT_EMAIL");
+    const privateKey = Deno.env.get("TAPLI_DRIVE_PRIVATE_KEY");
+    if (!folderId || !clientEmail || !privateKey)
+      return json({ code: "TRIAL_UNAVAILABLE" }, 503);
+    drive ??= createDriveReader({ folderId, clientEmail, privateKey });
+    const reader = drive;
+    type Candidate = DriveSource & {
+      app_id: string; name: string; terms_version: string; artifact_id: string;
+    };
+    async function candidates(): Promise<Candidate[]> {
+      const r = await rpc("tapli_drive_candidates", {});
+      if (!r.ok) throw new Error("TRIAL_UNAVAILABLE");
+      const data = await r.json();
+      if (!Array.isArray(data)) throw new Error("TRIAL_UNAVAILABLE");
+      return data.filter((row: Candidate) => reader.valid(row));
+    }
     const u = new URL(req.url);
     const action = u.searchParams.get("action");
     if (action === "catalog" && req.method === "GET") {
-      const r = await rpc("tapli_trial_catalog", {});
-      if (!r.ok) return json({ code: "TRIAL_UNAVAILABLE" }, 503);
-      return json({ apps: await r.json() });
+      const unique = new Map<string, { app_id: string; name: string; terms_version: string }>();
+      for (const row of await candidates()) {
+        if (!unique.has(row.app_id))
+          unique.set(row.app_id, { app_id: row.app_id, name: row.name, terms_version: row.terms_version });
+      }
+      return json({ apps: [...unique.values()] });
     }
     if (action === "claim" && req.method === "POST") {
       if (!req.headers.get("content-type")?.startsWith("application/json") ||
@@ -58,8 +80,13 @@ Deno.serve(async (req: Request) => {
           typeof input.termsVersion !== "string" || input.termsVersion.length > 160 ||
           input.accepted !== true)
         return json({ code: "INVALID_INPUT" }, 400);
-      const r = await rpc("tapli_claim_trial", {
+      const chosen = (await candidates()).find(row =>
+        row.app_id === input.appId && row.terms_version === input.termsVersion);
+      if (!chosen || !(await reader.available(chosen)))
+        return json({ code: "TRIAL_UNAVAILABLE" }, 409);
+      const r = await rpc("tapli_claim_drive_trial", {
         p_app_id: input.appId, p_terms_version: input.termsVersion,
+        p_artifact_id: chosen.artifact_id,
       });
       if (!r.ok) {
         const err = await r.json().catch(() => ({}));
@@ -75,33 +102,35 @@ Deno.serve(async (req: Request) => {
     if (action === "download" && (req.method === "GET" || req.method === "HEAD")) {
       const itemId = u.searchParams.get("item") || "";
       if (!uuid.test(itemId)) return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
-      const r = await rpc("tapli_trial_file", { p_order_item_id: itemId });
+      const r = await rpc("tapli_drive_file", { p_order_item_id: itemId });
       if (!r.ok) return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
       const rows = await r.json();
-      if (!Array.isArray(rows) || rows.length !== 1)
+      if (!Array.isArray(rows) || rows.length !== 1 || !reader.valid(rows[0]))
         return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
-      const file = rows[0];
-      if (typeof file.storage_bucket !== "string" || !/^[A-Za-z0-9_-]+$/.test(file.storage_bucket) ||
-          typeof file.object_key !== "string" ||
-          !file.object_key.split("/").every((s: string) => s && s !== "." && s !== "..") ||
-          !Number.isSafeInteger(file.byte_size) || file.byte_size <= 0)
-        return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
-      const path = [file.storage_bucket, ...file.object_key.split("/")].map(encodeURIComponent).join("/");
+      const source: DriveSource = rows[0];
       const range = req.headers.get("range");
       if (range && !/^bytes=(?:\d+-\d*|-\d+)$/.test(range))
         return new Response(null, { status: 416, headers });
-      // Reauthorization occurs on every HEAD, GET, and Range request.
-      const storage = await fetch(base + "/storage/v1/object/authenticated/" + path, {
-        method: req.method,
-        headers: { ...privileged, ...(range ? { Range: range } : {}) },
-        redirect: "error",
-      });
+      // HEAD also tests that the exact retained revision is downloadable.
+      if (req.method === "HEAD") {
+        if (!(await reader.available(source))) return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
+        return new Response(null, { status: 200, headers: {
+          ...headers, "Content-Type": "application/octet-stream",
+          "Content-Disposition": 'attachment; filename="tapli-app.ipa"',
+          "Content-Length": String(source.byte_size), "Accept-Ranges": "bytes",
+        } });
+      }
+      const storage = await reader.open(source, range ?? undefined);
+      if (!storage) return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
       if (storage.status === 416) {
         await storage.body?.cancel();
         return new Response(null, { status: 416, headers });
       }
-      if (![200, 206].includes(storage.status))
+      if ((range ? storage.status !== 206 : storage.status !== 200) ||
+          (!range && storage.headers.get("content-length") !== String(source.byte_size))) {
+        await storage.body?.cancel();
         return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
+      }
       const out = new Headers(headers);
       out.set("Content-Type", "application/octet-stream");
       out.set("Content-Disposition", 'attachment; filename="tapli-app.ipa"');
