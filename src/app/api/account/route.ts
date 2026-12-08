@@ -60,10 +60,11 @@ async function upstream(
 }
 
 async function identity(cfg: Config, token: string) {
-  return createBuyerAuthenticator({
+  const authenticate = createBuyerAuthenticator({
     projectUrl: cfg.url,
     publishableKey: cfg.key,
-  })(
+  });
+  return authenticate(
     new Request(cfg.origin, {
       headers: { authorization: "Bearer " + token },
     }),
@@ -167,8 +168,7 @@ export async function POST(request: NextRequest) {
           code_challenge_method: "s256",
         },
       );
-      if (result.status === 429)
-        return json({ code: "RATE_LIMITED" }, 429);
+      if (result.status === 429) return json({ code: "RATE_LIMITED" }, 429);
       if (!result.ok) return json({ code: "SIGNUP_FAILED" }, 400);
       return json({ code: "CHECK_EMAIL" });
     }
