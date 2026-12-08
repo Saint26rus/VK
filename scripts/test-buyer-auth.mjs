@@ -57,7 +57,6 @@ assert.equal(await authenticate(bearer), null);
 assert.throws(() =>
   createBuyerAuthenticator({ ...settings, projectUrl: "http://auth.example" }),
 );
-assert.throws(() =>
-  createBuyerAuthenticator({ ...settings, publishableKey: "sb_secret_fixture" }),
-);
+const secretSettings = { ...settings, publishableKey: "sb_secret_fixture" };
+assert.throws(() => createBuyerAuthenticator(secretSettings));
 console.log("PASS: verified buyer identity and fail-closed authorization");
