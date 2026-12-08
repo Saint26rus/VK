@@ -1,4 +1,4 @@
-import { createDriveReader, type DriveSource } from "./drive.ts";
+import { createDriveReader, readDriveConfig, type DriveSource } from "./drive.ts";
 
 let drive: ReturnType<typeof createDriveReader> | undefined;
 declare const Deno: {
@@ -42,12 +42,8 @@ Deno.serve(async (req: Request) => {
         body: JSON.stringify({ ...args, p_user_id: user.id }),
         redirect: "error", signal: AbortSignal.timeout(8000),
       });
-    const folderId = Deno.env.get("TAPLI_DRIVE_FOLDER_ID");
-    const clientEmail = Deno.env.get("TAPLI_DRIVE_CLIENT_EMAIL");
-    const privateKey = Deno.env.get("TAPLI_DRIVE_PRIVATE_KEY");
-    if (!folderId || !clientEmail || !privateKey)
-      return json({ code: "TRIAL_UNAVAILABLE" }, 503);
-    drive ??= createDriveReader({ folderId, clientEmail, privateKey });
+    const driveConfig = readDriveConfig((name) => Deno.env.get(name));
+    drive ??= createDriveReader(driveConfig);
     const reader = drive;
     type Candidate = DriveSource & {
       app_id: string; name: string; terms_version: string; artifact_id: string;
