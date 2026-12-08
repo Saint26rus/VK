@@ -40,7 +40,15 @@ function config() {
       return null;
     const trialEnabled = process.env.TAPLI_TRIAL_ENABLED === "true";
     const pilotEnabled = process.env.TAPLI_TEST_DOWNLOAD_ENABLED === "true";
-    return { url, key, origin, signupEnabled, pilotUserId, trialEnabled, pilotEnabled };
+    return {
+      url,
+      key,
+      origin,
+      signupEnabled,
+      pilotUserId,
+      trialEnabled,
+      pilotEnabled,
+    };
   } catch {
     return null;
   }
@@ -190,23 +198,34 @@ export async function GET(request: NextRequest) {
         ),
       );
     if (request.nextUrl.searchParams.has("test_download")) {
-      if (!cfg.pilotEnabled || request.nextUrl.searchParams.get("test_download") !== "1" ||
-          request.nextUrl.searchParams.has("download"))
+      if (
+        !cfg.pilotEnabled ||
+        request.nextUrl.searchParams.get("test_download") !== "1" ||
+        request.nextUrl.searchParams.has("download")
+      )
         return json({ code: "PILOT_UNAVAILABLE" }, 404);
-      if (request.headers.has("range")) return new Response(null, { status: 416, headers });
+      if (request.headers.has("range"))
+        return new Response(null, { status: 416, headers });
       const result = await trialGateway(cfg, token, "pilot_download");
-      if (result.status !== 200 || result.headers.get("content-length") !== "85" ||
-          !result.headers.get("content-type")?.startsWith("text/plain"))
+      if (
+        result.status !== 200 ||
+        result.headers.get("content-length") !== "85" ||
+        !result.headers.get("content-type")?.startsWith("text/plain")
+      )
         return json({ code: "PILOT_UNAVAILABLE" }, 404);
       const bytes = await result.arrayBuffer();
       if (bytes.byteLength !== 85)
         return json({ code: "PILOT_UNAVAILABLE" }, 503);
-      return new Response(bytes, { headers: {
-        ...headers, "Content-Type": "text/plain; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="tapli-test.txt"',
-        "Content-Length": "85", "Referrer-Policy": "no-referrer",
-        "X-Content-Type-Options": "nosniff",
-      } });
+      return new Response(bytes, {
+        headers: {
+          ...headers,
+          "Content-Type": "text/plain; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="tapli-test.txt"',
+          "Content-Length": "85",
+          "Referrer-Policy": "no-referrer",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
     }
     if (request.nextUrl.searchParams.has("download"))
       return await downloadTrial(request, cfg, token);
