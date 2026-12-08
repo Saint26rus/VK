@@ -1,3 +1,33 @@
+// Read only server-side secrets. A JSON credential, if supplied, takes precedence.
+export function readDriveConfig(env: (name: string) => string | undefined): DriveConfig {
+  const folderId = env("TAPLI_DRIVE_FOLDER_ID");
+  const raw = env("TAPLI_DRIVE_SERVICE_ACCOUNT_JSON");
+  let clientEmail = env("TAPLI_DRIVE_CLIENT_EMAIL");
+  let privateKey = env("TAPLI_DRIVE_PRIVATE_KEY");
+  if (raw !== undefined) {
+    if (raw.length > 20000) throw new Error("DRIVE_SERVICE_ACCOUNT_JSON_INVALID");
+    let credential;
+    try {
+      credential = JSON.parse(raw.trim().replace(/^\uFEFF/, ""));
+    } catch {
+      throw new Error("DRIVE_SERVICE_ACCOUNT_JSON_INVALID");
+    }
+    if (!credential || credential.type !== "service_account" ||
+        typeof credential.client_email !== "string" ||
+        typeof credential.private_key !== "string" ||
+        credential.token_uri !== "https://oauth2.googleapis.com/token")
+      throw new Error("DRIVE_SERVICE_ACCOUNT_JSON_INVALID");
+    clientEmail = credential.client_email;
+    privateKey = credential.private_key;
+    const configuredEmail = env("TAPLI_DRIVE_CLIENT_EMAIL");
+    if (configuredEmail && configuredEmail !== clientEmail)
+      throw new Error("DRIVE_CLIENT_EMAIL_MISMATCH");
+  }
+  if (!folderId || !clientEmail || !privateKey)
+    throw new Error("DRIVE_CONFIG_MISSING");
+  return { folderId, clientEmail, privateKey };
+}
+
 // Server-only Drive reader. No public links, user OAuth tokens or mutable-head fallback.
 export type DriveConfig = { folderId: string; clientEmail: string; privateKey: string };
 export type DriveSource = {
