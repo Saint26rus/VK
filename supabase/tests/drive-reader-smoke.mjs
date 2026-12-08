@@ -1,0 +1,84 @@
+// Mock Google endpoints: never use real Google credentials or IPA files.
+import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
+import { createDriveReader } from "../../supabase/functions/tapli-trial/drive.ts";
+
+const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const folder = "fixture-folder-123";
+const source = {
+  folder_id: folder,
+  file_id: "fixture-file-123",
+  revision_id: "revision-1",
+  byte_size: 100,
+  content_sha256: "a".repeat(64),
+};
+let changed = false;
+let retained = true;
+let wrongParent = false;
+let downloadCalls = 0;
+let tokenCalls = 0;
+let wrongHash = false;
+let rangeWorks = true;
+const reader = createDriveReader(
+  {
+    folderId: folder,
+    clientEmail: "fixture@example.iam.gserviceaccount.com",
+    privateKey: privateKey.export({ type: "pkcs8", format: "pem" }),
+  },
+  async (input, init) => {
+    const url = new URL(input);
+    assert.equal(init.redirect, "error");
+    if (url.hostname === "oauth2.googleapis.com") {
+      tokenCalls++;
+      assert.equal(init.method, "POST");
+      const payload = JSON.parse(
+        Buffer.from(init.body.get("assertion").split(".")[1], "base64url").toString(),
+      );
+      assert.equal(payload.scope, "https://www.googleapis.com/auth/drive.readonly");
+      return Response.json({ access_token: "mock-token", expires_in: 3600 });
+    }
+    assert.equal(url.hostname, "www.googleapis.com");
+    assert.equal(init.headers.Authorization, "Bearer mock-token");
+    if (url.searchParams.get("alt") === "media") {
+      downloadCalls++;
+      assert.equal(url.pathname, "/drive/v3/files/fixture-file-123/revisions/revision-1");
+      assert.equal(init.headers.Range, "bytes=0-0");
+      return new Response(new Uint8Array([0]), {
+        status: rangeWorks ? 206 : 200,
+        headers: { "content-range": "bytes 0-0/100" },
+      });
+    }
+    if (url.pathname.endsWith("/revisions/revision-1")) {
+      return Response.json({ id: "revision-1", keepForever: retained, size: "100" });
+    }
+    return Response.json({
+      id: source.file_id,
+      parents: [wrongParent ? "other-folder-123" : folder],
+      trashed: false,
+      size: "100",
+      sha256Checksum: wrongHash ? "b".repeat(64) : source.content_sha256,
+      headRevisionId: changed ? "revision-2" : source.revision_id,
+      capabilities: { canDownload: true },
+    });
+  },
+);
+assert.equal(await reader.available(source), true);
+assert.equal(downloadCalls, 1);
+assert.equal(await reader.available({ ...source, folder_id: "other-folder-123" }), false);
+changed = true;
+assert.equal(await reader.available(source), false);
+changed = false;
+retained = false;
+assert.equal(await reader.available(source), false);
+retained = true;
+wrongParent = true;
+assert.equal(await reader.available(source), false);
+wrongParent = false;
+wrongHash = true;
+assert.equal(await reader.available(source), false);
+wrongHash = false;
+assert.equal(downloadCalls, 1);
+rangeWorks = false;
+assert.equal(await reader.available(source), false);
+assert.equal(tokenCalls, 1);
+console.log("PASS: Drive read-only authentication, pinned revision, folder, hash and range checks");
