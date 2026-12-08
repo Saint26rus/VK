@@ -89,8 +89,7 @@ export async function GET(request: NextRequest) {
   if (!token) return json({ code: "SIGN_IN_REQUIRED" }, 401);
   try {
     const userId = await identity(cfg, token);
-    if (!userId)
-      return clearSession(json({ code: "SIGN_IN_REQUIRED" }, 401));
+    if (!userId) return clearSession(json({ code: "SIGN_IN_REQUIRED" }, 401));
     const [profile, orders, trial] = await Promise.all([
       upstream(cfg, "/rest/v1/profiles?select=display_name", token),
       upstream(
