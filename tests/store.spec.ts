@@ -17,19 +17,6 @@ async function addApp(page: Page, id: string, count: number) {
   ).toBeVisible();
 }
 
-async function demoOrder(page: Page) {
-  await addApp(page, "snapchat", 1);
-  await page
-    .getByRole("link", { name: "Заказ, приложений: 1", exact: true })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Ваш заказ", exact: true }),
-  ).toBeVisible();
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Создать демозаказ" }).click();
-  await expect(page).toHaveURL(/\/orders\/DEMO-[a-zA-Z0-9-]+$/);
-}
-
 test("search keeps keyboard focus, categories narrow results, and filters can be reset", async ({
   page,
 }) => {
@@ -139,33 +126,6 @@ test("an imported app displays its version, compatibility, preparation state and
   ).toHaveCount(0);
 });
 
-test("a saved legacy demo order remains readable after catalog replacement", async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      "applo.demo-orders.v1",
-      JSON.stringify([
-        {
-          id: "DEMO-LEGACY",
-          createdAt: "2026-12-06T12:00:00Z",
-          appIds: ["sber"],
-          progress: { sber: 1 },
-        },
-      ]),
-    );
-  });
-  await page.goto("/orders");
-  const order = page.locator(".saved-order");
-  await expect(order).toHaveCount(1);
-  await expect(order).toContainText("СберБанк");
-  await order.getByRole("link", { name: "К инструкции", exact: true }).click();
-  await expect(page).toHaveURL(/\/guide\/DEMO-LEGACY\/sber$/);
-  await expect(
-    page.getByRole("heading", { name: "Следуйте инструкции", exact: true }),
-  ).toBeVisible();
-});
-
 test("adding an already selected app opens the order without a duplicate", async ({
   page,
 }) => {
@@ -213,119 +173,6 @@ test("order totals update when one of two apps is removed", async ({
       .locator(".order-line")
       .getByRole("link", { name: "RUTUBE", exact: true }),
   ).toBeVisible();
-});
-
-test("demo checkout requires acknowledgement and creates an unpaid order without a payment request", async ({
-  page,
-}) => {
-  const paymentRequests: string[] = [];
-  page.on("request", (request) => {
-    if (
-      request.method() === "POST" &&
-      new URL(request.url()).pathname === "/api/checkout"
-    )
-      paymentRequests.push(request.url());
-  });
-  await addApp(page, "snapchat", 1);
-  await page
-    .getByRole("link", { name: "Заказ, приложений: 1", exact: true })
-    .click();
-  const create = page.getByRole("button", { name: "Создать демозаказ" });
-  await expect(create).toBeDisabled();
-  await expect(
-    page.getByText("Оплата пока отключена", { exact: true }),
-  ).toBeVisible();
-  await page.getByRole("checkbox").check();
-  await expect(create).toBeEnabled();
-  await create.click();
-  await expect(
-    page.getByRole("heading", { name: "Заказ создан", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByText("Без оплаты", { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Заказ, приложений: 0", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "К инструкции", exact: false }),
-  ).toBeVisible();
-  expect(paymentRequests).toEqual([]);
-});
-
-test("instruction progress survives reload and can be completed", async ({
-  page,
-}) => {
-  await demoOrder(page);
-  await page.getByRole("link", { name: "К инструкции", exact: false }).click();
-  await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Проверьте условия",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Назад", exact: true }),
-  ).toBeDisabled();
-  await page.getByRole("button", { name: "Далее", exact: true }).click();
-  await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Следуйте инструкции",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await page.reload();
-  await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Следуйте инструкции",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Далее", exact: true }).click();
-  await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Проверьте результат",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Завершить просмотр", exact: true })
-    .click();
-  await expect(
-    page.getByRole("heading", { name: "Теперь всё знакомо", exact: true }),
-  ).toBeVisible();
-  await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "Теперь всё знакомо", exact: true }),
-  ).toBeVisible();
-});
-
-test("a corrupt cart does not erase a valid saved order", async ({ page }) => {
-  await demoOrder(page);
-  const savedOrderUrl = page.url();
-  await expect(
-    page.getByRole("link", { name: "К инструкции", exact: false }),
-  ).toBeVisible();
-  await page.evaluate(() =>
-    localStorage.setItem("applo.cart.v1", "{invalid-json"),
-  );
-  await page.reload();
-  await expect(page).toHaveURL(savedOrderUrl);
-  await expect(
-    page.getByRole("heading", { name: "Заказ создан", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "К инструкции", exact: false }),
-  ).toBeVisible();
-  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
-  // A second load catches accidentally persisting an empty order list during recovery.
-  await page.reload();
-  await expect(
-    page.getByRole("link", { name: "К инструкции", exact: false }),
-  ).toBeVisible();
-  await expect(page.getByText("Без оплаты", { exact: true })).toBeVisible();
 });
 
 test("category deep links react to query navigation and a plain catalog resets the category", async ({
@@ -412,27 +259,25 @@ test("primary routes fit the mobile viewport without horizontal overflow", async
       )
       .toBe(true);
   }
-  await demoOrder(page);
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    )
-    .toBe(true);
-  await page.getByRole("link", { name: "К инструкции", exact: false }).click();
+});
+
+test("checkout cannot create demonstration or paid orders", async ({
+  page,
+}) => {
+  await addApp(page, "snapchat", 1);
+  await page
+    .getByRole("link", { name: "Заказ, приложений: 1", exact: true })
+    .click();
   await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: "Проверьте условия",
-      exact: true,
-    }),
+    page.getByText("Оплата пока отключена", { exact: true }),
   ).toBeVisible();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    )
-    .toBe(true);
+  await expect(
+    page.getByRole("button", { name: "Оформление пока недоступно" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Создать демозаказ" }),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(() => localStorage.getItem("applo.demo-orders.v1")),
+  ).toBeNull();
 });

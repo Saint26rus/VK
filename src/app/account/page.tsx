@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
+import Store from "@/components/store";
 import Link from "next/link";
 import "./account.css";
 
@@ -18,6 +19,7 @@ type Account = {
   orders: Order[];
   trial: { claimed_at: string; order_item_id: string; app_id: string }[];
   trialEnabled?: boolean;
+  trialEligible?: boolean;
   trialApps?: { app_id: string; name: string; terms_version: string }[];
 };
 
@@ -43,7 +45,7 @@ const statuses: Record<string, string> = {
   cancelled: "Отменён",
 };
 
-export default function AccountPage() {
+function AccountPanel() {
   const [account, setAccount] = useState<Account | null>(null);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
@@ -158,6 +160,7 @@ export default function AccountPage() {
       setEmail("");
       setPassword("");
       setMessage("");
+      await load();
     } catch {
       setMessage(messages.ACCOUNT_UNAVAILABLE);
     } finally {
@@ -166,11 +169,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="tapli-account">
-      <Link href="/" className="wordmark">
-        Тапли
-        <span />
-      </Link>
+    <div className="tapli-account">
       <section className="account-panel">
         <h1>Личный кабинет</h1>
         {message && <p role="status">{message}</p>}
@@ -181,7 +180,9 @@ export default function AccountPage() {
             <p>
               {account.trial.length
                 ? "Бесплатное право уже использовано."
-                : "Бесплатное право ещё не использовано."}
+                : account.trialEligible === false
+                  ? "Бесплатная проба доступна только до первой покупки."
+                  : "Бесплатное право ещё не использовано."}
             </p>
             {!account.trialEnabled ? (
               <p>Выдача приложений пока отключена.</p>
@@ -197,6 +198,8 @@ export default function AccountPage() {
                   Скачать разрешённый IPA
                 </a>
               </p>
+            ) : account.trialEligible === false ? (
+              <p>Получение бесплатного приложения недоступно.</p>
             ) : account.trialApps?.length ? (
               <>
                 <p>
@@ -252,6 +255,10 @@ export default function AccountPage() {
           </>
         ) : (
           <form onSubmit={submit}>
+            <p>
+              Войдите, чтобы проверить право на бесплатное приложение и увидеть
+              свои заказы.
+            </p>
             <h2>{mode === "login" ? "Вход" : "Регистрация"}</h2>
             <label>
               Электронная почта
@@ -297,8 +304,16 @@ export default function AccountPage() {
             </button>
           </form>
         )}
-        <Link href="/">Вернуться в каталог</Link>
+        <Link href="/catalog">Вернуться в каталог</Link>
       </section>
-    </main>
+    </div>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <Suspense fallback={<p role="status">Загружаем личный кабинет…</p>}>
+      <Store accountContent={<AccountPanel />} />
+    </Suspense>
   );
 }

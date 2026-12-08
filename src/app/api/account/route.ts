@@ -190,7 +190,7 @@ export async function GET(request: NextRequest) {
       );
     if (request.nextUrl.searchParams.has("download"))
       return await downloadTrial(request, cfg, token);
-    const [profile, orders, trial] = await Promise.all([
+    const [profile, orders, trial, paidHistory] = await Promise.all([
       upstream(cfg, "/rest/v1/profiles?select=display_name", token),
       upstream(
         cfg,
@@ -202,12 +202,22 @@ export async function GET(request: NextRequest) {
         "/rest/v1/trial_claims?select=claimed_at,order_item_id,app_id",
         token,
       ),
+      upstream(
+        cfg,
+        "/rest/v1/orders?select=id&paid_at=not.is.null&limit=1",
+        token,
+      ),
     ]);
-    if (![profile, orders, trial].every((r) => r.ok))
+    if (![profile, orders, trial, paidHistory].every((r) => r.ok))
       return json({ code: "ACCOUNT_UNAVAILABLE" }, 503);
+    const claims = await trial.json();
+    const purchases = await paidHistory.json();
+    if (!Array.isArray(claims) || !Array.isArray(purchases))
+      return json({ code: "ACCOUNT_UNAVAILABLE" }, 503);
+    const trialEligible = claims.length === 0 && purchases.length === 0;
     let trialApps: { app_id: string; name: string; terms_version: string }[] =
       [];
-    if (cfg.trialEnabled) {
+    if (cfg.trialEnabled && trialEligible) {
       try {
         const result = await trialGateway(cfg, token, "catalog");
         if (result.ok) {
@@ -220,10 +230,11 @@ export async function GET(request: NextRequest) {
     }
     return json({
       trialEnabled: cfg.trialEnabled,
+      trialEligible,
       trialApps,
       profile: await profile.json(),
       orders: await orders.json(),
-      trial: await trial.json(),
+      trial: claims,
     });
   } catch {
     return json({ code: "ACCOUNT_UNAVAILABLE" }, 503);

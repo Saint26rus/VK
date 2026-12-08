@@ -143,13 +143,8 @@ test("reduced motion keeps content visible and the purchase path usable", async 
     page.getByRole("heading", { name: "Ваш заказ", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Создать демозаказ" }),
+    page.getByRole("button", { name: "Оформление пока недоступно" }),
   ).toBeDisabled();
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Создать демозаказ" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Заказ создан", exact: true }),
-  ).toBeVisible();
   await expect(page.getByRole("main")).not.toHaveClass(/motion-ready/);
 });
 
