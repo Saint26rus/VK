@@ -3,6 +3,9 @@ const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pgli
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { createDownloadLinks } from '../../src/server/download-links.ts';
+import { postgresDownloadLinks } from '../../src/server/download-links-postgres.ts';
+import { downloadLinkResponse } from '../../src/server/download-links-http.ts';
 
 const db = new PGlite();
 const query = (sql, params = []) => db.query(sql, params);
@@ -54,14 +57,14 @@ try {
       [artifactId, appId, key ?? `builds/${sha}.ipa`, sha, status, verify, signing]);
     return artifactId;
   };
-  const purchase = async ({ status = 'paid', issued = '-1 minute', expires = '1 hour', paid = '-1 minute' } = {}) => {
+  const purchase = async ({ status = 'paid', issued = '-1 minute', expires = '1 hour', paid = '-1 minute', appId = app, guideId = guide } = {}) => {
     const orderId = id(), itemId = id();
     await query(`insert into public.orders(id,user_id,idempotency_key,status,currency,total_minor,terms_version,paid_at)
       values ($1,$2,$3,$4,'RUB',19900,'v1',case when $4 in ('paid','partially_refunded','refunded')
         then clock_timestamp()+$5::interval else null end)`, [orderId, alice, `fixture-${orderId}`, status, paid]);
     await query(`insert into public.order_items(id,order_id,app_id,guide_id,app_name,unit_price_minor,
       compatibility_snapshot,installation_summary_snapshot,access_minutes,fulfillment_status)
-      values ($1,$2,$3,$4,'Fixture',19900,'iOS','Install',60,'available')`, [itemId, orderId, app, guide]);
+      values ($1,$2,$3,$4,'Fixture',19900,'iOS','Install',60,'available')`, [itemId, orderId, appId, guideId]);
     await query(`insert into public.installation_access(order_item_id,issued_at,expires_at)
       values ($1,clock_timestamp()+$2::interval,clock_timestamp()+$3::interval)`, [itemId, issued, expires]);
     return { orderId, itemId };
@@ -194,6 +197,76 @@ try {
     await query(`delete from public.trial_claims where order_item_id=$1`, [trialItem]);
     assert.equal((await authorize(trialSession)).length, 0, 'Fulfilled trial without its actual claim is insufficient');
   });
+
+  // Integration: real reference database behind link generation; all apps are fixtures.
+  const key = Buffer.alloc(32, 217);
+  let simulatedClock = null;
+  const delivery = createDownloadLinks({
+    repository: postgresDownloadLinks(db),
+    publicOrigin: 'https://tapli.example',
+    currentKeyVersion: 'test-v1',
+    getKey: version => version === 'test-v1' ? key : undefined,
+    now: () => simulatedClock ?? Date.now(),
+  });
+  const ticketFrom = url => new URL(url).searchParams.get('ticket');
+  const manifestTicketFrom = links => ticketFrom(new URL(links.installUrl).searchParams.get('url'));
+  assert.equal(await delivery.issue(bob, itemId), null, 'Cannot issue for another owner');
+  const unpaid = await purchase({status: 'pending_payment'});
+  assert.equal(await delivery.issue(alice, unpaid.itemId), null, 'Unpaid item receives no links');
+  const paidLinks = await delivery.issue(alice, itemId);
+  assert.ok(paidLinks, 'Paid app receives links');
+  const downloadTicket = ticketFrom(paidLinks.downloadUrl);
+  const manifestTicket = manifestTicketFrom(paidLinks);
+  assert.match(paidLinks.downloadUrl, /^https:\/\/tapli\.example\/api\/install\/package\?ticket=/);
+  assert.notEqual(manifestTicket, downloadTicket);
+  const xml = await delivery.manifest(manifestTicket);
+  assert.ok(xml.includes(paidLinks.downloadUrl), 'Manifest references the same authorized package');
+  assert.equal(xml.includes('ipa-private'), false, 'Manifest discloses no bucket');
+  assert.deepEqual(await delivery.authorizePackage(downloadTicket), {artifactId: build});
+  assert.equal(await delivery.authorizePackage(manifestTicket), null, 'Manifest token is not a package token');
+  assert.equal(await delivery.manifest(downloadTicket), null, 'Package token is not a manifest token');
+  assert.equal(await delivery.manifest('bad'), null);
+
+  const otherPurchase = await purchase({appId: otherApp, guideId: otherGuide});
+  await bind(otherPurchase.itemId, wrongAppBuild);
+  const otherLinks = await delivery.issue(alice, otherPurchase.itemId);
+  assert.ok(otherLinks);
+  assert.notEqual(otherLinks.downloadUrl, paidLinks.downloadUrl);
+  assert.deepEqual(await delivery.authorizePackage(ticketFrom(otherLinks.downloadUrl)), {artifactId: wrongAppBuild});
+  const trialLinks = await delivery.issue(bob, trialItem);
+  assert.ok(trialLinks, 'First free item receives links without a payment');
+  assert.deepEqual(await delivery.authorizePackage(ticketFrom(trialLinks.downloadUrl)), {artifactId: build});
+  await assert.rejects(() => query(
+    `select public.claim_first_app_trial($1,$2,'v1','trial-private-smoke-02')`, [bob, otherApp],
+  ), /TRIAL_ALREADY_CLAIMED/, 'Another app cannot use the same free offer');
+  await withRollback(async () => {
+    await query("update public.orders set status='refunded' where id=$1", [orderId]);
+    assert.equal(await delivery.manifest(manifestTicket), null);
+    assert.equal(await delivery.authorizePackage(downloadTicket), null);
+    assert.equal(await delivery.issue(alice, itemId), null);
+    assert.deepEqual(await delivery.authorizePackage(ticketFrom(otherLinks.downloadUrl)), {artifactId: wrongAppBuild});
+  });
+  simulatedClock = paidLinks.expiresAt;
+  assert.equal(await delivery.authorizePackage(downloadTicket), null, 'Ticket expires at its deadline');
+  simulatedClock = null;
+  const request = (origin = 'https://tapli.example') => new Request(
+    'https://tapli.example/api/install/sessions', {
+      method: 'POST', headers: { origin }, body: JSON.stringify({userId: alice, paid: true}),
+    },
+  );
+  const handler = userId => downloadLinkResponse(delivery, {
+    publicOrigin: 'https://tapli.example',
+    authenticate: async () => userId,
+  });
+  assert.equal((await handler(alice)(request('https://elsewhere.example'), itemId)).status, 403);
+  assert.equal((await handler(null)(request(), itemId)).status, 401);
+  assert.equal((await handler(bob)(request(), itemId)).status, 404, 'Ignore forged body owner and paid flag');
+  assert.equal((await handler(alice)(request(), unpaid.itemId)).status, 404);
+  const successfulResponse = await handler(alice)(request(), itemId);
+  assert.equal(successfulResponse.status, 201);
+  assert.match(successfulResponse.headers.get('cache-control'), /no-store/);
+  assert.deepEqual(await delivery.authorizePackage(ticketFrom((await successfulResponse.json()).downloadUrl)), {artifactId: build});
+  console.log('PASS: paid and first-free links, per-item binding, ownership, scope, refund and expiry.');
 
   await query(`insert into private_delivery.access_events(session_id,scope,method,outcome,http_status,range_start,range_end,bytes_sent)
     values ($1,'download','HEAD','allowed',206,0,999,0),($1,'download','GET','allowed',206,0,999,1000)`, [granted[0]]);
