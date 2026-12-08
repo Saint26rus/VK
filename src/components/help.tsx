@@ -127,9 +127,7 @@ export default function HelpContent() {
         <LifeBuoy size={30} strokeWidth={1.6} aria-hidden="true" />
         <div>
           <h2>Продолжим с того же места</h2>
-          <p>
-            Откройте личный кабинет или найдите приложение в каталоге.
-          </p>
+          <p>Откройте личный кабинет или найдите приложение в каталоге.</p>
         </div>
         <Link className="button button-primary" href="/account">
           Мои приложения <ArrowRight size={17} aria-hidden="true" />
