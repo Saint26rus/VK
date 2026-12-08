@@ -237,8 +237,15 @@ function AccountPanel() {
             {account.pilotDownload === true && (
               <article className="account-order">
                 <strong>Проверка защищённого скачивания</strong>
-                <span>Текстовый файл, 85 байт. Не приложение, без заказа и без расходования бесплатного права.</span>
-                <a className="button button-secondary" href="/api/account?test_download=1" download>
+                <span>
+                  Текстовый файл, 85 байт. Не приложение, без заказа и без
+                  расходования бесплатного права.
+                </span>
+                <a
+                  className="button button-secondary"
+                  href="/api/account?test_download=1"
+                  download
+                >
                   Скачать тестовый файл
                 </a>
               </article>
