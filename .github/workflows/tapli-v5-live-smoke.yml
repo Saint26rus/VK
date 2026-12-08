@@ -1,0 +1,33 @@
+name: Tapli v5 live smoke
+on:
+  push:
+    branches: [codex/tapli-v5-live-smoke]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public navigation and authorization boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          site=https://applo-store-demo.onrender.com
+          for n in {1..8}; do
+            status=$(curl -sS --max-time 25 -o /tmp/tapli-redirect -D /tmp/tapli-headers -w '%{http_code}' "$site/trial" || true)
+            if [[ "$status" == 307 || "$status" == 308 ]] && grep -iq '^location: /account' /tmp/tapli-headers; then break; fi
+            sleep 5
+          done
+          for route in /trial /orders /orders/DEMO-OLD /guide/DEMO-OLD/rutube; do
+            status=$(curl -sS --max-time 30 -o /dev/null -D /tmp/tapli-headers -w '%{http_code}' "$site$route")
+            [[ "$status" == 307 || "$status" == 308 ]]
+            grep -iq '^location: /account' /tmp/tapli-headers
+          done
+          [[ "$(curl -sS --max-time 30 -o /tmp/tapli-account -w '%{http_code}' "$site/account")" == 200 ]]
+          [[ "$(curl -sS --max-time 30 -o /tmp/tapli-api -D /tmp/tapli-api-headers -w '%{http_code}' "$site/api/account")" == 401 ]]
+          jq -e '.code == "SIGN_IN_REQUIRED"' /tmp/tapli-api
+          grep -iq 'cache-control:.*no-store' /tmp/tapli-api-headers
+          ! grep -iq '^set-cookie:' /tmp/tapli-api-headers
+          curl -fsS --max-time 30 "$site/api/health" | jq -e '.status == "ok" and .checkout == "disabled"'
+          echo 'PASS: v5 legacy redirects, account route, anonymous access denied, checkout disabled'
