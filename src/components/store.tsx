@@ -129,7 +129,9 @@ function Empty({
   );
 }
 
-export default function Store({ accountContent }: { accountContent?: ReactNode } = {}) {
+export default function Store({
+  accountContent,
+}: { accountContent?: ReactNode } = {}) {
   const path = usePathname();
   const sceneRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -204,7 +206,9 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
           <span className="trial-kicker">ПОПРОБУЙТЕ ТАПЛИ</span>
           <h2>Первое знакомство — за наш счёт</h2>
           <p>Одно разрешённое приложение бесплатно на аккаунт.</p>
-          <small>Доступность и право на получение проверяются в личном кабинете.</small>
+          <small>
+            Доступность и право на получение проверяются в личном кабинете.
+          </small>
         </div>
         <span className="trial-banner-badge">0 ₽</span>
         <div className="trial-banner-actions">
@@ -233,15 +237,11 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
           onClick={() => add(app)}
           aria-label={
             cart.includes(app.id)
-                ? `${app.name}: перейти в заказ`
-                : `Добавить ${app.name} за ${money(app.price)}`
+              ? `${app.name}: перейти в заказ`
+              : `Добавить ${app.name} за ${money(app.price)}`
           }
         >
-          {cart.includes(app.id) ? (
-            <Check size={17} />
-          ) : (
-            money(app.price)
-          )}
+          {cart.includes(app.id) ? <Check size={17} /> : money(app.price)}
         </button>
       </article>
     );
@@ -569,8 +569,8 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
                             onClick={() => add(app)}
                             aria-label={
                               cart.includes(app.id)
-                                  ? `${app.name}: перейти в заказ`
-                                  : `Добавить ${app.name} за ${money(app.price)}`
+                                ? `${app.name}: перейти в заказ`
+                                : `Добавить ${app.name} за ${money(app.price)}`
                             }
                           >
                             {cart.includes(app.id) ? (
@@ -685,14 +685,10 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
             </section>
           </section>
           <aside className="purchase-panel panel" data-reveal>
-            <span className="small-label">
-              УСЛУГА УСТАНОВКИ
-            </span>
+            <span className="small-label">УСЛУГА УСТАНОВКИ</span>
             <div className="purchase-price">
               {money(app.price)}
-              <span>
-                разовый платёж
-              </span>
+              <span>разовый платёж</span>
             </div>
             <p>Самостоятельно по пошаговой инструкции.</p>
             <div className="purchase-features">
@@ -710,15 +706,13 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
               className="button button-primary full-width"
               onClick={() => add(app)}
             >
-              {cart.includes(app.id)
-                  ? "Перейти к заказу"
-                  : "Добавить в заказ"}
+              {cart.includes(app.id) ? "Перейти к заказу" : "Добавить в заказ"}
               <ShoppingBag size={18} />
             </button>
             <Link className="trial-offer-link" href="/account">
-                <Gift size={16} /> Выбрать бесплатно для пробы{" "}
-                <ArrowRight size={15} />
-              </Link>
+              <Gift size={16} /> Выбрать бесплатно для пробы{" "}
+              <ArrowRight size={15} />
+            </Link>
             <div className="notice">
               <strong>
                 {app.installationStatus === "preparing"
@@ -834,14 +828,12 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
                 <div>
                   <strong>Оплата пока отключена</strong>
                   <p>
-                    Покупки пока недоступны. Выбранные приложения остаются в корзине.
+                    Покупки пока недоступны. Выбранные приложения остаются в
+                    корзине.
                   </p>
                 </div>
               </div>
-              <button
-                className="button button-primary full-width"
-                disabled
-              >
+              <button className="button button-primary full-width" disabled>
                 Оформление пока недоступно
               </button>
               <Link href="/account" className="text-link">
@@ -903,8 +895,7 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
   return (
     <>
       <div className="demo-strip">
-        Знакомьтесь, Тапли{" "}
-        <span>— оплата пока недоступна</span>
+        Знакомьтесь, Тапли <span>— оплата пока недоступна</span>
         <span className="demo-dot" /> Тестовый запуск
       </div>
       <header className="site-header" ref={headerRef}>
@@ -930,7 +921,11 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
             ))}
           </nav>
           <div className="header-actions">
-            <Link href="/account" aria-label="Личный кабинет" className="header-help">
+            <Link
+              href="/account"
+              aria-label="Личный кабинет"
+              className="header-help"
+            >
               <Layers size={21} />
               <span className="account-nav-label">Кабинет</span>
             </Link>
