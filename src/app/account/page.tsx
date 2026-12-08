@@ -18,6 +18,7 @@ type Account = {
   profile: { display_name: string }[];
   orders: Order[];
   trial: { claimed_at: string; order_item_id: string; app_id: string }[];
+  pilotDownload?: boolean;
   trialEnabled?: boolean;
   trialEligible?: boolean;
   trialApps?: { app_id: string; name: string; terms_version: string }[];
@@ -232,6 +233,22 @@ function AccountPanel() {
               <p>
                 Проверенные приложения для бесплатной выдачи пока отсутствуют.
               </p>
+            )}
+            {account.pilotDownload === true && (
+              <article className="account-order">
+                <strong>Проверка защищённого скачивания</strong>
+                <span>
+                  Текстовый файл, 85 байт. Не приложение, без заказа и без
+                  расходования бесплатного права.
+                </span>
+                <a
+                  className="button button-secondary"
+                  href="/api/account?test_download=1"
+                  download
+                >
+                  Скачать тестовый файл
+                </a>
+              </article>
             )}
             <h2>Мои заказы</h2>
             {account.orders.length === 0 && <p>У вас пока нет заказов.</p>}

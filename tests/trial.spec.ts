@@ -164,3 +164,42 @@ test("a previous paid purchase blocks the free offer", async ({ page }) => {
     page.getByRole("button", { name: "Получить бесплатно", exact: true }),
   ).toHaveCount(0);
 });
+
+test("pilot download is separate from the free claim and not shown to other accounts", async ({
+  page,
+}) => {
+  let pilot = true;
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        profile: [],
+        orders: [],
+        trial: [],
+        trialEnabled: false,
+        trialEligible: true,
+        pilotDownload: pilot,
+      },
+    }),
+  );
+  await page.goto("/account");
+  const link = page.getByRole("link", { name: "Скачать тестовый файл" });
+  await expect(link).toHaveAttribute("href", "/api/account?test_download=1");
+  await expect(
+    page.getByText("Бесплатное право ещё не использовано."),
+  ).toBeVisible();
+  await expect(page.getByText("У вас пока нет заказов.")).toBeVisible();
+  pilot = false;
+  await page.reload();
+  await expect(
+    page.getByText("Бесплатное право ещё не использовано."),
+  ).toBeVisible();
+  await expect(link).toHaveCount(0);
+});
+
+test("test file cannot be downloaded while the account service is disabled", async ({
+  request,
+}) => {
+  const response = await request.get("/api/account?test_download=1");
+  expect(response.status()).toBe(503);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+});
