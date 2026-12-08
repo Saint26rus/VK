@@ -1,7 +1,7 @@
 // Mock Google endpoints: never use real Google credentials or IPA files.
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
-import { createDriveReader } from "../../supabase/functions/tapli-trial/drive.ts";
+import { createDriveReader, readDriveConfig } from "../../supabase/functions/tapli-trial/drive.ts";
 
 const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const folder = "fixture-folder-123";
@@ -82,3 +82,22 @@ rangeWorks = false;
 assert.equal(await reader.available(source), false);
 assert.equal(tokenCalls, 1);
 console.log("PASS: Drive read-only authentication, pinned revision, folder, hash and range checks");
+
+const configSecrets = {
+  TAPLI_DRIVE_FOLDER_ID: folder,
+  TAPLI_DRIVE_CLIENT_EMAIL: "fixture@example.iam.gserviceaccount.com",
+  TAPLI_DRIVE_PRIVATE_KEY: "legacy-fixture",
+  TAPLI_DRIVE_SERVICE_ACCOUNT_JSON: JSON.stringify({
+    type: "service_account",
+    client_email: "fixture@example.iam.gserviceaccount.com",
+    private_key: privateKey.export({ type: "pkcs8", format: "pem" }),
+    token_uri: "https://oauth2.googleapis.com/token",
+  }),
+};
+const env = (name) => configSecrets[name];
+assert.equal(readDriveConfig(env).privateKey, privateKey.export({ type: "pkcs8", format: "pem" }));
+configSecrets.TAPLI_DRIVE_SERVICE_ACCOUNT_JSON = "{broken";
+assert.throws(() => readDriveConfig(env), /DRIVE_SERVICE_ACCOUNT_JSON_INVALID/);
+delete configSecrets.TAPLI_DRIVE_SERVICE_ACCOUNT_JSON;
+assert.equal(readDriveConfig(env).privateKey, "legacy-fixture");
+console.log("PASS: JSON secret precedence, malformed JSON rejection and legacy fallback");
