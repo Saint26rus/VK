@@ -11,7 +11,7 @@
     "test:db": "node supabase/tests/rls-smoke.mjs",
     "test:install-security": "node scripts/test-install-security.mjs && npm run test:buyer-auth",
     "test:buyer-auth": "node scripts/test-buyer-auth.mjs",
-    "test:private-db": "node supabase/tests/private-delivery-smoke.mjs && node supabase/tests/trial-delivery-smoke.mjs",
+    "test:private-db": "node supabase/tests/private-delivery-smoke.mjs && node supabase/tests/trial-delivery-smoke.mjs && node supabase/tests/drive-reader-smoke.mjs",
     "manifests:generate": "node scripts/generate-manifests.mjs",
     "manifests:check": "node scripts/generate-manifests.mjs --check",
     "owner-test:mint": "node scripts/mint-owner-install-link.mjs",
