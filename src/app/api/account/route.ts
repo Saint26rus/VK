@@ -180,7 +180,7 @@ export async function GET(request: NextRequest) {
         ),
       );
     if (request.nextUrl.searchParams.has("download"))
-      return downloadTrial(request, cfg, token);
+      return await downloadTrial(request, cfg, token);
     const [profile, orders, trial] = await Promise.all([
       upstream(cfg, "/rest/v1/profiles?select=display_name", token),
       upstream(
@@ -192,7 +192,7 @@ export async function GET(request: NextRequest) {
     ]);
     if (![profile, orders, trial].every((r) => r.ok))
       return json({ code: "ACCOUNT_UNAVAILABLE" }, 503);
-    let trialApps = [];
+    let trialApps: { app_id: string; name: string; terms_version: string }[] = [];
     if (cfg.trialEnabled) {
       try {
         const result = await trialGateway(cfg, token, "catalog");
