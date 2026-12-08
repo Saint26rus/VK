@@ -188,7 +188,10 @@ export default function AccountPage() {
             ) : account.trial.length > 0 ? (
               <p>
                 <a
-                  href={"/api/account?download=" + encodeURIComponent(account.trial[0].order_item_id)}
+                  href={
+                    "/api/account?download=" +
+                    encodeURIComponent(account.trial[0].order_item_id)
+                  }
                   download
                 >
                   Скачать разрешённый IPA
@@ -196,7 +199,10 @@ export default function AccountPage() {
               </p>
             ) : account.trialApps?.length ? (
               <>
-                <p>Выберите одно приложение. Бесплатное право действует один раз на аккаунт.</p>
+                <p>
+                  Выберите одно приложение. Бесплатное право действует один раз
+                  на аккаунт.
+                </p>
                 <label>
                   <input
                     type="checkbox"
@@ -220,7 +226,9 @@ export default function AccountPage() {
                 ))}
               </>
             ) : (
-              <p>Проверенные приложения для бесплатной выдачи пока отсутствуют.</p>
+              <p>
+                Проверенные приложения для бесплатной выдачи пока отсутствуют.
+              </p>
             )}
             <h2>Мои заказы</h2>
             {account.orders.length === 0 && <p>У вас пока нет заказов.</p>}
