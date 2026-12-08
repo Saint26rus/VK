@@ -29,7 +29,16 @@ function config() {
       !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)
     )
       return null;
-    return { url, key, origin };
+    const signupEnabled = process.env.TAPLI_SIGNUP_ENABLED === "true";
+    const pilotUserId = process.env.TAPLI_AUTH_PILOT_USER_ID || "";
+    if (
+      !signupEnabled &&
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        pilotUserId,
+      )
+    )
+      return null;
+    return { url, key, origin, signupEnabled, pilotUserId };
   } catch {
     return null;
   }
@@ -64,11 +73,14 @@ async function identity(cfg: Config, token: string) {
     projectUrl: cfg.url,
     publishableKey: cfg.key,
   });
-  return authenticate(
+  const userId = await authenticate(
     new Request(cfg.origin, {
       headers: { authorization: "Bearer " + token },
     }),
   );
+  if (!userId) return null;
+  if (!cfg.signupEnabled && userId !== cfg.pilotUserId) return null;
+  return userId;
 }
 
 function clearSession(response: NextResponse) {
@@ -86,10 +98,20 @@ export async function GET(request: NextRequest) {
   const cfg = config();
   if (!cfg) return json({ code: "AUTH_DISABLED" }, 503);
   const token = request.cookies.get(sessionCookie)?.value;
-  if (!token) return json({ code: "SIGN_IN_REQUIRED" }, 401);
+  if (!token)
+    return json(
+      { code: "SIGN_IN_REQUIRED", signupEnabled: cfg.signupEnabled },
+      401,
+    );
   try {
     const userId = await identity(cfg, token);
-    if (!userId) return clearSession(json({ code: "SIGN_IN_REQUIRED" }, 401));
+    if (!userId)
+      return clearSession(
+        json(
+          { code: "SIGN_IN_REQUIRED", signupEnabled: cfg.signupEnabled },
+          401,
+        ),
+      );
     const [profile, orders, trial] = await Promise.all([
       upstream(cfg, "/rest/v1/profiles?select=display_name", token),
       upstream(
@@ -150,6 +172,7 @@ export async function POST(request: NextRequest) {
       return json({ code: "INVALID_INPUT" }, 400);
 
     if (input.action === "signup") {
+      if (!cfg.signupEnabled) return json({ code: "SIGNUP_CLOSED" }, 403);
       // PKCE prevents a session token from being returned in the URL fragment.
       // Confirmation is followed by a fresh password login, not code exchange.
       const challenge = createHash("sha256")
