@@ -97,6 +97,7 @@ npm run capture
 | Поддержка | [Помощь](docs/design/07-help-mobile.png) |
 | Движение | [Короткое видео взаимодействий](docs/design/08-interactions.mp4) |
 | Бесплатная проба | [Выбор](docs/design/10-trial-choice-desktop.png) · [Итог на iPhone](docs/design/10-trial-summary-mobile.png) · [Пробный заказ](docs/design/11-trial-order-desktop.png) |
+| Закрытая выдача | [Схема доступа, манифеста и IPA](docs/private-delivery.mmd) |
 
 Статичные снимки создаются при `reducedMotion: reduce`, чтобы все секции были видны на полной странице. Для записи движения используйте `node scripts/record-motion.mjs`; нужны системный Chromium, ffmpeg и установленный Playwright ffmpeg (`npx playwright install ffmpeg`).
 
