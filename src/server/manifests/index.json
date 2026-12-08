@@ -1,0 +1,198 @@
+[
+  {
+    "appId": "snapchat",
+    "title": "Snapchat",
+    "template": "snapchat.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "rutube",
+    "title": "RUTUBE",
+    "template": "rutube.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "roblox",
+    "title": "Roblox",
+    "template": "roblox.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "premier-zoo",
+    "title": "PREMIER · ZooDelivery",
+    "template": "premier-zoo.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "premier",
+    "title": "PREMIER",
+    "template": "premier.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "ps-remote-play",
+    "title": "PlayStation Remote Play",
+    "template": "ps-remote-play.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "ps-app",
+    "title": "PlayStation App",
+    "template": "ps-app.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "okko",
+    "title": "Okko",
+    "template": "okko.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "mx-player",
+    "title": "MX Player",
+    "template": "mx-player.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "kimi",
+    "title": "Kimi",
+    "template": "kimi.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "instagram",
+    "title": "Instagram",
+    "template": "instagram.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "hoff",
+    "title": "Hoff",
+    "template": "hoff.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "happ-plus",
+    "title": "Happ — Proxy Utility Plus",
+    "template": "happ-plus.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "happ",
+    "title": "Happ — Proxy Utility",
+    "template": "happ.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "grok",
+    "title": "Grok",
+    "template": "grok.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "fixprice",
+    "title": "Fix Price",
+    "template": "fixprice.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "firefox",
+    "title": "Firefox",
+    "template": "firefox.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "fasten",
+    "title": "Fasten",
+    "template": "fasten.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "facebook",
+    "title": "Facebook",
+    "template": "facebook.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "epic-games",
+    "title": "Epic Games · Authenticator",
+    "template": "epic-games.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "dropbox",
+    "title": "Dropbox",
+    "template": "dropbox.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "discord",
+    "title": "Discord",
+    "template": "discord.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "deepseek",
+    "title": "DeepSeek",
+    "template": "deepseek.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "claude",
+    "title": "Claude",
+    "template": "claude.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "capcut",
+    "title": "CapCut",
+    "template": "capcut.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "auto-ru",
+    "title": "Авто.ру",
+    "template": "auto-ru.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  },
+  {
+    "appId": "aliexpress",
+    "title": "AliExpress",
+    "template": "aliexpress.plist.template",
+    "metadataStatus": "metadata-read",
+    "installationEnabled": false
+  },
+  {
+    "appId": "2gis",
+    "title": "2ГИС",
+    "template": "2gis.plist.template",
+    "metadataStatus": "awaiting-metadata",
+    "installationEnabled": false
+  }
+]

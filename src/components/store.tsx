@@ -78,8 +78,11 @@ export function AppIcon({
     <span
       aria-hidden="true"
       className={`app-icon icon-${app.id} ${large ? "app-icon-large" : ""}`}
+      style={app.mark ? { background: app.color } : undefined}
     >
-      {app.id === "sber" ? (
+      {app.mark ? (
+        <span className="app-lettermark">{app.mark}</span>
+      ) : app.id === "sber" ? (
         <span className="sber-mark">
           <Check strokeWidth={4} />
         </span>
@@ -112,6 +115,12 @@ export function AppIcon({
       )}
     </span>
   );
+}
+
+function fileSize(bytes?: number) {
+  return bytes
+    ? `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 }).format(bytes / 1_000_000)} МБ`
+    : "Уточняется";
 }
 
 function Empty({
@@ -366,7 +375,9 @@ export default function Store() {
           <AppIcon app={app} />
           <span>
             <strong>{app.name}</strong>
-            <small>{app.tagline}</small>
+            <small>
+              {app.category} · {app.tagline}
+            </small>
           </span>
         </Link>
         <button
@@ -396,6 +407,25 @@ export default function Store() {
       <CreditCard />
     ) : value === "Общение" ? (
       <MessageCircle />
+    ) : value === "Видео" ? (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        aria-hidden="true"
+      >
+        <rect x="3" y="4" width="18" height="16" rx="4" />
+        <path d="m10 8 6 4-6 4V8Z" fill="currentColor" stroke="none" />
+      </svg>
+    ) : value === "Игры" ? (
+      <Grid2X2 />
+    ) : value === "ИИ" ? (
+      <Sparkles />
+    ) : value === "Покупки" ? (
+      <ShoppingBag />
+    ) : value === "Сервисы" ? (
+      <Compass />
     ) : value === "Музыка" ? (
       <Music2 />
     ) : (
@@ -440,16 +470,16 @@ export default function Store() {
             <div className="art-dot dot-one" />
             <div className="art-dot dot-two" />
             <div className="floating-app float-sber">
-              <AppIcon app={apps[0]} large />
+              <AppIcon app={findApp("instagram") || apps[0]} large />
             </div>
             <div className="floating-app float-telegram">
-              <AppIcon app={apps[3]} large />
+              <AppIcon app={findApp("2gis") || apps[3]} large />
             </div>
             <div className="floating-app float-alfa">
-              <AppIcon app={apps[1]} large />
+              <AppIcon app={findApp("capcut") || apps[1]} large />
             </div>
             <div className="floating-app float-t">
-              <AppIcon app={apps[2]} large />
+              <AppIcon app={findApp("roblox") || apps[2]} large />
             </div>
             <div className="art-label">
               <span>
@@ -506,12 +536,18 @@ export default function Store() {
               </Link>
             </div>
             <div className="app-list">
-              {apps.slice(0, 6).map((app) => (
-                <AppRow app={app} key={app.id} />
-              ))}
+              {[
+                ...apps.filter((app) => app.featured),
+                ...apps.filter((app) => !app.featured),
+              ]
+                .slice(0, 6)
+                .map((app) => (
+                  <AppRow app={app} key={app.id} />
+                ))}
             </div>
             <p className="caption">
-              Демонстрационные позиции и цены на услугу установки.
+              {apps.length} приложений в каталоге. Указана стартовая цена услуги
+              установки.
             </p>
           </section>
           <aside className="discovery-card" data-reveal>
@@ -531,9 +567,11 @@ export default function Store() {
               под свой ритм жизни.
             </p>
             <div className="mini-icons">
-              {[apps[2], apps[4], apps[5]].map((app) => (
-                <AppIcon key={app.id} app={app} />
-              ))}
+              {[findApp("firefox"), findApp("dropbox"), findApp("2gis")]
+                .filter((app): app is CatalogApp => !!app)
+                .map((app) => (
+                  <AppIcon key={app.id} app={app} />
+                ))}
             </div>
             <Link href="/catalog?category=services" className="discovery-link">
               Посмотреть подборку <ArrowRight size={17} />
@@ -618,6 +656,7 @@ export default function Store() {
             <button
               key={value}
               className={category === value ? "active" : ""}
+              aria-pressed={category === value}
               onClick={() => setCategory(value)}
             >
               {value}
@@ -625,43 +664,88 @@ export default function Store() {
           ))}
         </div>
         {filtered.length ? (
-          <div className="catalog-grid">
-            {filtered.map((app, index) => (
-              <article
-                className="catalog-card"
-                key={app.id}
-                data-reveal
-                style={
-                  { "--reveal-delay": `${(index % 4) * 40}ms` } as CSSProperties
-                }
-              >
-                <Link href={`/apps/${app.id}`} className="catalog-card-link">
-                  <div className="catalog-card-top">
-                    <AppIcon app={app} />
-                    <span className="app-category">{app.category}</span>
+          <div className="catalog-group-stack">
+            {categories.slice(1).map((group) => {
+              const groupApps = filtered.filter(
+                (app) => app.category === group,
+              );
+              if (!groupApps.length) return null;
+              return (
+                <section
+                  className="catalog-group"
+                  aria-label={`Категория ${group}`}
+                  key={group}
+                >
+                  <div className="catalog-group-head">
+                    <h2>
+                      <CategoryIcon value={group} />
+                      {group}
+                    </h2>
+                    <span>{groupApps.length} в подборке</span>
                   </div>
-                  <h2>{app.name}</h2>
-                  <p>{app.tagline}</p>
-                </Link>
-                <div className="catalog-card-bottom">
-                  <Link href={`/apps/${app.id}`} className="text-link">
-                    Подробнее <ChevronRight size={15} />
-                  </Link>
-                  <button
-                    className={`price-button ${cart.includes(app.id) ? "is-added" : ""}`}
-                    onClick={() => add(app)}
-                  >
-                    {trial?.appId === app.id ? (
-                      "Открыть"
-                    ) : cart.includes(app.id) ? (
-                      <Check size={17} />
-                    ) : (
-                      money(app.price)
-                    )}
-                  </button>
-                </div>
-              </article>
-            ))}
+                  <div className="catalog-grid">
+                    {groupApps.map((app, index) => (
+                      <article
+                        className="catalog-card"
+                        key={app.id}
+                        data-reveal
+                        style={
+                          {
+                            "--reveal-delay": `${(index % 4) * 40}ms`,
+                          } as CSSProperties
+                        }
+                      >
+                        <Link
+                          href={`/apps/${app.id}`}
+                          className="catalog-card-link"
+                        >
+                          <div className="catalog-card-top">
+                            <AppIcon app={app} />
+                            <span className="app-category">{app.category}</span>
+                          </div>
+                          <h2>{app.name}</h2>
+                          <p>{app.tagline}</p>
+                          <div className="catalog-build-info">
+                            <span>
+                              {app.version
+                                ? `Версия ${app.version}`
+                                : "Версия уточняется"}
+                            </span>
+                            <span className="preparing-label">
+                              Готовим установку
+                            </span>
+                          </div>
+                        </Link>
+                        <div className="catalog-card-bottom">
+                          <Link href={`/apps/${app.id}`} className="text-link">
+                            Подробнее <ChevronRight size={15} />
+                          </Link>
+                          <button
+                            className={`price-button ${cart.includes(app.id) ? "is-added" : ""}`}
+                            onClick={() => add(app)}
+                            aria-label={
+                              trial?.appId === app.id
+                                ? `${app.name}: открыть пробную инструкцию`
+                                : cart.includes(app.id)
+                                  ? `${app.name}: перейти в заказ`
+                                  : `Добавить ${app.name} за ${money(app.price)}`
+                            }
+                          >
+                            {trial?.appId === app.id ? (
+                              "Открыть"
+                            ) : cart.includes(app.id) ? (
+                              <Check size={17} />
+                            ) : (
+                              money(app.price)
+                            )}
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         ) : (
           <Empty
@@ -681,8 +765,9 @@ export default function Store() {
           </Empty>
         )}
         <p className="demo-footnote">
-          Это демонстрация каталога. Наличие приложений, условия и цены будут
-          подтверждены перед началом продаж.
+          Стартовые цены указаны за услугу установки и помощь. Подписки и
+          покупки внутри приложений оплачиваются отдельно. Реальная установка и
+          оплата пока недоступны.
         </p>
       </>
     );
@@ -722,6 +807,27 @@ export default function Store() {
               <h2>О приложении</h2>
               <p>{app.description}</p>
             </section>
+            {app.version && (
+              <section className="detail-section build-details">
+                <h2>Об этой версии</h2>
+                <dl>
+                  <div>
+                    <dt>Версия</dt>
+                    <dd>{app.version}</dd>
+                  </div>
+                  <div>
+                    <dt>Минимальная iOS</dt>
+                    <dd>
+                      {app.minimumIos ? `iOS ${app.minimumIos}` : "Уточняется"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Размер файла</dt>
+                    <dd>{fileSize(app.sizeBytes)}</dd>
+                  </div>
+                </dl>
+              </section>
+            )}
             <section className="detail-section">
               <h2>Как это устроено</h2>
               <div className="process-row">
@@ -782,12 +888,21 @@ export default function Store() {
               </Link>
             )}
             <div className="notice">
-              <strong>Демонстрационная карточка</strong>
+              <strong>
+                {app.installationStatus === "preparing"
+                  ? "Готовим установку"
+                  : "Демонстрационная карточка"}
+              </strong>
               <p>
-                Цена условная. Способ установки, совместимость и срок доступа
-                ещё не определены. Реальная покупка пока недоступна.
+                {app.installationStatus === "preparing"
+                  ? "Проверяем установку этой версии на iPhone. Пока можно посмотреть оформление демозаказа — без оплаты и установки."
+                  : "Цена условная. Способ установки и срок доступа ещё не определены. Реальная покупка пока недоступна."}
               </p>
             </div>
+            <p className="purchase-price-note">
+              Цена за услугу установки и помощь. Подписки и покупки внутри
+              приложения не входят.
+            </p>
             <Link href="/help" className="text-link">
               Вопросы об установке <ArrowRight size={16} />
             </Link>
@@ -1282,8 +1397,8 @@ export default function Store() {
         </Link>
         <div className="footer-disclaimer">
           Названия и обозначения приложений принадлежат их правообладателям.
-          Каталог иллюстрирует интерфейс и не подтверждает доступность установки
-          или партнёрство.
+          Установка приложений готовится. Размещение в каталоге не означает
+          партнёрства с разработчиками.
         </div>
       </footer>
       <nav className="mobile-nav" aria-label="Мобильная навигация">

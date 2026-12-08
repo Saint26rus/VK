@@ -132,7 +132,7 @@ test("reduced motion keeps content visible and the purchase path usable", async 
     .getByRole("link", { name: "Найти приложение", exact: true })
     .click();
   await expect(page).toHaveURL(/\/catalog$/);
-  await page.getByRole("heading", { name: "СберБанк", exact: true }).click();
+  await page.getByRole("heading", { name: "Snapchat", exact: true }).click();
   await page
     .getByRole("button", { name: "Добавить в заказ", exact: true })
     .click();
@@ -187,7 +187,7 @@ test("store pages do not show GPT, ChatGPT or OpenAI branding", async ({
   for (const route of [
     "/",
     "/catalog",
-    "/apps/sber",
+    "/apps/snapchat",
     "/checkout",
     "/orders",
     "/help",

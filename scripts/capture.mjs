@@ -32,7 +32,7 @@ try {
   await page.screenshot({ path: `${output}/01-home-mobile.png` });
   for (const [name, path] of [
     ["02-catalog", "/catalog"],
-    ["03-app", "/apps/sber"],
+    ["03-app", "/apps/snapchat"],
   ]) {
     await page.goto(baseURL + path, { waitUntil: "networkidle" });
     await page.screenshot({
@@ -41,15 +41,18 @@ try {
     });
   }
   await page.evaluate(() => {
-    localStorage.setItem("applo.cart.v1", JSON.stringify(["sber", "alfa"]));
+    localStorage.setItem(
+      "applo.cart.v1",
+      JSON.stringify(["snapchat", "rutube"]),
+    );
     localStorage.setItem(
       "applo.demo-orders.v1",
       JSON.stringify([
         {
           id: "DEMO-PREVIEW",
-          createdAt: "2026-12-06T12:00:00Z",
-          appIds: ["sber", "alfa"],
-          progress: { sber: 1, alfa: 0 },
+          createdAt: "2026-12-08T12:00:00Z",
+          appIds: ["snapchat", "rutube"],
+          progress: { snapchat: 1, rutube: 0 },
         },
       ]),
     );
@@ -57,7 +60,7 @@ try {
   for (const [name, path] of [
     ["04-checkout", "/checkout"],
     ["05-orders", "/orders"],
-    ["06-guide", "/guide/DEMO-PREVIEW/sber"],
+    ["06-guide", "/guide/DEMO-PREVIEW/snapchat"],
     ["07-help", "/help"],
   ]) {
     await page.goto(baseURL + path, { waitUntil: "networkidle" });
@@ -76,7 +79,7 @@ try {
   }, demoState);
   for (const [name, path] of [
     ["04-checkout", "/checkout"],
-    ["06-guide", "/guide/DEMO-PREVIEW/sber"],
+    ["06-guide", "/guide/DEMO-PREVIEW/snapchat"],
   ]) {
     await desktop.goto(baseURL + path, { waitUntil: "networkidle" });
     await desktop.screenshot({
@@ -84,7 +87,7 @@ try {
       fullPage: true,
     });
   }
-  await desktop.goto(baseURL + "/trial?app=tbank", {
+  await desktop.goto(baseURL + "/trial?app=capcut", {
     waitUntil: "networkidle",
   });
   await desktop.getByRole("checkbox").check();
@@ -92,7 +95,7 @@ try {
     path: `${output}/10-trial-choice-desktop.png`,
     fullPage: true,
   });
-  await page.goto(baseURL + "/trial?app=tbank", { waitUntil: "networkidle" });
+  await page.goto(baseURL + "/trial?app=capcut", { waitUntil: "networkidle" });
   await page.getByRole("checkbox").check();
   await page.locator(".trial-summary").scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${output}/10-trial-summary-mobile.png` });
@@ -104,7 +107,34 @@ try {
     path: `${output}/11-trial-order-desktop.png`,
     fullPage: true,
   });
-  console.log("Captured 13 screens in docs/design.");
+  await desktop.evaluate(() => localStorage.clear());
+  await desktop.goto(baseURL + "/catalog", { waitUntil: "networkidle" });
+  await desktop.screenshot({
+    path: `${output}/12-catalog-desktop.png`,
+    fullPage: true,
+  });
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(baseURL + `/catalog?category=${encodeURIComponent("ИИ")}`, {
+    waitUntil: "networkidle",
+  });
+  await page.locator(".catalog-group-head").evaluate((element) => {
+    const headerHeight =
+      document.querySelector(".site-header")?.getBoundingClientRect().height ||
+      0;
+    window.scrollTo({
+      top:
+        window.scrollY +
+        element.getBoundingClientRect().top -
+        headerHeight -
+        24,
+      behavior: "instant",
+    });
+  });
+  await page.screenshot({
+    path: `${output}/12-catalog-mobile.png`,
+    fullPage: false,
+  });
+  console.log("Captured 15 screens in docs/design.");
 } finally {
   await browser.close();
 }

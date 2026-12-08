@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { findApp, money } from "../src/lib/catalog";
 
 const acknowledgement =
   "Понимаю, что это пробный демозаказ без реальной установки.";
@@ -62,25 +63,25 @@ test("a free trial requires a choice and acknowledgement, supports switching, an
   await check.check();
   await expect(submit).toBeDisabled();
   await check.uncheck();
-  const sber = page.getByRole("button", {
-    name: "Выбрать СберБанк бесплатно",
+  const snapchat = page.getByRole("button", {
+    name: "Выбрать Snapchat бесплатно",
     exact: true,
   });
-  const alfa = page.getByRole("button", {
-    name: "Выбрать Альфа-Банк бесплатно",
+  const rutube = page.getByRole("button", {
+    name: "Выбрать RUTUBE бесплатно",
     exact: true,
   });
-  await sber.click();
-  await expect(sber).toHaveAttribute("aria-pressed", "true");
+  await snapchat.click();
+  await expect(snapchat).toHaveAttribute("aria-pressed", "true");
   await expect(submit).toBeDisabled();
-  await alfa.click();
-  await expect(alfa).toHaveAttribute("aria-pressed", "true");
-  await expect(sber).toHaveAttribute("aria-pressed", "false");
+  await rutube.click();
+  await expect(rutube).toHaveAttribute("aria-pressed", "true");
+  await expect(snapchat).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator('.trial-option[aria-pressed="true"]')).toHaveCount(
     1,
   );
-  await expect(summary).toContainText("Альфа-Банк");
-  await expect(summary).not.toContainText("СберБанк");
+  await expect(summary).toContainText("RUTUBE");
+  await expect(summary).not.toContainText("Snapchat");
   await check.check();
   await expect(submit).toBeEnabled();
   await submit.click();
@@ -93,16 +94,16 @@ test("a free trial requires a choice and acknowledgement, supports switching, an
     order.getByText("Бесплатно · 0 ₽", { exact: true }),
   ).toBeVisible();
   await expect(order.locator(".saved-app")).toHaveCount(1);
-  await expect(order.locator(".saved-app")).toContainText("Альфа-Банк");
+  await expect(order.locator(".saved-app")).toContainText("RUTUBE");
   expect(paymentRequests).toEqual([]);
 });
 
 test("claiming a trial removes only that app from an existing cart", async ({
   page,
 }) => {
-  await addToCart(page, "sber", 1);
-  await addToCart(page, "alfa", 2);
-  await claimTrial(page, "СберБанк");
+  await addToCart(page, "snapchat", 1);
+  await addToCart(page, "rutube", 2);
+  await claimTrial(page, "Snapchat");
   await expect(
     page.getByRole("link", { name: "Заказ, приложений: 1", exact: true }),
   ).toBeVisible();
@@ -110,18 +111,20 @@ test("claiming a trial removes only that app from an existing cart", async ({
     .getByRole("link", { name: "Заказ, приложений: 1", exact: true })
     .click();
   await expect(page.locator(".order-line")).toHaveCount(1);
-  await expect(page.locator(".order-line")).toContainText("Альфа-Банк");
-  await expect(page.locator(".order-line")).not.toContainText("СберБанк");
-  await expect(page.locator(".summary-total")).toHaveText("Сумма заказа299 ₽");
+  await expect(page.locator(".order-line")).toContainText("RUTUBE");
+  await expect(page.locator(".order-line")).not.toContainText("Snapchat");
+  await expect(page.locator(".summary-total")).toHaveText(
+    `Сумма заказа${money(findApp("rutube")!.price)}`,
+  );
   await page.reload();
   await expect(page.locator(".order-line")).toHaveCount(1);
-  await expect(page.locator(".order-line")).toContainText("Альфа-Банк");
+  await expect(page.locator(".order-line")).toContainText("RUTUBE");
 });
 
 test("a claimed trial stays used after reload and is recovered from the saved order", async ({
   page,
 }) => {
-  const orderUrl = await claimTrial(page, "СберБанк");
+  const orderUrl = await claimTrial(page, "Snapchat");
   const orderId = new URL(orderUrl).pathname.split("/").at(-1)!;
   await page.goto("/trial");
   await expect(
@@ -131,10 +134,10 @@ test("a claimed trial stays used after reload and is recovered from the saved or
     }),
   ).toBeVisible();
   await expect(page.locator(".trial-option")).toHaveCount(0);
-  await expect(page.locator(".trial-used-banner")).toContainText("СберБанк");
+  await expect(page.locator(".trial-used-banner")).toContainText("Snapchat");
   await expect(
     page.getByRole("link", { name: "Продолжить инструкцию", exact: true }),
-  ).toHaveAttribute("href", `/guide/${orderId}/sber`);
+  ).toHaveAttribute("href", `/guide/${orderId}/snapchat`);
   await page.reload();
   await expect(
     page.getByRole("heading", {
@@ -155,7 +158,7 @@ test("a claimed trial stays used after reload and is recovered from the saved or
   await expect(page.locator(".trial-option")).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Продолжить инструкцию", exact: true }),
-  ).toHaveAttribute("href", `/guide/${orderId}/sber`);
+  ).toHaveAttribute("href", `/guide/${orderId}/snapchat`);
   await page.goto("/orders");
   await expect(
     page.locator(".saved-order").filter({ hasText: "Пробный демозаказ" }),
@@ -165,7 +168,7 @@ test("a claimed trial stays used after reload and is recovered from the saved or
 test("trial instruction progress survives reload and returning through the used offer", async ({
   page,
 }) => {
-  await claimTrial(page, "СберБанк");
+  await claimTrial(page, "Snapchat");
   await page.getByRole("link", { name: "К инструкции", exact: true }).click();
   await expect(
     page.getByRole("heading", {
@@ -206,7 +209,7 @@ test("trial instruction progress survives reload and returning through the used 
 test("a regular demo order does not consume the free trial choice", async ({
   page,
 }) => {
-  await addToCart(page, "alfa", 1);
+  await addToCart(page, "rutube", 1);
   await page
     .getByRole("link", { name: "Заказ, приложений: 1", exact: true })
     .click();
@@ -215,7 +218,7 @@ test("a regular demo order does not consume the free trial choice", async ({
     .getByRole("button", { name: "Создать демозаказ", exact: true })
     .click();
   await expect(page).toHaveURL(/\/orders\/DEMO-[a-zA-Z0-9-]+$/);
-  await claimTrial(page, "СберБанк");
+  await claimTrial(page, "Snapchat");
   await page.goto("/orders");
   await expect(page.locator(".saved-order")).toHaveCount(2);
   await expect(
@@ -227,7 +230,12 @@ test("live trial endpoint fails closed for an unconfigured service", async ({
   request,
 }) => {
   const response = await request.post("/api/trial", {
-    data: { appId: "sber", firstPurchase: true, amount: 0, entitlement: true },
+    data: {
+      appId: "snapchat",
+      firstPurchase: true,
+      amount: 0,
+      entitlement: true,
+    },
   });
   expect(response.status()).toBe(503);
 });
@@ -251,16 +259,16 @@ test("trial choice, selected summary and used state fit the mobile viewport", as
   await page.goto("/trial");
   await expect(
     page.getByRole("button", {
-      name: "Выбрать СберБанк бесплатно",
+      name: "Выбрать Snapchat бесплатно",
       exact: true,
     }),
   ).toBeVisible();
   await noOverflow();
   await page
-    .getByRole("button", { name: "Выбрать СберБанк бесплатно", exact: true })
+    .getByRole("button", { name: "Выбрать Snapchat бесплатно", exact: true })
     .click();
   await page.locator(".trial-summary").scrollIntoViewIfNeeded();
-  await expect(page.locator(".trial-summary")).toContainText("СберБанк");
+  await expect(page.locator(".trial-summary")).toContainText("Snapchat");
   await noOverflow();
   await page
     .getByRole("checkbox", { name: acknowledgement, exact: true })

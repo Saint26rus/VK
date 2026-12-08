@@ -8,3 +8,7 @@ test-results/
 *.tsbuildinfo
 .DS_Store
 .supabase/
+*.ipa
+*.mobileprovision
+*.p12
+*.p8
