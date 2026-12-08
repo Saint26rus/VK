@@ -1,3 +1,9 @@
+export {};
+declare const Deno: {
+  env: { get(name: string): string | undefined };
+  serve(handler: (request: Request) => Promise<Response>): void;
+};
+
 // Authenticated browser download only. No signing bypass or installer manifest.
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -90,7 +96,11 @@ Deno.serve(async (req: Request) => {
         headers: { ...privileged, ...(range ? { Range: range } : {}) },
         redirect: "error",
       });
-      if (![200, 206, 416].includes(storage.status))
+      if (storage.status === 416) {
+        await storage.body?.cancel();
+        return new Response(null, { status: 416, headers });
+      }
+      if (![200, 206].includes(storage.status))
         return json({ code: "DOWNLOAD_UNAVAILABLE" }, 404);
       const out = new Headers(headers);
       out.set("Content-Type", "application/octet-stream");
