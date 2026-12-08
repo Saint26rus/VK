@@ -12,6 +12,8 @@
     "test:install-security": "node scripts/test-install-security.mjs && npm run test:buyer-auth",
     "test:buyer-auth": "node scripts/test-buyer-auth.mjs",
     "test:private-db": "node supabase/tests/private-delivery-smoke.mjs && node supabase/tests/trial-delivery-smoke.mjs && node supabase/tests/drive-reader-smoke.mjs",
+    "test:ipa-import": "python3 scripts/test-ipa-metadata.py && node scripts/test-ipa-import.mjs",
+    "ipa:import": "node scripts/import-ipa-metadata.mjs",
     "manifests:generate": "node scripts/generate-manifests.mjs",
     "manifests:check": "node scripts/generate-manifests.mjs --check",
     "owner-test:mint": "node scripts/mint-owner-install-link.mjs",

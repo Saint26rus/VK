@@ -27,6 +27,7 @@ jobs:
             exit 1
           fi
       - run: npm run manifests:check
+      - run: npm run test:ipa-import
       - run: npm run build
       - run: npm run test:db
       - run: npm run test:install-security
