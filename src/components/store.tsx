@@ -299,7 +299,7 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
               <Link className="button button-primary" href="/catalog">
                 Найти приложение <ArrowRight size={18} />
               </Link>
-              <Link className="button button-secondary" href="/trial">
+              <Link className="button button-secondary" href="/account">
                 Попробовать бесплатно
                 <Gift size={17} />
               </Link>
@@ -904,7 +904,7 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
     <>
       <div className="demo-strip">
         Знакомьтесь, Тапли{" "}
-        <span>— покупки и выдача приложений пока недоступны</span>
+        <span>— оплата пока недоступна</span>
         <span className="demo-dot" /> Тестовый запуск
       </div>
       <header className="site-header" ref={headerRef}>
@@ -932,6 +932,7 @@ export default function Store({ accountContent }: { accountContent?: ReactNode }
           <div className="header-actions">
             <Link href="/account" aria-label="Личный кабинет" className="header-help">
               <Layers size={21} />
+              <span className="account-nav-label">Кабинет</span>
             </Link>
             <Link
               href="/checkout"
