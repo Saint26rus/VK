@@ -2,66 +2,143 @@ import { expect, test } from "@playwright/test";
 
 const appId = "11111111-1111-4111-8111-111111111111";
 const itemId = "22222222-2222-4222-8222-222222222222";
-const app = { app_id: appId, name: "Тестовое разрешённое приложение", terms_version: "test-v1" };
+const app = {
+  app_id: appId,
+  name: "Тестовое разрешённое приложение",
+  terms_version: "test-v1",
+};
 
 test("old demo data cannot use the real free entitlement", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("applo.demo-orders.v1", JSON.stringify([{ id: "DEMO-TRIAL-OLD" }]));
+    localStorage.setItem(
+      "applo.demo-orders.v1",
+      JSON.stringify([{ id: "DEMO-TRIAL-OLD" }]),
+    );
     localStorage.setItem("tapli.trial.v1", JSON.stringify({ appId: "rutube" }));
   });
   await page.route("**/api/account", (route) =>
-    route.fulfill({ json: { profile: [], orders: [], trial: [], trialEnabled: false, trialApps: [] } }),
+    route.fulfill({
+      json: {
+        profile: [],
+        orders: [],
+        trial: [],
+        trialEnabled: false,
+        trialApps: [],
+      },
+    }),
   );
-  for (const path of ["/trial", "/orders/DEMO-TRIAL-OLD", "/guide/DEMO-TRIAL-OLD/rutube"]) {
+  for (const path of [
+    "/trial",
+    "/orders/DEMO-TRIAL-OLD",
+    "/guide/DEMO-TRIAL-OLD/rutube",
+  ]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/account$/);
-    await expect(page.getByText("Бесплатное право ещё не использовано.")).toBeVisible();
+    await expect(
+      page.getByText("Бесплатное право ещё не использовано."),
+    ).toBeVisible();
     await expect(page.getByText("У вас пока нет заказов.")).toBeVisible();
     await expect(page.getByText("Пробный выбор уже сделан")).toHaveCount(0);
-    expect(await page.evaluate(() => localStorage.getItem("tapli.trial.v1"))).toBeNull();
+    expect(
+      await page.evaluate(() => localStorage.getItem("tapli.trial.v1")),
+    ).toBeNull();
   }
 });
 
-test("main navigation and free offer lead to the real sign-in", async ({ page }) => {
+test("main navigation and free offer lead to the real sign-in", async ({
+  page,
+}) => {
   await page.route("**/api/account", (route) =>
-    route.fulfill({ status: 401, json: { code: "SIGN_IN_REQUIRED", signupEnabled: true } }),
+    route.fulfill({
+      status: 401,
+      json: { code: "SIGN_IN_REQUIRED", signupEnabled: true },
+    }),
   );
   await page.goto("/");
-  await page.getByRole("link", { name: "Выбрать бесплатно", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Выбрать бесплатно", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole("heading", { name: "Личный кабинет" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Вход", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Личный кабинет" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Вход", exact: true }),
+  ).toBeVisible();
   await expect(page.locator(".site-header")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Личный кабинет", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Личный кабинет", exact: true }),
+  ).toBeVisible();
 });
 
-test("approved choices come from server, acknowledgement is required and server state persists", async ({ page }) => {
+test("approved choices come from server, acknowledgement is required and server state persists", async ({
+  page,
+}) => {
   let claimed = false;
   let calls = 0;
   await page.route("**/api/account", async (route) => {
     if (route.request().method() === "POST") {
       calls++;
-      expect(route.request().postDataJSON()).toEqual({ action: "claim_trial", appId, termsVersion: "test-v1", accepted: true });
+      expect(route.request().postDataJSON()).toEqual({
+        action: "claim_trial",
+        appId,
+        termsVersion: "test-v1",
+        accepted: true,
+      });
       claimed = true;
       return route.fulfill({ json: { ok: true } });
     }
-    return route.fulfill({ json: { profile: [], orders: [], trialEnabled: true, trialApps: [app], trial: claimed ? [{ app_id: appId, order_item_id: itemId, claimed_at: "2026-12-08T00:00:00Z" }] : [] } });
+    return route.fulfill({
+      json: {
+        profile: [],
+        orders: [],
+        trialEnabled: true,
+        trialApps: [app],
+        trial: claimed
+          ? [
+              {
+                app_id: appId,
+                order_item_id: itemId,
+                claimed_at: "2026-12-08T00:00:00Z",
+              },
+            ]
+          : [],
+      },
+    });
   });
   await page.goto("/account");
-  const button = page.getByRole("button", { name: "Получить бесплатно", exact: true });
+  const button = page.getByRole("button", {
+    name: "Получить бесплатно",
+    exact: true,
+  });
   await expect(button).toBeDisabled();
   await page.getByRole("checkbox").check();
   await expect(button).toBeEnabled();
   await button.click();
-  await expect(page.getByText("Бесплатное право уже использовано.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Скачать разрешённый IPA" })).toHaveAttribute("href", "/api/account?download=" + itemId);
+  await expect(
+    page.getByText("Бесплатное право уже использовано."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Скачать разрешённый IPA" }),
+  ).toHaveAttribute("href", "/api/account?download=" + itemId);
   await page.reload();
   await expect(button).toHaveCount(0);
-  await expect(page.getByText("Бесплатное право уже использовано.")).toBeVisible();
+  await expect(
+    page.getByText("Бесплатное право уже использовано."),
+  ).toBeVisible();
   expect(calls).toBe(1);
 });
 
-test("live trial endpoint fails closed for an unconfigured service", async ({ request }) => {
-  const response = await request.post("/api/trial", { data: { appId: "snapchat", firstPurchase: true, amount: 0, entitlement: true } });
+test("live trial endpoint fails closed for an unconfigured service", async ({
+  request,
+}) => {
+  const response = await request.post("/api/trial", {
+    data: {
+      appId: "snapchat",
+      firstPurchase: true,
+      amount: 0,
+      entitlement: true,
+    },
+  });
   expect(response.status()).toBe(503);
 });
