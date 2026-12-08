@@ -19,6 +19,7 @@ type Account = {
   orders: Order[];
   trial: { claimed_at: string; order_item_id: string; app_id: string }[];
   trialEnabled?: boolean;
+  trialEligible?: boolean;
   trialApps?: { app_id: string; name: string; terms_version: string }[];
 };
 
@@ -159,6 +160,7 @@ function AccountPanel() {
       setEmail("");
       setPassword("");
       setMessage("");
+      await load();
     } catch {
       setMessage(messages.ACCOUNT_UNAVAILABLE);
     } finally {
@@ -178,13 +180,12 @@ function AccountPanel() {
             <p>
               {account.trial.length
                 ? "Бесплатное право уже использовано."
-                : "Бесплатное право ещё не использовано."}
+                : account.trialEligible === false
+                  ? "Бесплатная проба доступна только до первой покупки."
+                  : "Бесплатное право ещё не использовано."}
             </p>
             {!account.trialEnabled ? (
-              <p>
-                Выдача приложений пока отключена. Право на бесплатное приложение
-                сохраняется.
-              </p>
+              <p>Выдача приложений пока отключена.</p>
             ) : account.trial.length > 0 ? (
               <p>
                 <a
@@ -197,6 +198,8 @@ function AccountPanel() {
                   Скачать разрешённый IPA
                 </a>
               </p>
+            ) : account.trialEligible === false ? (
+              <p>Получение бесплатного приложения недоступно.</p>
             ) : account.trialApps?.length ? (
               <>
                 <p>
