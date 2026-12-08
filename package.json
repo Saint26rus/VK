@@ -13,9 +13,10 @@
     "test:private-db": "node supabase/tests/private-delivery-smoke.mjs",
     "manifests:generate": "node scripts/generate-manifests.mjs",
     "manifests:check": "node scripts/generate-manifests.mjs --check",
+    "owner-test:mint": "node scripts/mint-owner-install-link.mjs",
     "capture": "node scripts/capture.mjs",
-    "format": "prettier --write src tests scripts public/tools playwright.config.ts next.config.ts",
-    "format:check": "prettier --check src tests scripts public/tools playwright.config.ts next.config.ts"
+    "format": "prettier --write src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts",
+    "format:check": "prettier --check src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts"
   },
   "dependencies": {
     "lucide-react": "1.88.0",

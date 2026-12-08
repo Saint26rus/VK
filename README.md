@@ -51,6 +51,7 @@ npm start
 | `/catalog` | Каталог и поиск |
 | `/apps/sber` | Пример карточки |
 | `/checkout` | Корзина и демооформление |
+| `/install/:appId` | Отдельная страница с кнопкой установки; для владельческого теста нужна действующая подписанная ссылка |
 | `/trial` | Выбор одного бесплатного пробного приложения (демо) |
 | `/orders` | Сохранённые в браузере демозаказы |
 | `/orders/:id` | Конкретный демозаказ |
@@ -99,6 +100,7 @@ npm run capture
 | Поддержка | [Помощь](docs/design/07-help-mobile.png) |
 | Движение | [Короткое видео взаимодействий](docs/design/08-interactions.mp4) |
 | Бесплатная проба | [Выбор](docs/design/10-trial-choice-desktop.png) · [Итог на iPhone](docs/design/10-trial-summary-mobile.png) · [Пробный заказ](docs/design/11-trial-order-desktop.png) |
+| Страница установки | [Компьютер](docs/design/14-install-desktop.png) · [iPhone](docs/design/14-install-mobile.png) |
 | Подготовка Info.plist | [Компьютер](docs/design/13-info-plist-desktop.png) · [iPhone](docs/design/13-info-plist-mobile.png) |
 | Каталог коллекции | [Компьютер](docs/design/12-catalog-desktop.png) · [iPhone](docs/design/12-catalog-mobile.png) |
 | Закрытая выдача | [Схема доступа, манифеста и IPA](docs/private-delivery.mmd) |
@@ -110,6 +112,7 @@ npm run capture
 - [Группы и стартовые цены](docs/catalog-pricing.md)
 - [28 шаблонов манифестов и состояние проверки](docs/catalog-manifests.md)
 - [Как получить Info.plist для крупных IPA](docs/info-plist-tool.md)
+- [Страницы установки и временный тест владельца](docs/install-pages.md)
 - [Схема продукта](docs/product-flow.md)
 - [Что нужно для старта](docs/startup-requirements.md)
 - [Конфиденциальная выдача и её ограничения](docs/private-delivery.md) · [Схема](docs/private-delivery.mmd)

@@ -1,0 +1,8 @@
+{
+  "kty": "EC",
+  "crv": "P-256",
+  "x": "E3mkYCX6RJFY6xwkU1Dot8x8qyQaMoj3aG8eysso3_E",
+  "y": "otLiMPkp0PUh-68yvbAP5adnX0mFglP0QlfvY72XzR8",
+  "key_ops": ["verify"],
+  "ext": true
+}
