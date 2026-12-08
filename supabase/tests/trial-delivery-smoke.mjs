@@ -28,7 +28,7 @@ try {
     grant usage on schema storage to service_role;
     grant select on storage.buckets, storage.objects to service_role;
   `);
-  for (const file of ['schema.sql','private-delivery.sql','trial-delivery.sql'])
+  for (const file of ['schema.sql','private-delivery.sql','trial-delivery.sql','trial-drive.sql'])
     await db.exec(await readFile(new URL('../' + file, import.meta.url), 'utf8'));
   await q('insert into auth.users values ($1),($2)', [alice,bob]);
   await q('insert into public.profiles(user_id) values ($1),($2)', [alice,bob]);
@@ -81,4 +81,42 @@ try {
   await db.exec('set role authenticated');
   await assert.rejects(() => catalog(alice),/permission denied/);
   console.log('PASS: closed gate, approval, one claim, idempotency, ownership, file version and revocation');
+  await db.exec('reset role');
+  // Simulated Drive metadata only; this never reads or publishes real files.
+  const driveArtifact = '77777777-7777-4777-8777-777777777777';
+  const folderId = 'fixture-folder-123', fileId = 'fixture-file-123', revisionId = 'revision-1';
+  await q(`insert into private_delivery.artifacts(id,app_id,bundle_identifier,short_version,bundle_version,
+    storage_provider,storage_bucket,object_key,object_version,content_sha256,byte_size,status,
+    signature_verified_at,installation_verified_at,signing_valid_until)
+    values ($1,$2,'com.example.fixture','1','1','google_drive',$3,$4,$5,$6,100,'ready',
+    now()-interval '1 minute',now()-interval '1 minute',now()+interval '1 hour')`,
+    [driveArtifact,app,folderId,fileId,revisionId,sha]);
+  const driveCatalog = user => rows('select * from public.tapli_drive_candidates($1)',[user]);
+  const driveClaim = (user,selected=app,build=driveArtifact) =>
+    rows("select public.tapli_claim_drive_trial($1,$2,'trial-pilot-v1',$3) as item",[user,selected,build]);
+  const driveFile = (user,item) => rows('select * from public.tapli_drive_file($1,$2)',[user,item]);
+  await db.exec('set role service_role');
+  assert.equal((await driveCatalog(bob)).length,0,'Drive rights approval required');
+  await assert.rejects(() => driveClaim(bob), /TRIAL_UNAVAILABLE/);
+  await db.exec('reset role');
+  await q("insert into private_delivery.distribution_approvals(artifact_id,rights_reference,valid_until) values ($1,'fixture-only',now()+interval '1 hour')",[driveArtifact]);
+  await db.exec('set role service_role');
+  const source = (await driveCatalog(bob))[0];
+  assert.equal(source.file_id,fileId);
+  assert.equal(source.revision_id,revisionId);
+  assert.equal((await driveCatalog(alice)).length,0,'Existing trial cannot get a new Drive trial');
+  await assert.rejects(() => driveClaim(bob,app,artifact), /TRIAL_UNAVAILABLE/);
+  const driveItem = (await driveClaim(bob))[0].item;
+  assert.equal((await driveClaim(bob))[0].item,driveItem);
+  await assert.rejects(() => driveClaim(bob,other), /TRIAL_ALREADY_CLAIMED/);
+  assert.equal((await driveFile(alice,driveItem)).length,0);
+  assert.equal((await driveFile(bob,driveItem))[0].file_id,fileId);
+  await db.exec('reset role');
+  await q("update private_delivery.distribution_approvals set revoked_at=now() where artifact_id=$1",[driveArtifact]);
+  await db.exec('set role service_role');
+  assert.equal((await driveFile(bob,driveItem)).length,0,'Drive rights revoked');
+  await db.exec('reset role');
+  await db.exec('set role authenticated');
+  await assert.rejects(() => driveCatalog(bob),/permission denied/);
+  console.log('PASS: Drive approval, pinned artifact, ownership, idempotency and revocation');
 } finally { await db.close(); }
