@@ -3742,3 +3742,10 @@ small {
     font-size: 12px;
   }
 }
+
+.account-entry {
+  padding: 18px 20px 90px;
+  text-align: center;
+  color: var(--blue);
+  font-weight: 750;
+}
