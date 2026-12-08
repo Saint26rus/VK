@@ -101,3 +101,43 @@ assert.throws(() => readDriveConfig(env), /DRIVE_SERVICE_ACCOUNT_JSON_INVALID/);
 delete configSecrets.TAPLI_DRIVE_SERVICE_ACCOUNT_JSON;
 assert.equal(readDriveConfig(env).privateKey, "legacy-fixture");
 console.log("PASS: JSON secret precedence, malformed JSON rejection and legacy fallback");
+
+const textBytes = new Uint8Array(85).fill(65);
+const sha = Buffer.from(await crypto.subtle.digest("SHA-256", textBytes)).toString("hex");
+const pilotSource = { folder_id: folder, file_id: "fixture-text-123", content_sha256: sha };
+let pilotMode = "ok";
+let reads = 0;
+const pilotReader = createDriveReader(readDriveConfig(envWithTestKey), async (input) => {
+  const url = new URL(input);
+  if (url.hostname === "oauth2.googleapis.com")
+    return Response.json({ access_token: "mock-token", expires_in: 3600 });
+  if (url.searchParams.get("alt") === "media") {
+    reads++;
+    const bytes = pilotMode === "oversized" ? new Uint8Array(86) :
+      pilotMode === "changed" ? new Uint8Array(85) : textBytes;
+    return new Response(bytes, { headers: { "content-length": "85" } });
+  }
+  return Response.json({
+    id: pilotSource.file_id,
+    parents: [folder],
+    trashed: false,
+    size: "85",
+    mimeType: pilotMode === "ipa" ? "application/octet-stream" : "text/plain",
+    sha256Checksum: sha,
+    capabilities: { canDownload: true },
+  });
+});
+function envWithTestKey(name) {
+  return name === "TAPLI_DRIVE_PRIVATE_KEY" ?
+    privateKey.export({ type: "pkcs8", format: "pem" }) : configSecrets[name];
+}
+assert.deepEqual(await pilotReader.readPilotText(pilotSource), textBytes);
+assert.equal(await pilotReader.readPilotText({ ...pilotSource, folder_id: "wrong-folder" }), null);
+pilotMode = "ipa";
+assert.equal(await pilotReader.readPilotText(pilotSource), null);
+assert.equal(reads, 1);
+pilotMode = "changed";
+assert.equal(await pilotReader.readPilotText(pilotSource), null);
+pilotMode = "oversized";
+assert.equal(await pilotReader.readPilotText(pilotSource), null);
+console.log("PASS: isolated text fixture, wrong folder, wrong MIME, changed hash and oversize denied");
