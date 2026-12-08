@@ -261,11 +261,23 @@ test("primary routes fit the mobile viewport without horizontal overflow", async
   }
 });
 
-test("checkout cannot create demonstration or paid orders", async ({ page }) => {
+test("checkout cannot create demonstration or paid orders", async ({
+  page,
+}) => {
   await addApp(page, "snapchat", 1);
-  await page.getByRole("link", { name: "Заказ, приложений: 1", exact: true }).click();
-  await expect(page.getByText("Оплата пока отключена", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Оформление пока недоступно" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Создать демозаказ" })).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem("applo.demo-orders.v1"))).toBeNull();
+  await page
+    .getByRole("link", { name: "Заказ, приложений: 1", exact: true })
+    .click();
+  await expect(
+    page.getByText("Оплата пока отключена", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Оформление пока недоступно" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Создать демозаказ" }),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(() => localStorage.getItem("applo.demo-orders.v1")),
+  ).toBeNull();
 });
