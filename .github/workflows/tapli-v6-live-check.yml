@@ -1,0 +1,25 @@
+name: Tapli v6 live check
+on:
+  push:
+    branches: [codex/tapli-v6-live-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public download boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          site=https://applo-store-demo.onrender.com
+          curl -fsS --max-time 60 "$site/api/health" | jq -e '.status == "ok" and .checkout == "disabled"'
+          for path in '/api/account' '/api/account?test_download=1' '/api/account?download=00000000-0000-4000-8000-000000000000'; do
+            status=$(curl -sS --max-time 30 -o /tmp/response -D /tmp/headers -w '%{http_code}' "$site$path")
+            test "$status" = 401
+            jq -e '.code == "SIGN_IN_REQUIRED"' /tmp/response
+            grep -iq 'cache-control:.*no-store' /tmp/headers
+            ! grep -iq '^content-disposition:' /tmp/headers
+          done
+          echo 'PASS: anonymous download blocked; private no-store; checkout disabled'
