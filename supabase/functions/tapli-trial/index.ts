@@ -138,7 +138,7 @@ Deno.serve(async (req: Request) => {
         const v = storage.headers.get(k);
         if (v !== null) out.set(k, v);
       }
-      return new Response(req.method === "HEAD" ? null : storage.body, {
+      return new Response(storage.body, {
         status: storage.status, headers: out,
       });
     }
