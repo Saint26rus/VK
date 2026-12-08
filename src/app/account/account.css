@@ -42,3 +42,19 @@
   border-radius: 12px;
   padding: 12px;
 }
+
+.account-panel input[type="checkbox"] {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  padding: 0;
+}
+.account-panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .tapli-account {
+    padding: 0;
+  }
+}
