@@ -275,14 +275,18 @@ test("installer prepares a scoped manifest link for an entitled account", async 
       json: {
         installUrl:
           "itms-services://?action=download-manifest&url=" +
-          encodeURIComponent(origin + "/api/install/manifest.plist?ticket=" + "A".repeat(43)),
+          encodeURIComponent(
+            origin + "/api/install/manifest.plist?ticket=" + "A".repeat(43),
+          ),
         expiresAt: new Date(Date.now() + 600000).toISOString(),
       },
     });
   });
   await page.goto("/account");
   await page.getByRole("button", { name: "Подготовить установку" }).click();
-  await expect(page.getByRole("link", { name: "Установить на iPhone" })).toHaveAttribute(
+  await expect(
+    page.getByRole("link", { name: "Установить на iPhone" }),
+  ).toHaveAttribute(
     "href",
     /^itms-services:\/\/\?action=download-manifest&url=/,
   );
@@ -307,6 +311,10 @@ test("installer hides unavailable link after server rejects entitlement", async 
   );
   await page.goto("/account");
   await page.getByRole("button", { name: "Подготовить установку" }).click();
-  await expect(page.getByRole("link", { name: "Установить на iPhone" })).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText("Установка пока недоступна");
+  await expect(
+    page.getByRole("link", { name: "Установить на iPhone" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText(
+    "Установка пока недоступна",
+  );
 });
