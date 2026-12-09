@@ -231,6 +231,30 @@ export default function InstallLanding({
             Пробная сборка. Подпись пока не подтверждена — iPhone может
             отклонить установку.
           </p>
+          {app.id === "rutube" && (
+            <section aria-label="Официальная веб-версия RUTUBE">
+              <h2>Официальная веб-версия</h2>
+              <p className="install-safari-note">
+                Бесплатный вариант без IPA. Откройте RUTUBE в Safari и
+                добавьте ярлык на экран «Домой». Это веб-версия, а не сборка
+                {app.version ? ` ${app.version}` : ""}.
+              </p>
+              <a
+                className="install-button"
+                href="https://rutube.ru/"
+                rel="noreferrer"
+              >
+                Открыть RUTUBE в Safari
+              </a>
+              <a
+                className="install-back"
+                href="https://rutube.ru/info/rutubeapp/"
+                rel="noreferrer"
+              >
+                Инструкция от RUTUBE
+              </a>
+            </section>
+          )}
           <Link className="install-back" href="/catalog">
             <ArrowLeft size={15} aria-hidden="true" /> В каталог Тапли
           </Link>
