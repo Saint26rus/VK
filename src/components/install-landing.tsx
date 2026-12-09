@@ -235,8 +235,8 @@ export default function InstallLanding({
             <section aria-label="Официальная веб-версия RUTUBE">
               <h2>Официальная веб-версия</h2>
               <p className="install-safari-note">
-                Бесплатный вариант без IPA. Откройте RUTUBE в Safari и
-                добавьте ярлык на экран «Домой». Это веб-версия, а не сборка
+                Бесплатный вариант без IPA. Откройте RUTUBE в Safari и добавьте
+                ярлык на экран «Домой». Это веб-версия, а не сборка
                 {app.version ? ` ${app.version}` : ""}.
               </p>
               <a
