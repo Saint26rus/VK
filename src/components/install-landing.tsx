@@ -96,7 +96,9 @@ export default function InstallLanding({
         manifest.pathname !== "/api/install/manifest.plist" ||
         manifest.hash ||
         [...manifest.searchParams.keys()].length !== 1 ||
-        !/^[A-Za-z0-9_-]{43}$/.test(manifest.searchParams.get("ticket") || "") ||
+        !/^[A-Za-z0-9_-]{43}$/.test(
+          manifest.searchParams.get("ticket") || "",
+        ) ||
         !Number.isFinite(expiresAt) ||
         expiresAt <= Date.now() ||
         expiresAt > Date.now() + 15 * 60 * 1000
@@ -283,7 +285,8 @@ export default function InstallLanding({
             <ShieldCheck size={17} aria-hidden="true" />
             <span>
               {pilotAvailable
-                ? pilotMessage || "Закрытая пробная установка владельца. Подпись не подтверждена."
+                ? pilotMessage ||
+                  "Закрытая пробная установка владельца. Подпись не подтверждена."
                 : message}
               {ready && (
                 <small>
