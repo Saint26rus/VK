@@ -203,3 +203,53 @@ test("test file cannot be downloaded while the account service is disabled", asy
   expect(response.status()).toBe(503);
   expect(response.headers()["cache-control"]).toContain("no-store");
 });
+
+test("pilot download errors stay in the account instead of saving JSON", async ({
+  page,
+}) => {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        profile: [],
+        orders: [],
+        trial: [],
+        trialEnabled: false,
+        pilotDownload: true,
+      },
+    }),
+  );
+  await page.route("**/api/account?test_download=1", (route) =>
+    route.fulfill({ status: 404, json: { code: "PILOT_UNAVAILABLE" } }),
+  );
+  await page.goto("/account");
+  await page.getByRole("link", { name: "Скачать тестовый файл" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "Не удалось скачать тестовый файл. Попробуйте ещё раз.",
+  );
+  await expect(page).toHaveURL(/\/account$/);
+});
+
+test("pilot download saves a text file rather than an account JSON response", async ({
+  page,
+}) => {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        profile: [],
+        orders: [],
+        trial: [],
+        trialEnabled: false,
+        pilotDownload: true,
+      },
+    }),
+  );
+  await page.route("**/api/account?test_download=1", (route) =>
+    route.fulfill({ contentType: "text/plain", body: "A".repeat(85) }),
+  );
+  await page.goto("/account");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Скачать тестовый файл" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("tapli-test.txt");
+  await expect(page).toHaveURL(/\/account$/);
+});
