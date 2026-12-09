@@ -61,6 +61,12 @@ Deno.serve(async (req) => {
       const user = await auth.json();
       if (user.role !== "authenticated" || user.is_anonymous !== false ||
           typeof user.id !== "string" || !uuid.test(user.id) || !user.email_confirmed_at) return denied();
+      const sourceResult = await rpc("tapli_drive_file", { p_user_id: user.id, p_order_item_id: input.itemId });
+      if (!sourceResult.ok) return denied();
+      const sources = await sourceResult.json();
+      reader ??= createDriveReader(readDriveConfig(name => Deno.env.get(name)));
+      if (!Array.isArray(sources) || sources.length !== 1 || !reader.valid(sources[0]) ||
+          !(await reader.available(sources[0]))) return denied();
       const manifest = encode(crypto.getRandomValues(new Uint8Array(32)));
       const download = await packageTicket(manifest, secret);
       const r = await rpc("tapli_ota_create", { p_user_id: user.id, p_order_item_id: input.itemId,
