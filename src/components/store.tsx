@@ -60,7 +60,7 @@ export function AppIcon({
   app: CatalogApp;
   large?: boolean;
 }) {
-  const artwork = appArtworkStyle(app.artworkTile);
+  const artwork = appArtworkStyle(app.artworkTile, app.id);
   return (
     <span
       aria-hidden="true"
@@ -439,7 +439,10 @@ export default function Store({
                 style={{ "--reveal-delay": `${i * 40}ms` } as CSSProperties}
               >
                 <CategoryIcon value={value} />
-                <span>{value}</span>
+                <span>
+                  {value}
+                  <small>{apps.filter((app) => app.category === value).length}</small>
+                </span>
                 <ArrowRight size={18} />
               </Link>
             ))}
@@ -474,7 +477,7 @@ export default function Store({
           <span className="eyebrow">ВЫБИРАЙТЕ СВОЁ</span>
           <h1 className="page-title">Каталог приложений</h1>
           <p className="page-lead">
-            Для работы, общения и всего, что важно каждый день.
+            44 приложения по категориям. Цены предварительные; покупка и выдача пока закрыты.
           </p>
         </div>
         {renderTrialBanner(true)}
@@ -557,6 +560,7 @@ export default function Store({
                                 ? `Версия ${app.version}`
                                 : "Версия уточняется"}
                             </span>
+                            <span>{app.minimumIos ? `iOS ${app.minimumIos}+` : "iOS уточняется"} · {fileSize(app.sizeBytes)}</span>
                             <span className="preparing-label">
                               Готовим установку
                             </span>

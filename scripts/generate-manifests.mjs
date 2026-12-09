@@ -67,7 +67,7 @@ for (const build of builds) {
         "<string>{{CF_BUNDLE_VERSION}}</string>",
       );
   const note = checked
-    ? "DRAFT TEMPLATE: metadata read from IPA; installation and signing are not verified."
+    ? "DRAFT TEMPLATE: catalog inventory metadata; installation and signing are not verified."
     : "INCOMPLETE TEMPLATE: IPA metadata required; never issue this file for installation.";
   xml = xml.replace("<plist", `<!-- ${note} -->\n<plist`);
   await save(`${app.id}.plist.template`, xml + "\n");

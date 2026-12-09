@@ -7,7 +7,8 @@ export type Category =
   | "Покупки"
   | "Сервисы"
   | "Финансы"
-  | "Музыка";
+  | "Музыка"
+  | "Уточняется";
 export type AppId =
   | "sber"
   | "alfa"
@@ -78,7 +79,8 @@ export interface CatalogApp {
   artworkTile?: number;
 }
 // Launch prices cover the installation/help service, not subscriptions or premium features.
-// 22 version/iOS labels were checked against Info.plist; 22 still come from filenames. Installation verification is separate.
+// Draft prices are for the installation/help service, not app licenses or subscriptions.
+// Bundle metadata is synchronized from the private inventory; installation verification is separate.
 export const apps: CatalogApp[] = [
   {
     id: "mail-ru",
@@ -209,7 +211,7 @@ export const apps: CatalogApp[] = [
   {
     id: "vk-vkusnyashka",
     name: "ВКонтакте · Вкусняшка",
-    category: "Общение",
+    category: "Уточняется",
     tagline: "Отдельная сборка «Вкусняшка»",
     description:
       "Вариант из коллекции с названием «Вкусняшка». Возможности и совместимость уточняются перед установкой.",
@@ -377,7 +379,7 @@ export const apps: CatalogApp[] = [
   {
     id: "premier-zoo",
     name: "PREMIER · ZooDelivery",
-    category: "Видео",
+    category: "Уточняется",
     tagline: "Вариант с названием ZooDelivery",
     description:
       "Отдельная сборка из коллекции владельца. Возможности и совместимость уточняются перед установкой.",
@@ -617,7 +619,7 @@ export const apps: CatalogApp[] = [
   {
     id: "epic-games",
     name: "Epic Games · Authenticator",
-    category: "Игры",
+    category: "Сервисы",
     tagline: "Сборка с названием Authenticator",
     description:
       "В этой сборке указано название Authenticator. Назначение и доступные функции уточняются перед установкой.",
@@ -844,6 +846,7 @@ export const categories: Category[] = [
   "Сервисы",
   "Финансы",
   "Музыка",
+  "Уточняется",
 ];
 export const money = (value: number) =>
   new Intl.NumberFormat("ru-RU").format(value) + " ₽";
