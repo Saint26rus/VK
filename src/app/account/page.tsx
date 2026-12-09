@@ -308,6 +308,15 @@ function AccountPanel() {
                 Проверенные приложения для бесплатной выдачи пока отсутствуют.
               </p>
             )}
+            {!(account.otaEnabled === true && account.trial.length > 0) && (
+              <article className="account-order">
+                <strong>Установщик IPA</strong>
+                <span>Установка из Safari станет доступна после получения проверенного приложения.</span>
+                <button type="button" disabled>
+                  Установить на iPhone
+                </button>
+              </article>
+            )}
             {account.otaEnabled === true && account.trial.length > 0 && (
               <article className="account-order">
                 <strong>Установщик IPA</strong>
