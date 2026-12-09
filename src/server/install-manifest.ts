@@ -99,7 +99,9 @@ export function buildInstallManifest(
     url.username ||
     url.password ||
     url.hash ||
-    url.pathname !== "/api/install/package.ipa" ||
+    !["/api/install/package.ipa", "/api/install/package"].includes(
+      url.pathname,
+    ) ||
     [...url.searchParams.keys()].length !== 1 ||
     !url.searchParams.has("ticket") ||
     !isOpaqueToken(url.searchParams.get("ticket"))
