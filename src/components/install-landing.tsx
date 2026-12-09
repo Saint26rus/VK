@@ -47,7 +47,10 @@ export default function InstallLanding({
       credentials: "same-origin",
       redirect: "error",
     })
-      .then(async (response) => response.ok && (await response.json()).enabled === true)
+      .then(
+        async (response) =>
+          response.ok && (await response.json()).enabled === true,
+      )
       .then((enabled) => {
         if (active) setPilotAvailable(enabled);
       })
@@ -83,10 +86,12 @@ export default function InstallLanding({
         url.username ||
         url.password ||
         url.host ||
-        url.pathname !== "/" ||
+        url.pathname !== "" ||
         url.hash ||
         [...url.searchParams.keys()].length !== 2 ||
         url.searchParams.get("action") !== "download-manifest" ||
+        manifest.username ||
+        manifest.password ||
         manifest.origin !== window.location.origin ||
         manifest.pathname !== "/api/install/manifest.plist" ||
         manifest.hash ||
@@ -98,9 +103,13 @@ export default function InstallLanding({
       )
         throw new Error("Invalid installation link");
       setPilotLink({ url: data.installUrl, expiresAt });
-      setPilotMessage("Манифест подготовлен. Нажмите ещё раз, чтобы открыть установку iOS.");
+      setPilotMessage(
+        "Манифест подготовлен. Нажмите ещё раз, чтобы открыть установку iOS.",
+      );
     } catch {
-      setPilotMessage("Не удалось подготовить установку. Проверьте вход в личный кабинет.");
+      setPilotMessage(
+        "Не удалось подготовить установку. Проверьте вход в личный кабинет.",
+      );
     } finally {
       setPilotBusy(false);
     }
