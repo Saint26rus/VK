@@ -109,9 +109,15 @@
     "title": "Okko 14.4.0",
     "sizeBytes": 325354431,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "ru.more.yotaplay",
+    "bundleVersion": "66880",
+    "manifestStatus": "metadata-read",
+    "version": "14.4.0",
+    "minimumIos": "16.0",
+    "hasCodeResources": true,
+    "hasProvisioningProfile": false,
+    "encrypted": true,
+    "metadataSource": "owner-local-ipa"
   },
   {
     "appId": "mx-player",
@@ -172,18 +178,30 @@
     "title": "Happ-Proxy Utility Plus 4.13.0",
     "sizeBytes": 298366982,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "su.ffg.happ.plus",
+    "bundleVersion": "2606221809",
+    "manifestStatus": "metadata-read",
+    "version": "4.13.0",
+    "minimumIos": "15.0",
+    "hasCodeResources": true,
+    "hasProvisioningProfile": false,
+    "encrypted": true,
+    "metadataSource": "owner-local-ipa"
   },
   {
     "appId": "happ",
     "title": "Happ-Proxy Utility 6.5.0",
     "sizeBytes": 320558036,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "su.ffg.happ",
+    "bundleVersion": "2611270926",
+    "manifestStatus": "metadata-read",
+    "version": "6.5.0",
+    "minimumIos": "15.0",
+    "hasCodeResources": true,
+    "hasProvisioningProfile": false,
+    "encrypted": true,
+    "metadataSource": "owner-local-ipa"
   },
   {
     "appId": "grok",
@@ -509,9 +527,15 @@
     "sourceLabel": "WhatsApp Business 26.47.74",
     "sizeBytes": 319099318,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "net.whatsapp.WhatsAppSMB",
+    "bundleVersion": "1129603536",
+    "manifestStatus": "metadata-read",
+    "version": "26.47.74",
+    "minimumIos": "15.5",
+    "hasCodeResources": true,
+    "hasProvisioningProfile": false,
+    "encrypted": true,
+    "metadataSource": "owner-local-ipa"
   },
   {
     "appId": "whatsapp",
@@ -519,9 +543,15 @@
     "sourceLabel": "WhatsApp 26.47.74",
     "sizeBytes": 318382586,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "net.whatsapp.WhatsApp",
+    "bundleVersion": "1129600208",
+    "manifestStatus": "metadata-read",
+    "version": "26.47.74",
+    "minimumIos": "15.5",
+    "hasCodeResources": true,
+    "hasProvisioningProfile": false,
+    "encrypted": true,
+    "metadataSource": "owner-local-ipa"
   },
   {
     "appId": "wechat",
