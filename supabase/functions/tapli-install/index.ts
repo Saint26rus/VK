@@ -1,0 +1,117 @@
+import { createDriveReader, readDriveConfig, type DriveSource } from "./drive.ts";
+
+declare const Deno: {
+  env: { get(name: string): string | undefined };
+  serve(handler: (request: Request) => Promise<Response>): void;
+};
+const headers = {
+  "Cache-Control": "private, no-store, max-age=0",
+  "Referrer-Policy": "no-referrer",
+  "X-Content-Type-Options": "nosniff",
+  "X-Robots-Tag": "noindex, nofollow, noarchive",
+};
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
+const denied = () => json({ code: "INSTALLATION_UNAVAILABLE" }, 404);
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const enc = new TextEncoder();
+const encode = (bytes: Uint8Array) =>
+  btoa(String.fromCharCode(...bytes)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+function ticket(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(value);
+}
+async function hash(value: string, scope: string) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
+    enc.encode("tapli-install:" + scope + ":" + value))), b => b.toString(16).padStart(2, "0")).join("");
+}
+async function packageTicket(manifest: string, secret: string) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return encode(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode("tapli-ota-v1:" + manifest))));
+}
+let reader: ReturnType<typeof createDriveReader> | undefined;
+Deno.serve(async (req) => {
+  const base = Deno.env.get("SUPABASE_URL");
+  const anon = Deno.env.get("SUPABASE_ANON_KEY");
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const secret = Deno.env.get("TAPLI_INSTALL_HMAC_KEY");
+  if (Deno.env.get("TAPLI_OTA_ENABLED") !== "true" || !base || !anon ||
+      !service || !secret || !/^[a-f0-9]{64}$/.test(secret))
+    return json({ code: "INSTALLATION_NOT_CONFIGURED" }, 503);
+  if (req.method !== "POST" || !req.headers.get("content-type")?.startsWith("application/json"))
+    return denied();
+  try {
+    const raw = await req.text();
+    if (raw.length > 2048) return denied();
+    const input = JSON.parse(raw);
+    const rpc = (name: string, args: Record<string, unknown>) =>
+      fetch(base + "/rest/v1/rpc/" + name, {
+        method: "POST", headers: { apikey: service, Authorization: "Bearer " + service,
+          "Content-Type": "application/json" }, body: JSON.stringify(args),
+        redirect: "error", cache: "no-store", signal: AbortSignal.timeout(8000),
+      });
+    if (input.action === "create") {
+      const authorization = req.headers.get("authorization") || "";
+      if (authorization.length > 8192 || !/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(authorization) ||
+          typeof input.itemId !== "string" || !uuid.test(input.itemId)) return denied();
+      const auth = await fetch(base + "/auth/v1/user", {
+        headers: { apikey: anon, Authorization: authorization },
+        redirect: "error", signal: AbortSignal.timeout(5000),
+      });
+      if (!auth.ok) return denied();
+      const user = await auth.json();
+      if (user.role !== "authenticated" || user.is_anonymous !== false ||
+          typeof user.id !== "string" || !uuid.test(user.id) || !user.email_confirmed_at) return denied();
+      const manifest = encode(crypto.getRandomValues(new Uint8Array(32)));
+      const download = await packageTicket(manifest, secret);
+      const r = await rpc("tapli_ota_create", { p_user_id: user.id, p_order_item_id: input.itemId,
+        p_manifest_hash: await hash(manifest, "manifest"), p_download_hash: await hash(download, "download") });
+      if (!r.ok) return denied();
+      const rows = await r.json();
+      if (!Array.isArray(rows) || rows.length !== 1 || !Number.isFinite(Date.parse(rows[0].expires_at))) return denied();
+      return json({ manifestTicket: manifest, expiresAt: rows[0].expires_at });
+    }
+    const scope = input.action;
+    if ((scope !== "manifest" && scope !== "download") || !ticket(input.ticket)) return denied();
+    const r = await rpc("tapli_ota_resolve", { p_scope: scope, p_token_hash: await hash(input.ticket, scope) });
+    if (!r.ok) return denied();
+    const rows = await r.json();
+    if (!Array.isArray(rows) || rows.length !== 1) return denied();
+    reader ??= createDriveReader(readDriveConfig(name => Deno.env.get(name)));
+    const source: DriveSource = rows[0];
+    if (!reader.valid(source)) return denied();
+    if (scope === "manifest") {
+      if (!(await reader.available(source))) return denied();
+      return json({ bundleIdentifier: rows[0].bundle_identifier, bundleVersion: rows[0].bundle_version,
+        title: rows[0].title, downloadTicket: await packageTicket(input.ticket, secret) });
+    }
+    if (input.method !== "GET" && input.method !== "HEAD") return denied();
+    const range = input.range;
+    if (range !== undefined && (typeof range !== "string" || range.length > 100 ||
+        !/^bytes=(?:\d+-\d*|-\d+)$/.test(range))) return new Response(null, {status:416,headers});
+    if (input.method === "HEAD") {
+      if (!(await reader.available(source))) return denied();
+      return new Response(null, {status:200, headers:{...headers,"Content-Type":"application/octet-stream",
+        "Content-Length":String(source.byte_size),"Accept-Ranges":"bytes"}});
+    }
+    const storage = await reader.open(source, range);
+    if (!storage) return denied();
+    if (storage.status === 416) {
+      await storage.body?.cancel();
+      return new Response(null,{status:416,headers});
+    }
+    if (!storage.body || (range ? storage.status !== 206 : storage.status !== 200) ||
+      (!range && storage.headers.get("content-length") !== String(source.byte_size))) {
+      await storage.body?.cancel();
+      return denied();
+    }
+    const out = new Headers(headers);
+    out.set("Content-Type","application/octet-stream");
+    for (const k of ["content-length","content-range","accept-ranges"]) {
+      const v = storage.headers.get(k);
+      if (v !== null) out.set(k,v);
+    }
+    return new Response(storage.body,{status:storage.status,headers:out});
+  } catch {
+    return json({ code:"INSTALLATION_UNAVAILABLE" },503);
+  }
+});
