@@ -348,8 +348,8 @@ test("manifest package references accept only the configured HTTPS gateway and e
     valid + "#fragment",
     valid + "&bucket=private-ipa",
     valid + "&ticket=" + token,
-    valid.replace("/api/install/package", "/api/install/package/"),
-    valid.replace("/api/install/package", "/storage/v1/object/private/app.ipa"),
+    valid.replace("/api/install/package.ipa", "/api/install/package.ipa/"),
+    valid.replace("/api/install/package.ipa", "/storage/v1/object/private/app.ipa"),
   ];
   for (const value of invalidUrls)
     assert.throws(() => buildInstallManifest(app, value, origin), value);
@@ -371,14 +371,14 @@ test("installation URL points to the scoped manifest endpoint and never the IPA 
   assert.equal(result.searchParams.get("action"), "download-manifest");
   const manifest = new URL(result.searchParams.get("url"));
   assert.equal(manifest.origin, origin);
-  assert.equal(manifest.pathname, "/api/install/manifest");
+  assert.equal(manifest.pathname, "/api/install/manifest.plist");
   assert.deepEqual([...manifest.searchParams.keys()], ["ticket"]);
   assert.equal(manifest.searchParams.get("ticket"), token);
   assert.doesNotMatch(result.href, /storage|bucket|\.ipa/);
 });
 
 test("malformed package URL errors do not retain a private installation ticket", () => {
-  const invalid = `https://%invalid-host/api/install/package?ticket=${token}`;
+  const invalid = `https://%invalid-host/api/install/package.ipa?ticket=${token}`;
   assert.throws(
     () => buildInstallManifest(app, invalid, origin),
     (error) => {
