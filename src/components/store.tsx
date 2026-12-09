@@ -594,6 +594,13 @@ export default function Store({
                             )}
                           </button>
                         </div>
+                        <Link
+                          href={`/install/${app.id}`}
+                          className="button button-secondary full-width catalog-install-link"
+                          aria-label={`Установить ${app.name}: проверить доступ`}
+                        >
+                          Установить <ArrowRight size={16} />
+                        </Link>
                       </article>
                     ))}
                   </div>
@@ -744,7 +751,7 @@ export default function Store({
                 href={`/install/${app.id}`}
                 className="button button-secondary full-width"
               >
-                Страница установки <ArrowRight size={17} />
+                Установить <ArrowRight size={17} />
               </Link>
             )}
             <p className="purchase-price-note">
