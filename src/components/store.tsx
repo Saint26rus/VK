@@ -441,7 +441,9 @@ export default function Store({
                 <CategoryIcon value={value} />
                 <span>
                   {value}
-                  <small>{apps.filter((app) => app.category === value).length}</small>
+                  <small>
+                    {apps.filter((app) => app.category === value).length}
+                  </small>
                 </span>
                 <ArrowRight size={18} />
               </Link>
@@ -477,7 +479,8 @@ export default function Store({
           <span className="eyebrow">ВЫБИРАЙТЕ СВОЁ</span>
           <h1 className="page-title">Каталог приложений</h1>
           <p className="page-lead">
-            44 приложения по категориям. Цены предварительные; покупка и выдача пока закрыты.
+            44 приложения по категориям. Цены предварительные; покупка и выдача
+            пока закрыты.
           </p>
         </div>
         {renderTrialBanner(true)}
@@ -560,7 +563,12 @@ export default function Store({
                                 ? `Версия ${app.version}`
                                 : "Версия уточняется"}
                             </span>
-                            <span>{app.minimumIos ? `iOS ${app.minimumIos}+` : "iOS уточняется"} · {fileSize(app.sizeBytes)}</span>
+                            <span>
+                              {app.minimumIos
+                                ? `iOS ${app.minimumIos}+`
+                                : "iOS уточняется"}{" "}
+                              · {fileSize(app.sizeBytes)}
+                            </span>
                             <span className="preparing-label">
                               Готовим установку
                             </span>
