@@ -148,6 +148,43 @@ function AccountPanel() {
     }
   }
 
+  async function downloadPilot(event: React.MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await fetch("/api/account?test_download=1", {
+        cache: "no-store",
+      });
+      if (
+        !result.ok ||
+        !result.headers.get("content-type")?.startsWith("text/plain")
+      ) {
+        setMessage(
+          result.status === 401
+            ? "Войдите снова, чтобы скачать тестовый файл."
+            : "Не удалось скачать тестовый файл. Попробуйте ещё раз.",
+        );
+        return;
+      }
+      const blob = await result.blob();
+      if (blob.size !== 85) throw new Error("Unexpected test file size");
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "tapli-test.txt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      setMessage("Не удалось скачать тестовый файл. Попробуйте ещё раз.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function logout() {
     setBusy(true);
     try {
@@ -244,6 +281,7 @@ function AccountPanel() {
                 <a
                   className="button button-secondary"
                   href="/api/account?test_download=1"
+                  onClick={downloadPilot}
                   download
                 >
                   Скачать тестовый файл
