@@ -21,7 +21,10 @@ test("account enables RUTUBE test action while preserving server-side authorizat
     expect(route.request().method()).toBe("POST");
     expect(route.request().postDataJSON()).toEqual({ appId: "rutube" });
     requested = true;
-    return route.fulfill({ status: 404, json: { code: "INSTALLATION_UNAVAILABLE" } });
+    return route.fulfill({
+      status: 404,
+      json: { code: "INSTALLATION_UNAVAILABLE" },
+    });
   });
   await page.goto("/account");
   await expect(page.getByText("Тестовая установка RUTUBE 46.6")).toBeVisible();
@@ -58,7 +61,8 @@ test("successful owner request provides a temporary iOS confirmation link", asyn
   await page.route("**/api/install/sessions", (route) => {
     expect(route.request().postDataJSON()).toEqual({ appId: "rutube" });
     const origin = new URL(route.request().url()).origin;
-    const manifest = origin + "/api/install/manifest.plist?ticket=" + "A".repeat(43);
+    const manifest =
+      origin + "/api/install/manifest.plist?ticket=" + "A".repeat(43);
     return route.fulfill({
       json: {
         installUrl:
