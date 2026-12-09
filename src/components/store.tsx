@@ -292,10 +292,8 @@ export default function Store({
               <span>— под рукой.</span>
             </h1>
             <p>
-              Тапли — приложения для вашего iPhone в одном месте.
-              <br />
-              Находите нужное в удобном каталоге, оформляйте заказ и
-              устанавливайте по понятной пошаговой инструкции.
+              Находите нужные приложения, сравнивайте версии и знакомьтесь с
+              условиями установки в одном каталоге.
             </p>
             <div className="hero-actions">
               <Link className="button button-primary" href="/catalog">
@@ -307,7 +305,8 @@ export default function Store({
               </Link>
             </div>
             <div className="hero-note">
-              <Smartphone size={15} /> Создано для вашего iPhone
+              <Smartphone size={15} /> {apps.length} приложения ·{" "}
+              {categories.length - 1} категорий
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
@@ -596,7 +595,7 @@ export default function Store({
                         </div>
                         <Link
                           href={`/install/${app.id}`}
-                          className="button button-secondary full-width catalog-install-link"
+                          className="button button-primary full-width catalog-install-link"
                           aria-label={`Установить ${app.name}: проверить доступ`}
                         >
                           Установить <ArrowRight size={16} />
@@ -916,8 +915,7 @@ export default function Store({
   return (
     <>
       <div className="demo-strip">
-        Знакомьтесь, Тапли <span>— оплата пока недоступна</span>
-        <span className="demo-dot" /> Тестовый запуск
+        Тестовый запуск <span>· реальные покупки пока закрыты</span>
       </div>
       <header className="site-header" ref={headerRef}>
         <div className="header-inner">

@@ -434,3 +434,73 @@
     transform: none;
   }
 }
+
+/* Installation screen shares the store palette, but never changes access state. */
+.install-shell {
+  background:
+    radial-gradient(ellipse at 80% 0%, #dce5ff 0, transparent 48%),
+    #f4f6fb;
+}
+.install-card {
+  border-radius: 30px;
+  box-shadow: 0 20px 60px #253b7920;
+}
+.install-brand {
+  color: #243ed0;
+}
+.install-app-icon {
+  box-shadow: 0 6px 16px #243a6b22;
+}
+.install-card h1 {
+  color: #152038;
+}
+.install-tagline,
+.install-top-note {
+  color: #596781;
+  font-size: 14px;
+}
+.install-details {
+  border: 0;
+  background: #f4f6fb;
+  padding: 16px;
+  border-radius: 15px;
+}
+.install-details dt {
+  color: #596781;
+  font-size: 12px;
+}
+.install-details dd {
+  font-size: 13px;
+}
+.install-button:not([aria-disabled="true"]):not(:disabled) {
+  background: #3455e8;
+  border-color: #3455e8;
+  border-radius: 16px;
+}
+.install-button[aria-disabled="true"] {
+  background: #e9edf6;
+  color: #62728c;
+  border-color: #dce3f0;
+}
+.install-steps li,
+.install-safari-note {
+  color: #596781;
+  font-size: 13px;
+}
+.install-warning {
+  color: #795a2d;
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .install-card {
+    padding: 24px 20px;
+    border-radius: 24px;
+  }
+  .install-details {
+    gap: 8px;
+    padding: 12px;
+  }
+  .install-top-note {
+    font-size: 11px;
+  }
+}
