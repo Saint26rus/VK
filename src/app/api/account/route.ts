@@ -300,7 +300,40 @@ export async function GET(request: NextRequest) {
         // Fail closed; the account remains usable.
       }
     }
+    let ownerPilotStatus: string | null = null;
+    if (
+      process.env.TAPLI_OWNER_OTA_ENABLED === "true" &&
+      process.env.TAPLI_OTA_ENABLED !== "true" &&
+      !cfg.trialEnabled
+    ) {
+      ownerPilotStatus = "CHECK_FAILED";
+      try {
+        const response = await upstream(
+          cfg,
+          "/functions/v1/tapli-owner-install",
+          token,
+          { action: "status", appId: "rutube" },
+        );
+        const data = await response.json();
+        if (response.ok && data.enabled === true) {
+          ownerPilotStatus = "READY";
+        } else if (
+          [
+            "SIGN_IN_REQUIRED",
+            "GRANT_UNAVAILABLE",
+            "GRANT_CHECK_FAILED",
+            "DRIVE_UNAVAILABLE",
+            "INSTALLATION_NOT_CONFIGURED",
+          ].includes(data.code)
+        ) {
+          ownerPilotStatus = data.code;
+        }
+      } catch {
+        // Keep the account accessible if the diagnostic is unavailable.
+      }
+    }
     return json({
+      ownerPilotStatus,
       pilotDownload,
       otaEnabled: cfg.trialEnabled && process.env.TAPLI_OTA_ENABLED === "true",
       trialEnabled: cfg.trialEnabled,
