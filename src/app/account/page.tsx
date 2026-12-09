@@ -19,6 +19,7 @@ type Account = {
   orders: Order[];
   trial: { claimed_at: string; order_item_id: string; app_id: string }[];
   pilotDownload?: boolean;
+  otaEnabled?: boolean;
   trialEnabled?: boolean;
   trialEligible?: boolean;
   trialApps?: { app_id: string; name: string; terms_version: string }[];
@@ -56,6 +57,7 @@ function AccountPanel() {
   const [disabled, setDisabled] = useState(false);
   const [signupEnabled, setSignupEnabled] = useState(false);
   const [trialAccepted, setTrialAccepted] = useState(false);
+  const [installLink, setInstallLink] = useState<{ url: string; expires: number } | null>(null);
 
   async function load() {
     try {
@@ -185,7 +187,42 @@ function AccountPanel() {
     }
   }
 
+  async function prepareInstall(itemId: string) {
+    setBusy(true);
+    setInstallLink(null);
+    setMessage("");
+    try {
+      const result = await fetch("/api/install/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ itemId }),
+        cache: "no-store",
+      });
+      if (!result.ok) throw new Error("Unavailable");
+      const data = await result.json();
+      const url = new URL(data.installUrl);
+      const manifest = new URL(url.searchParams.get("url") || "");
+      const expires = Date.parse(data.expiresAt);
+      if (url.protocol !== "itms-services:" ||
+          url.searchParams.get("action") !== "download-manifest" ||
+          [...url.searchParams.keys()].length !== 2 ||
+          manifest.origin !== location.origin ||
+          manifest.pathname !== "/api/install/manifest" ||
+          [...manifest.searchParams.keys()].length !== 1 ||
+          !/^[A-Za-z0-9_-]{43}$/.test(manifest.searchParams.get("ticket") || "") ||
+          !Number.isFinite(expires) || expires <= Date.now() ||
+          expires > Date.now() + 15 * 60 * 1000)
+        throw new Error("Unavailable");
+      setInstallLink({ url: data.installUrl, expires });
+    } catch {
+      setMessage("Установка пока недоступна. Проверьте право на приложение и попробуйте ещё раз.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function logout() {
+    setInstallLink(null);
     setBusy(true);
     try {
       const response = await fetch("/api/account", {
@@ -270,6 +307,26 @@ function AccountPanel() {
               <p>
                 Проверенные приложения для бесплатной выдачи пока отсутствуют.
               </p>
+            )}
+            {account.otaEnabled === true && account.trial.length > 0 && (
+              <article className="account-order">
+                <strong>Установщик IPA</strong>
+                <span>Откройте Safari на iPhone. Установка доступна только для разрешённой подписанной сборки.</span>
+                <button type="button" disabled={busy} onClick={() => prepareInstall(account.trial[0].order_item_id)}>
+                  Подготовить установку
+                </button>
+                {installLink && (
+                  <a className="button button-primary" href={installLink.url} onClick={(event) => {
+                    if (installLink.expires <= Date.now()) {
+                      event.preventDefault();
+                      setInstallLink(null);
+                      setMessage("Срок ссылки истёк. Подготовьте установку повторно.");
+                    }
+                  }} rel="noreferrer">
+                    Установить на iPhone
+                  </a>
+                )}
+              </article>
             )}
             {account.pilotDownload === true && (
               <article className="account-order">
