@@ -191,7 +191,7 @@ function AccountPanel() {
     }
   }
 
-  async function prepareInstall(itemId: string) {
+  async function prepareInstall(itemId: string | null) {
     setBusy(true);
     setInstallLink(null);
     setMessage("");
@@ -199,7 +199,9 @@ function AccountPanel() {
       const result = await fetch("/api/install/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId }),
+        body: JSON.stringify(
+          itemId === null ? { appId: "rutube" } : { itemId },
+        ),
         cache: "no-store",
       });
       if (!result.ok) throw new Error("Unavailable");
@@ -209,8 +211,16 @@ function AccountPanel() {
       const expires = Date.parse(data.expiresAt);
       if (
         url.protocol !== "itms-services:" ||
+        url.username ||
+        url.password ||
+        url.host ||
+        url.pathname !== "" ||
+        url.hash ||
         url.searchParams.get("action") !== "download-manifest" ||
         [...url.searchParams.keys()].length !== 2 ||
+        manifest.username ||
+        manifest.password ||
+        manifest.hash ||
         manifest.origin !== location.origin ||
         manifest.pathname !== "/api/install/manifest.plist" ||
         [...manifest.searchParams.keys()].length !== 1 ||
@@ -223,9 +233,13 @@ function AccountPanel() {
       )
         throw new Error("Unavailable");
       setInstallLink({ url: data.installUrl, expires });
+      if (itemId === null)
+        setMessage("Манифест подготовлен. Подтвердите установку iOS.");
     } catch {
       setMessage(
-        "Установка пока недоступна. Проверьте право на приложение и попробуйте ещё раз.",
+        itemId === null
+          ? "Сервер отклонил подготовку тестового манифеста. Проверьте диагностику."
+          : "Установка пока недоступна. Проверьте право на приложение и попробуйте ещё раз.",
       );
     } finally {
       setBusy(false);
@@ -319,7 +333,8 @@ function AccountPanel() {
                 Проверенные приложения для бесплатной выдачи пока отсутствуют.
               </p>
             )}
-            {!(account.otaEnabled === true && account.trial.length > 0) && (
+            {!account.ownerPilotStatus &&
+              !(account.otaEnabled === true && account.trial.length > 0) && (
               <article className="account-order">
                 <strong>Установщик IPA</strong>
                 <span>
@@ -373,9 +388,31 @@ function AccountPanel() {
                     ? "Закрытый тест доступен. Бесплатное право не расходуется."
                     : `Диагностика: ${account.ownerPilotStatus}`}
                 </span>
-                <Link className="button button-primary" href="/install/rutube">
-                  Открыть установку RUTUBE
-                </Link>
+                <span>Проверка подписи и установка выполняются отдельно.</span>
+                {!installLink ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => prepareInstall(null)}
+                  >
+                    Установить на iPhone
+                  </button>
+                ) : (
+                  <a
+                    className="button button-primary"
+                    href={installLink.url}
+                    rel="noreferrer"
+                    onClick={(event) => {
+                      if (installLink.expires <= Date.now()) {
+                        event.preventDefault();
+                        setInstallLink(null);
+                        setMessage("Ссылка истекла. Нажмите кнопку повторно.");
+                      }
+                    }}
+                  >
+                    Подтвердить установку
+                  </a>
+                )}
               </article>
             )}
             {account.pilotDownload === true && (
