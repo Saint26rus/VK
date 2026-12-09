@@ -1,4 +1,5 @@
 import { createDriveReader, readDriveConfig, type DriveSource } from "./drive.ts";
+import { readVerifiedPackage } from "./verified-package.ts";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -115,13 +116,34 @@ Deno.serve(async (req) => {
       await storage.body?.cancel();
       return new Response(null,{status:416,headers});
     }
-    if (!storage.body || (range ? storage.status !== 206 : storage.status !== 200) ||
-      (!range && storage.headers.get("content-length") !== String(source.byte_size))) {
-      note(!storage.body ? "PACKAGE_BODY_MISSING" : (range ? storage.status !== 206 : storage.status !== 200) ? "PACKAGE_UPSTREAM_STATUS_MISMATCH_" + storage.status : storage.headers.has("content-length") ? "PACKAGE_LENGTH_MISMATCH" : "PACKAGE_LENGTH_MISSING");
+    if (!range) {
+      note("PACKAGE_FULL_VERIFY_START");
+      const verified = await readVerifiedPackage(storage, source.byte_size, source.content_sha256);
+      if (!verified.ok) { note(verified.reason); return denied(); }
+      // A replacement session, expiry or revocation during buffering must
+      // still prevent release of the completed body.
+      const current = await rpc("tapli_owner_ota_resolve", {
+        p_scope: "download", p_token_hash: await hash(input.ticket, "download")
+      });
+      if (!current.ok) { note("ASSET_RESOLVE_FAILED"); return denied(); }
+      const fresh = await current.json();
+      if (!Array.isArray(fresh) || fresh.length !== 1 ||
+          fresh[0].file_id !== source.file_id || fresh[0].revision_id !== source.revision_id ||
+          fresh[0].byte_size !== source.byte_size || fresh[0].content_sha256 !== source.content_sha256) {
+        note("ASSET_NOT_AUTHORIZED"); return denied();
+      }
+      note("PACKAGE_FULL_HASH_VERIFIED");
+      return new Response(verified.bytes, {status:200, headers:{
+        ...headers, "Content-Type":"application/octet-stream",
+        "Content-Length":String(source.byte_size), "Accept-Ranges":"bytes"
+      }});
+    }
+    if (!storage.body || storage.status !== 206) {
+      note(!storage.body ? "PACKAGE_BODY_MISSING" : "PACKAGE_UPSTREAM_STATUS_MISMATCH_" + storage.status);
       await storage.body?.cancel();
       return denied();
     }
-    note(range ? "PACKAGE_RANGE_STREAM_START" : "PACKAGE_FULL_STREAM_START");
+    note("PACKAGE_RANGE_STREAM_START");
     const out = new Headers(headers);
     out.set("Content-Type","application/octet-stream");
     for (const k of ["content-length","content-range","accept-ranges"]) {
