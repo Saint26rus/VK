@@ -1,11 +1,8 @@
-import { installationUnavailable } from "@/server/install-unavailable";
-
+import { NextRequest } from "next/server";
+import { serveAsset } from "@/server/install-gateway";
 export const dynamic = "force-dynamic";
-
-// Never generate a manifest from browser/localStorage entitlement claims.
-export function GET() {
-  return installationUnavailable();
+export const runtime = "nodejs";
+export function GET(request: NextRequest) {
+  return serveAsset(request, "manifest");
 }
-export function HEAD() {
-  return installationUnavailable(true);
-}
+export const HEAD = GET;
