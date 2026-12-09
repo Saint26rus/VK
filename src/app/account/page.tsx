@@ -18,6 +18,7 @@ type Account = {
   profile: { display_name: string }[];
   orders: Order[];
   trial: { claimed_at: string; order_item_id: string; app_id: string }[];
+  ownerPilotStatus?: string | null;
   pilotDownload?: boolean;
   otaEnabled?: boolean;
   trialEnabled?: boolean;
@@ -362,6 +363,19 @@ function AccountPanel() {
                     Установить на iPhone
                   </a>
                 )}
+              </article>
+            )}
+            {account.ownerPilotStatus && (
+              <article className="account-order">
+                <strong>Тестовая установка RUTUBE 46.6</strong>
+                <span>
+                  {account.ownerPilotStatus === "READY"
+                    ? "Закрытый тест доступен. Бесплатное право не расходуется."
+                    : `Диагностика: ${account.ownerPilotStatus}`}
+                </span>
+                <Link className="button button-primary" href="/install/rutube">
+                  Открыть установку RUTUBE
+                </Link>
               </article>
             )}
             {account.pilotDownload === true && (
