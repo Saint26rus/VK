@@ -3817,3 +3817,8 @@ small {
     font-size: 11px;
   }
 }
+
+.catalog-install-link {
+  margin-top: 12px;
+  min-height: 44px;
+}
