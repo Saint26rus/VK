@@ -207,14 +207,38 @@ export async function GET(request: NextRequest) {
       if (request.headers.has("range"))
         return new Response(null, { status: 416, headers });
       const result = await trialGateway(cfg, token, "pilot_download");
+      // Gateways may omit Content-Length or use chunked transfer encoding.
+      // Verify the actual bounded body and its expected digest instead.
       if (
         result.status !== 200 ||
-        result.headers.get("content-length") !== "85" ||
-        !result.headers.get("content-type")?.startsWith("text/plain")
-      )
+        !result.headers.get("content-type")?.startsWith("text/plain") ||
+        !result.body
+      ) {
+        await result.body?.cancel();
         return json({ code: "PILOT_UNAVAILABLE" }, 404);
-      const bytes = await result.arrayBuffer();
-      if (bytes.byteLength !== 85)
+      }
+      const reader = result.body.getReader();
+      const bytes = new Uint8Array(85);
+      let offset = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (offset + value.length > bytes.length) {
+            await reader.cancel();
+            return json({ code: "PILOT_UNAVAILABLE" }, 503);
+          }
+          bytes.set(value, offset);
+          offset += value.length;
+        }
+      } finally {
+        reader.releaseLock();
+      }
+      if (
+        offset !== bytes.length ||
+        createHash("sha256").update(bytes).digest("hex") !==
+          "a5534d7957b9e27384f76d609fb0dca645f2907766c24bec04209d6990682b66"
+      )
         return json({ code: "PILOT_UNAVAILABLE" }, 503);
       return new Response(bytes, {
         headers: {
