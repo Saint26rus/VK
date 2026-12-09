@@ -31,6 +31,80 @@ export default function InstallLanding({
   const [link, setLink] = useState<InstallLink | null>(null);
   const [state, setState] = useState<LinkState>("missing");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [pilotAvailable, setPilotAvailable] = useState(false);
+  const [pilotLink, setPilotLink] = useState<{
+    url: string;
+    expiresAt: number;
+  } | null>(null);
+  const [pilotBusy, setPilotBusy] = useState(false);
+  const [pilotMessage, setPilotMessage] = useState("");
+
+  useEffect(() => {
+    if (app.id !== "rutube") return;
+    let active = true;
+    void fetch("/api/install/sessions?app=rutube", {
+      cache: "no-store",
+      credentials: "same-origin",
+      redirect: "error",
+    })
+      .then(async (response) => response.ok && (await response.json()).enabled === true)
+      .then((enabled) => {
+        if (active) setPilotAvailable(enabled);
+      })
+      .catch(() => {
+        if (active) setPilotAvailable(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [app.id]);
+
+  async function preparePilot() {
+    if (pilotBusy || !pilotAvailable || app.id !== "rutube") return;
+    setPilotBusy(true);
+    setPilotLink(null);
+    setPilotMessage("");
+    try {
+      const response = await fetch("/api/install/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        cache: "no-store",
+        redirect: "error",
+        body: JSON.stringify({ appId: "rutube" }),
+      });
+      if (!response.ok) throw new Error("Unavailable");
+      const data = await response.json();
+      const url = new URL(data.installUrl);
+      const manifest = new URL(url.searchParams.get("url") || "");
+      const expiresAt = Date.parse(data.expiresAt);
+      if (
+        url.protocol !== "itms-services:" ||
+        url.username ||
+        url.password ||
+        url.host ||
+        url.pathname !== "/" ||
+        url.hash ||
+        [...url.searchParams.keys()].length !== 2 ||
+        url.searchParams.get("action") !== "download-manifest" ||
+        manifest.origin !== window.location.origin ||
+        manifest.pathname !== "/api/install/manifest.plist" ||
+        manifest.hash ||
+        [...manifest.searchParams.keys()].length !== 1 ||
+        !/^[A-Za-z0-9_-]{43}$/.test(manifest.searchParams.get("ticket") || "") ||
+        !Number.isFinite(expiresAt) ||
+        expiresAt <= Date.now() ||
+        expiresAt > Date.now() + 15 * 60 * 1000
+      )
+        throw new Error("Invalid installation link");
+      setPilotLink({ url: data.installUrl, expiresAt });
+      setPilotMessage("Манифест подготовлен. Нажмите ещё раз, чтобы открыть установку iOS.");
+    } catch {
+      setPilotMessage("Не удалось подготовить установку. Проверьте вход в личный кабинет.");
+    } finally {
+      setPilotBusy(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -108,6 +182,14 @@ export default function InstallLanding({
   }, [app.id, expectedBuild]);
 
   function install(event: MouseEvent<HTMLAnchorElement>) {
+    if (pilotAvailable && pilotLink) {
+      if (pilotLink.expiresAt <= Date.now()) {
+        event.preventDefault();
+        setPilotLink(null);
+        setPilotMessage("Ссылка истекла. Подготовьте установку повторно.");
+      }
+      return;
+    }
     if (!link || state !== "ready" || link.expiresAt <= Date.now()) {
       event.preventDefault();
       if (link) {
@@ -118,6 +200,7 @@ export default function InstallLanding({
   }
 
   const ready = state === "ready" && link !== null;
+  const pilotReady = pilotAvailable && pilotLink !== null;
   const artwork = appArtworkStyle(app.artworkTile);
   const message =
     state === "ready"
@@ -190,7 +273,9 @@ export default function InstallLanding({
           >
             <ShieldCheck size={17} aria-hidden="true" />
             <span>
-              {message}
+              {pilotAvailable
+                ? pilotMessage || "Закрытая пробная установка владельца. Подпись не подтверждена."
+                : message}
               {ready && (
                 <small>
                   Действует до{" "}
@@ -204,21 +289,36 @@ export default function InstallLanding({
               )}
             </span>
           </div>
-          <a
-            id="install-button"
-            className="install-button"
-            href={
-              ready
-                ? `itms-services://?action=download-manifest&url=${encodeURIComponent(link.manifestUrl)}`
-                : undefined
-            }
-            aria-disabled={!ready}
-            tabIndex={ready ? 0 : -1}
-            onClick={install}
-          >
-            <ArrowDownToLine size={20} aria-hidden="true" />
-            Установить
-          </a>
+          {pilotAvailable && !pilotReady ? (
+            <button
+              type="button"
+              id="install-button"
+              className="install-button"
+              onClick={preparePilot}
+              disabled={pilotBusy}
+            >
+              <ArrowDownToLine size={20} aria-hidden="true" />
+              {pilotBusy ? "Подготовка…" : "Установить"}
+            </button>
+          ) : (
+            <a
+              id="install-button"
+              className="install-button"
+              href={
+                pilotReady
+                  ? pilotLink.url
+                  : ready
+                    ? `itms-services://?action=download-manifest&url=${encodeURIComponent(link.manifestUrl)}`
+                    : undefined
+              }
+              aria-disabled={!pilotReady && !ready}
+              tabIndex={pilotReady || ready ? 0 : -1}
+              onClick={install}
+            >
+              <ArrowDownToLine size={20} aria-hidden="true" />
+              Установить
+            </a>
+          )}
           <p className="install-safari-note">
             Откройте эту страницу в Safari на iPhone.
           </p>
