@@ -115,7 +115,7 @@
     "appId": "firefox",
     "title": "Firefox",
     "template": "firefox.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
