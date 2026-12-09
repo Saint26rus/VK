@@ -302,6 +302,7 @@ export async function GET(request: NextRequest) {
     }
     return json({
       pilotDownload,
+      otaEnabled: cfg.trialEnabled && process.env.TAPLI_OTA_ENABLED === "true",
       trialEnabled: cfg.trialEnabled,
       trialEligible,
       trialApps,
