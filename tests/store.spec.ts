@@ -71,6 +71,14 @@ test("all imported apps appear in their category without private source links", 
   await expect(
     cards.getByText("Готовим установку", { exact: true }),
   ).toHaveCount(apps.length);
+  for (const app of apps) {
+    await expect(
+      cards.getByRole("link", {
+        name: `Установить ${app.name}: проверить доступ`,
+        exact: true,
+      }),
+    ).toHaveAttribute("href", `/install/${app.id}`);
+  }
   const categoryControls = page.getByRole("group", { name: "Категории" });
   await expect(categoryControls.getByRole("button")).toHaveText(
     catalogCategories,
@@ -162,7 +170,7 @@ test("the 16 new apps have distinct local artwork tiles and visible service pric
   }
   await expect(main.locator(".purchase-price")).toContainText(money(app.price));
   await expect(
-    main.getByRole("link", { name: "Страница установки", exact: true }),
+    main.getByRole("link", { name: "Установить", exact: true }),
   ).toHaveAttribute("href", `/install/${app.id}`);
 });
 
