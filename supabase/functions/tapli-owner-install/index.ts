@@ -12,6 +12,8 @@ const headers = {
 };
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
 const denied = () => json({ code: "INSTALLATION_UNAVAILABLE" }, 404);
+// Fixed event names only: never record tickets, URLs, credentials or user identifiers.
+function note(event: string) { console.log("OWNER_OTA:" + event); }
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const enc = new TextEncoder();
 const encode = (bytes: Uint8Array) =>
@@ -77,42 +79,49 @@ Deno.serve(async (req) => {
       if (!r.ok) return denied();
       const rows = await r.json();
       if (!Array.isArray(rows) || rows.length !== 1 || !Number.isFinite(Date.parse(rows[0].expires_at))) return denied();
+      note("SESSION_CREATED");
       return json({ manifestTicket: manifest, expiresAt: rows[0].expires_at });
     }
     const scope = input.action;
     if ((scope !== "manifest" && scope !== "download") || !ticket(input.ticket)) return denied();
     const r = await rpc("tapli_owner_ota_resolve", { p_scope: scope, p_token_hash: await hash(input.ticket, scope) });
-    if (!r.ok) return denied();
+    if (!r.ok) { note("ASSET_RESOLVE_FAILED"); return denied(); }
     const rows = await r.json();
-    if (!Array.isArray(rows) || rows.length !== 1) return denied();
+    if (!Array.isArray(rows) || rows.length !== 1) { note("ASSET_NOT_AUTHORIZED"); return denied(); }
     reader ??= createDriveReader(readDriveConfig(name => Deno.env.get(name)));
     const source: DriveSource = rows[0];
-    if (!reader.valid(source)) return denied();
+    if (!reader.valid(source)) { note("SOURCE_INVALID"); return denied(); }
     if (scope === "manifest") {
-      if (!(await reader.available(source))) return denied();
+      if (!(await reader.available(source))) { note("MANIFEST_SOURCE_UNAVAILABLE"); return denied(); }
+      note("MANIFEST_READY");
       return json({ bundleIdentifier: rows[0].bundle_identifier, bundleVersion: rows[0].bundle_version,
         title: rows[0].title, downloadTicket: await packageTicket(input.ticket) });
     }
-    if (input.method !== "GET" && input.method !== "HEAD") return denied();
+    if (input.method !== "GET" && input.method !== "HEAD") { note("PACKAGE_METHOD_INVALID"); return denied(); }
+    note(input.method === "HEAD" ? "PACKAGE_HEAD" : input.range === undefined ? "PACKAGE_GET_FULL" : "PACKAGE_GET_RANGE");
     const range = input.range;
     if (range !== undefined && (typeof range !== "string" || range.length > 100 ||
-        !/^bytes=(?:\d+-\d*|-\d+)$/.test(range))) return new Response(null, {status:416,headers});
+        !/^bytes=(?:\d+-\d*|-\d+)$/.test(range))) { note("PACKAGE_RANGE_INVALID"); return new Response(null, {status:416,headers}); }
     if (input.method === "HEAD") {
-      if (!(await reader.available(source))) return denied();
+      if (!(await reader.available(source))) { note("PACKAGE_HEAD_SOURCE_UNAVAILABLE"); return denied(); }
+      note("PACKAGE_HEAD_READY");
       return new Response(null, {status:200, headers:{...headers,"Content-Type":"application/octet-stream",
         "Content-Length":String(source.byte_size),"Accept-Ranges":"bytes"}});
     }
     const storage = await reader.open(source, range);
-    if (!storage) return denied();
+    if (!storage) { note("PACKAGE_REVISION_UNAVAILABLE"); return denied(); }
     if (storage.status === 416) {
+      note("PACKAGE_RANGE_UNSATISFIABLE");
       await storage.body?.cancel();
       return new Response(null,{status:416,headers});
     }
     if (!storage.body || (range ? storage.status !== 206 : storage.status !== 200) ||
       (!range && storage.headers.get("content-length") !== String(source.byte_size))) {
+      note(!storage.body ? "PACKAGE_BODY_MISSING" : (range ? storage.status !== 206 : storage.status !== 200) ? "PACKAGE_UPSTREAM_STATUS_MISMATCH_" + storage.status : storage.headers.has("content-length") ? "PACKAGE_LENGTH_MISMATCH" : "PACKAGE_LENGTH_MISSING");
       await storage.body?.cancel();
       return denied();
     }
+    note(range ? "PACKAGE_RANGE_STREAM_START" : "PACKAGE_FULL_STREAM_START");
     const out = new Headers(headers);
     out.set("Content-Type","application/octet-stream");
     for (const k of ["content-length","content-range","accept-ranges"]) {
@@ -121,6 +130,7 @@ Deno.serve(async (req) => {
     }
     return new Response(storage.body,{status:storage.status,headers:out});
   } catch {
+    note("REQUEST_EXCEPTION");
     return json({ code:"INSTALLATION_UNAVAILABLE" },503);
   }
 });
