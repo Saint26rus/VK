@@ -349,7 +349,10 @@ test("manifest package references accept only the configured HTTPS gateway and e
     valid + "&bucket=private-ipa",
     valid + "&ticket=" + token,
     valid.replace("/api/install/package.ipa", "/api/install/package.ipa/"),
-    valid.replace("/api/install/package.ipa", "/storage/v1/object/private/app.ipa"),
+    valid.replace(
+      "/api/install/package.ipa",
+      "/storage/v1/object/private/app.ipa",
+    ),
   ];
   for (const value of invalidUrls)
     assert.throws(() => buildInstallManifest(app, value, origin), value);
