@@ -54,16 +54,21 @@ Deno.serve(async (req) => {
         headers: { apikey: anon, Authorization: authorization },
         redirect: "error", signal: AbortSignal.timeout(5000),
       });
-      if (!auth.ok) return denied();
+      if (!auth.ok) return input.action === "status" ? json({ code: "SIGN_IN_REQUIRED" }, 401) : denied();
       const user = await auth.json();
       if (user.role !== "authenticated" || user.is_anonymous !== false ||
-          typeof user.id !== "string" || !uuid.test(user.id) || !user.email_confirmed_at) return denied();
+          typeof user.id !== "string" || !uuid.test(user.id) || !user.email_confirmed_at) return input.action === "status" ? json({ code: "SIGN_IN_REQUIRED" }, 401) : denied();
       const sourceResult = await rpc("tapli_owner_ota_source", { p_user_id: user.id });
-      if (!sourceResult.ok) return denied();
+      if (!sourceResult.ok) return input.action === "status" ? json({ code: "GRANT_CHECK_FAILED" }, 503) : denied();
       const sources = await sourceResult.json();
-      reader ??= createDriveReader(readDriveConfig(name => Deno.env.get(name)));
-      if (!Array.isArray(sources) || sources.length !== 1 || !reader.valid(sources[0]) ||
-          !(await reader.available(sources[0]))) return denied();
+      if (!Array.isArray(sources) || sources.length !== 1) return input.action === "status" ? json({ code: "GRANT_UNAVAILABLE" }, 404) : denied();
+      try {
+        reader ??= createDriveReader(readDriveConfig(name => Deno.env.get(name)));
+        if (!reader.valid(sources[0]) || !(await reader.available(sources[0])))
+          return input.action === "status" ? json({ code: "DRIVE_UNAVAILABLE" }, 503) : denied();
+      } catch {
+        return input.action === "status" ? json({ code: "DRIVE_UNAVAILABLE" }, 503) : denied();
+      }
       if (input.action === "status") return json({ enabled: true });
       const manifest = encode(crypto.getRandomValues(new Uint8Array(32)));
       const download = await packageTicket(manifest);
