@@ -438,8 +438,7 @@
 /* Installation screen shares the store palette, but never changes access state. */
 .install-shell {
   background:
-    radial-gradient(ellipse at 80% 0%, #dce5ff 0, transparent 48%),
-    #f4f6fb;
+    radial-gradient(ellipse at 80% 0%, #dce5ff 0, transparent 48%), #f4f6fb;
 }
 .install-card {
   border-radius: 30px;
