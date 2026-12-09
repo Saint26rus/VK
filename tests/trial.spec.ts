@@ -275,7 +275,7 @@ test("installer prepares a scoped manifest link for an entitled account", async 
       json: {
         installUrl:
           "itms-services://?action=download-manifest&url=" +
-          encodeURIComponent(origin + "/api/install/manifest?ticket=" + "A".repeat(43)),
+          encodeURIComponent(origin + "/api/install/manifest.plist?ticket=" + "A".repeat(43)),
         expiresAt: new Date(Date.now() + 600000).toISOString(),
       },
     });
