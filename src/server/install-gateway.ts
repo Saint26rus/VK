@@ -19,9 +19,14 @@ function config() {
   const url = process.env.TAPLI_SUPABASE_URL;
   const key = process.env.TAPLI_SUPABASE_PUBLISHABLE_KEY;
   const origin = process.env.TAPLI_PUBLIC_ORIGIN;
+  const pilot = process.env.TAPLI_OWNER_OTA_ENABLED === "true";
+  const production =
+    process.env.TAPLI_OTA_ENABLED === "true" &&
+    process.env.TAPLI_TRIAL_ENABLED === "true";
   if (
-    process.env.TAPLI_OTA_ENABLED !== "true" ||
-    process.env.TAPLI_TRIAL_ENABLED !== "true" ||
+    pilot === production ||
+    (pilot && process.env.TAPLI_OTA_ENABLED === "true") ||
+    (pilot && process.env.TAPLI_TRIAL_ENABLED === "true") ||
     process.env.TAPLI_AUTH_ENABLED !== "true" ||
     !url ||
     !key ||
@@ -37,7 +42,7 @@ function config() {
       !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)
     )
       return null;
-    return { url, key, origin };
+    return { url, key, origin, pilot };
   } catch {
     return null;
   }
@@ -46,7 +51,10 @@ function config() {
 type Config = NonNullable<ReturnType<typeof config>>;
 const denied = (_head = false) => new Response(null, { status: 404, headers });
 async function gateway(cfg: Config, body: unknown, token?: string) {
-  return fetch(new URL("/functions/v1/tapli-install", cfg.url), {
+  const path = cfg.pilot
+    ? "/functions/v1/tapli-owner-install"
+    : "/functions/v1/tapli-install";
+  return fetch(new URL(path, cfg.url), {
     method: "POST",
     headers: {
       apikey: cfg.key,
@@ -57,6 +65,29 @@ async function gateway(cfg: Config, body: unknown, token?: string) {
     cache: "no-store",
     redirect: "error",
   });
+}
+
+export async function pilotStatus(request: NextRequest) {
+  const cfg = config();
+  const token = request.cookies.get("__Host-tapli-buyer")?.value;
+  if (
+    !cfg?.pilot ||
+    !token ||
+    request.nextUrl.searchParams.get("app") !== "rutube" ||
+    [...request.nextUrl.searchParams.keys()].length !== 1
+  )
+    return Response.json({ enabled: false }, { headers });
+  try {
+    const result = await gateway(
+      cfg,
+      { action: "status", appId: "rutube" },
+      token,
+    );
+    const enabled = result.ok && (await result.json()).enabled === true;
+    return Response.json({ enabled }, { headers });
+  } catch {
+    return Response.json({ enabled: false }, { headers });
+  }
 }
 
 export async function createSession(request: NextRequest) {
@@ -88,14 +119,20 @@ export async function createSession(request: NextRequest) {
     const raw = await request.text();
     if (raw.length > 1024) return denied();
     const input = JSON.parse(raw);
-    if (
+    if (cfg.pilot) {
+      if (input.appId !== "rutube" || Object.keys(input).length !== 1)
+        return denied();
+    } else if (
       typeof input.itemId !== "string" ||
       !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(input.itemId)
-    )
+    ) {
       return denied();
+    }
     const result = await gateway(
       cfg,
-      { action: "create", itemId: input.itemId },
+      cfg.pilot
+        ? { action: "create", appId: "rutube" }
+        : { action: "create", itemId: input.itemId },
       token,
     );
     if (!result.ok) return denied();
