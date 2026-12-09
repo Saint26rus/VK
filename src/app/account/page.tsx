@@ -373,10 +373,7 @@ function AccountPanel() {
                     ? "Закрытый тест доступен. Бесплатное право не расходуется."
                     : `Диагностика: ${account.ownerPilotStatus}`}
                 </span>
-                <Link
-                  className="button button-primary"
-                  href="/install/rutube"
-                >
+                <Link className="button button-primary" href="/install/rutube">
                   Открыть установку RUTUBE
                 </Link>
               </article>
