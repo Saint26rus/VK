@@ -1,6 +1,10 @@
 import { NextRequest } from "next/server";
 import { createBuyerAuthenticator } from "@/server/buyer-auth";
-import { buildInstallManifest, makeInstallUrl, makePackageUrl } from "@/server/install-manifest";
+import {
+  buildInstallManifest,
+  makeInstallUrl,
+  makePackageUrl,
+} from "@/server/install-manifest";
 import { isOpaqueToken } from "@/server/install-grants";
 import { installationUnavailable } from "@/server/install-unavailable";
 
@@ -19,8 +23,11 @@ function config() {
     process.env.TAPLI_OTA_ENABLED !== "true" ||
     process.env.TAPLI_TRIAL_ENABLED !== "true" ||
     process.env.TAPLI_AUTH_ENABLED !== "true" ||
-    !url || !key || !origin
-  ) return null;
+    !url ||
+    !key ||
+    !origin
+  )
+    return null;
   try {
     if (
       new URL(url).origin !== url ||
@@ -28,7 +35,8 @@ function config() {
       !url.startsWith("https://") ||
       !origin.startsWith("https://") ||
       !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)
-    ) return null;
+    )
+      return null;
     return { url, key, origin };
   } catch {
     return null;
@@ -57,7 +65,8 @@ export async function createSession(request: NextRequest) {
   if (
     request.headers.get("origin") !== cfg.origin ||
     !request.headers.get("content-type")?.startsWith("application/json")
-  ) return denied();
+  )
+    return denied();
   const token = request.cookies.get("__Host-tapli-buyer")?.value;
   if (!token) return denied();
   try {
@@ -65,56 +74,101 @@ export async function createSession(request: NextRequest) {
       projectUrl: cfg.url,
       publishableKey: cfg.key,
     });
-    const user = await authenticate(new Request(cfg.origin, {
-      headers: { authorization: "Bearer " + token },
-    }));
-    if (!user || (process.env.TAPLI_SIGNUP_ENABLED !== "true" &&
-      user !== process.env.TAPLI_AUTH_PILOT_USER_ID)) return denied();
+    const user = await authenticate(
+      new Request(cfg.origin, {
+        headers: { authorization: "Bearer " + token },
+      }),
+    );
+    if (
+      !user ||
+      (process.env.TAPLI_SIGNUP_ENABLED !== "true" &&
+        user !== process.env.TAPLI_AUTH_PILOT_USER_ID)
+    )
+      return denied();
     const raw = await request.text();
     if (raw.length > 1024) return denied();
     const input = JSON.parse(raw);
-    if (typeof input.itemId !== "string" ||
-      !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(input.itemId)) return denied();
-    const result = await gateway(cfg, { action: "create", itemId: input.itemId }, token);
+    if (
+      typeof input.itemId !== "string" ||
+      !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(input.itemId)
+    )
+      return denied();
+    const result = await gateway(
+      cfg,
+      { action: "create", itemId: input.itemId },
+      token,
+    );
     if (!result.ok) return denied();
     const data = await result.json();
-    if (!isOpaqueToken(data.manifestTicket) || !Number.isFinite(Date.parse(data.expiresAt)) ||
-      Date.parse(data.expiresAt) <= Date.now()) return denied();
-    return Response.json({
-      installUrl: makeInstallUrl(cfg.origin, data.manifestTicket),
-      expiresAt: data.expiresAt,
-    }, { headers });
+    if (
+      !isOpaqueToken(data.manifestTicket) ||
+      !Number.isFinite(Date.parse(data.expiresAt)) ||
+      Date.parse(data.expiresAt) <= Date.now()
+    )
+      return denied();
+    return Response.json(
+      {
+        installUrl: makeInstallUrl(cfg.origin, data.manifestTicket),
+        expiresAt: data.expiresAt,
+      },
+      { headers },
+    );
   } catch {
     return installationUnavailable();
   }
 }
 
-export async function serveAsset(request: NextRequest, scope: "manifest" | "download") {
+export async function serveAsset(
+  request: NextRequest,
+  scope: "manifest" | "download",
+) {
   const head = request.method === "HEAD";
   const cfg = config();
   if (!cfg) return installationUnavailable(head);
   const params = request.nextUrl.searchParams;
   const ticket = params.get("ticket");
-  if ([...params.keys()].length !== 1 || !isOpaqueToken(ticket)) return denied(head);
+  if ([...params.keys()].length !== 1 || !isOpaqueToken(ticket))
+    return denied(head);
   try {
     const range = request.headers.get("range") ?? undefined;
-    if (scope === "manifest" && range) return new Response(null, { status: 416, headers });
-    if (range && (range.length > 100 || !/^bytes=(?:\d+-\d*|-\d+)$/.test(range)))
+    if (scope === "manifest" && range)
       return new Response(null, { status: 416, headers });
-    const result = await gateway(cfg, { action: scope, ticket, method: request.method, range });
+    if (
+      range &&
+      (range.length > 100 || !/^bytes=(?:\d+-\d*|-\d+)$/.test(range))
+    )
+      return new Response(null, { status: 416, headers });
+    const result = await gateway(cfg, {
+      action: scope,
+      ticket,
+      method: request.method,
+      range,
+    });
     if (scope === "manifest") {
       if (!result.ok) return denied(head);
       const data = await result.json();
-      const manifest = buildInstallManifest(data, makePackageUrl(cfg.origin, data.downloadTicket), cfg.origin);
+      const manifest = buildInstallManifest(
+        data,
+        makePackageUrl(cfg.origin, data.downloadTicket),
+        cfg.origin,
+      );
       return new Response(head ? null : manifest, {
-        headers: { ...headers, "Content-Type": "text/xml; charset=utf-8",
-          "Content-Disposition": 'inline; filename="manifest.plist"' },
+        headers: {
+          ...headers,
+          "Content-Type": "text/xml; charset=utf-8",
+          "Content-Disposition": 'inline; filename="manifest.plist"',
+        },
       });
     }
-    if (result.status === 416) return new Response(null, { status: 416, headers });
-    if ((range && !head ? result.status !== 206 : result.status !== 200) ||
-      !result.headers.get("content-type")?.startsWith("application/octet-stream") ||
-      (!head && !result.body)) {
+    if (result.status === 416)
+      return new Response(null, { status: 416, headers });
+    if (
+      (range && !head ? result.status !== 206 : result.status !== 200) ||
+      !result.headers
+        .get("content-type")
+        ?.startsWith("application/octet-stream") ||
+      (!head && !result.body)
+    ) {
       await result.body?.cancel();
       return denied(head);
     }
@@ -126,7 +180,10 @@ export async function serveAsset(request: NextRequest, scope: "manifest" | "down
       if (value !== null) out.set(key, value);
     }
     if (head) await result.body?.cancel();
-    return new Response(head ? null : result.body, { status: result.status, headers: out });
+    return new Response(head ? null : result.body, {
+      status: result.status,
+      headers: out,
+    });
   } catch {
     return installationUnavailable(head);
   }
