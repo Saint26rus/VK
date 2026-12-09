@@ -28,7 +28,7 @@ try {
     grant usage on schema storage to service_role;
     grant select on storage.buckets, storage.objects to service_role;
   `);
-  for (const file of ['schema.sql','private-delivery.sql','trial-delivery.sql','trial-drive.sql'])
+  for (const file of ['schema.sql','private-delivery.sql','trial-delivery.sql','trial-drive.sql','ota-installer.sql'])
     await db.exec(await readFile(new URL('../' + file, import.meta.url), 'utf8'));
   await q('insert into auth.users values ($1),($2)', [alice,bob]);
   await q('insert into public.profiles(user_id) values ($1),($2)', [alice,bob]);
@@ -112,7 +112,29 @@ try {
   assert.equal((await driveFile(alice,driveItem)).length,0);
   assert.equal((await driveFile(bob,driveItem))[0].file_id,fileId);
   await db.exec('reset role');
+  await db.exec('set role service_role');
+  const mh = 'b'.repeat(64), dh = 'c'.repeat(64);
+  const create = (user, m=mh, d=dh) => rows('select * from public.tapli_ota_create($1,$2,$3,$4)',[user,driveItem,m,d]);
+  const resolve = (scope, hash) => rows('select * from public.tapli_ota_resolve($1,$2)',[scope,hash]);
+  assert.equal((await create(alice)).length,0,'Foreign order denied');
+  assert.equal((await create(bob)).length,1);
+  assert.equal((await resolve('manifest',mh))[0].bundle_identifier,'com.example.fixture');
+  assert.equal((await resolve('download',dh))[0].file_id,fileId);
+  assert.equal((await resolve('download',mh)).length,0,'Scope separation');
+  assert.equal((await resolve('manifest',dh)).length,0);
+  assert.equal((await create(bob,'d'.repeat(64),'e'.repeat(64))).length,1);
+  assert.equal((await resolve('manifest',mh)).length,0,'Replaced session revoked');
+  await db.exec('reset role');
   await q("update private_delivery.distribution_approvals set revoked_at=now() where artifact_id=$1",[driveArtifact]);
+  await db.exec('set role service_role');
+  assert.equal((await resolve('download','e'.repeat(64))).length,0,'Fresh approval required');
+  assert.equal((await create(bob)).length,0,'Revoked approval denies creation');
+  await db.exec('reset role');
+  await db.exec('set role authenticated');
+  await assert.rejects(() => resolve('manifest','d'.repeat(64)),/permission denied/);
+  await assert.rejects(() => create(bob),/permission denied/);
+  await db.exec('reset role');
+  console.log('PASS: OTA ownership, separated tickets, replacement, revoked approval and grants');
   await db.exec('set role service_role');
   assert.equal((await driveFile(bob,driveItem)).length,0,'Drive rights revoked');
   await db.exec('reset role');

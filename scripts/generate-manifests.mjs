@@ -48,7 +48,12 @@ for (const build of builds) {
       bundleVersion: checked ? build.bundleVersion : "PENDING_BUILD",
       title: app.name,
     },
-    makePackageUrl(publicOrigin, previewToken),
+    // Private drafts retain the existing compatible route. Real sessions
+    // use the .ipa filename endpoint.
+    makePackageUrl(publicOrigin, previewToken).replace(
+      "/api/install/package.ipa",
+      "/api/install/package",
+    ),
     publicOrigin,
   ).replace(`ticket=${previewToken}`, "ticket={{DOWNLOAD_TICKET}}");
   if (!checked)

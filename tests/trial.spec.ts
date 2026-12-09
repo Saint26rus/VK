@@ -253,3 +253,68 @@ test("pilot download saves a text file rather than an account JSON response", as
   expect(download.suggestedFilename()).toBe("tapli-test.txt");
   await expect(page).toHaveURL(/\/account$/);
 });
+
+test("installer prepares a scoped manifest link for an entitled account", async ({
+  page,
+}) => {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        profile: [],
+        orders: [],
+        trialEnabled: true,
+        otaEnabled: true,
+        trial: [{ app_id: appId, order_item_id: itemId }],
+      },
+    }),
+  );
+  await page.route("**/api/install/sessions", (route) => {
+    expect(route.request().postDataJSON()).toEqual({ itemId });
+    const origin = new URL(route.request().url()).origin;
+    return route.fulfill({
+      json: {
+        installUrl:
+          "itms-services://?action=download-manifest&url=" +
+          encodeURIComponent(
+            origin + "/api/install/manifest.plist?ticket=" + "A".repeat(43),
+          ),
+        expiresAt: new Date(Date.now() + 600000).toISOString(),
+      },
+    });
+  });
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Подготовить установку" }).click();
+  await expect(
+    page.getByRole("link", { name: "Установить на iPhone" }),
+  ).toHaveAttribute(
+    "href",
+    /^itms-services:\/\/\?action=download-manifest&url=/,
+  );
+});
+
+test("installer hides unavailable link after server rejects entitlement", async ({
+  page,
+}) => {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        profile: [],
+        orders: [],
+        trialEnabled: true,
+        otaEnabled: true,
+        trial: [{ app_id: appId, order_item_id: itemId }],
+      },
+    }),
+  );
+  await page.route("**/api/install/sessions", (route) =>
+    route.fulfill({ status: 404, json: { code: "INSTALLATION_UNAVAILABLE" } }),
+  );
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Подготовить установку" }).click();
+  await expect(
+    page.getByRole("link", { name: "Установить на iPhone" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("status")).toContainText(
+    "Установка пока недоступна",
+  );
+});

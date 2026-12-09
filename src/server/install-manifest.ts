@@ -67,7 +67,7 @@ function deliveryUrl(
 }
 
 export function makePackageUrl(publicOrigin: string, ticket: string): string {
-  return deliveryUrl(publicOrigin, "/api/install/package", ticket);
+  return deliveryUrl(publicOrigin, "/api/install/package.ipa", ticket);
 }
 
 export function makeInstallUrl(
@@ -77,7 +77,7 @@ export function makeInstallUrl(
   return (
     "itms-services://?action=download-manifest&url=" +
     encodeURIComponent(
-      deliveryUrl(publicOrigin, "/api/install/manifest", manifestTicket),
+      deliveryUrl(publicOrigin, "/api/install/manifest.plist", manifestTicket),
     )
   );
 }
@@ -99,7 +99,9 @@ export function buildInstallManifest(
     url.username ||
     url.password ||
     url.hash ||
-    url.pathname !== "/api/install/package" ||
+    !["/api/install/package.ipa", "/api/install/package"].includes(
+      url.pathname,
+    ) ||
     [...url.searchParams.keys()].length !== 1 ||
     !url.searchParams.has("ticket") ||
     !isOpaqueToken(url.searchParams.get("ticket"))

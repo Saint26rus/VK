@@ -217,7 +217,7 @@ try {
   assert.ok(paidLinks, 'Paid app receives links');
   const downloadTicket = ticketFrom(paidLinks.downloadUrl);
   const manifestTicket = manifestTicketFrom(paidLinks);
-  assert.match(paidLinks.downloadUrl, /^https:\/\/tapli\.example\/api\/install\/package\?ticket=/);
+  assert.match(paidLinks.downloadUrl, /^https:\/\/tapli\.example\/api\/install\/package\.ipa\?ticket=/);
   assert.notEqual(manifestTicket, downloadTicket);
   const xml = await delivery.manifest(manifestTicket);
   assert.ok(xml.includes(paidLinks.downloadUrl), 'Manifest references the same authorized package');
