@@ -207,7 +207,7 @@ function AccountPanel() {
           url.searchParams.get("action") !== "download-manifest" ||
           [...url.searchParams.keys()].length !== 2 ||
           manifest.origin !== location.origin ||
-          manifest.pathname !== "/api/install/manifest" ||
+          manifest.pathname !== "/api/install/manifest.plist" ||
           [...manifest.searchParams.keys()].length !== 1 ||
           !/^[A-Za-z0-9_-]{43}$/.test(manifest.searchParams.get("ticket") || "") ||
           !Number.isFinite(expires) || expires <= Date.now() ||
