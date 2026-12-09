@@ -220,9 +220,15 @@
     "title": "Firefox 161.1",
     "sizeBytes": 285056792,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "org.mozilla.ios.Firefox",
+    "bundleVersion": "81395",
+    "manifestStatus": "metadata-read",
+    "version": "161.1",
+    "minimumIos": "15.0",
+    "hasCodeResources": true,
+    "hasProvisioningProfile": false,
+    "encrypted": true,
+    "metadataSource": "owner-local-ipa"
   },
   {
     "appId": "fasten",
