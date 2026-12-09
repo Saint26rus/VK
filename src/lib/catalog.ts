@@ -7,8 +7,7 @@ export type Category =
   | "Покупки"
   | "Сервисы"
   | "Финансы"
-  | "Музыка"
-  | "Уточняется";
+  | "Музыка";
 export type AppId =
   | "sber"
   | "alfa"
@@ -211,10 +210,10 @@ export const apps: CatalogApp[] = [
   {
     id: "vk-vkusnyashka",
     name: "ВКонтакте · Вкусняшка",
-    category: "Уточняется",
+    category: "Общение",
     tagline: "Отдельная сборка «Вкусняшка»",
     description:
-      "Вариант из коллекции с названием «Вкусняшка». Возможности и совместимость уточняются перед установкой.",
+      "Отдельная сборка ВКонтакте под названием «Вкусняшка». Возможности и совместимость уточняются перед установкой.",
     color: "#376fd0",
     price: 249,
     mark: "ВК+",
@@ -379,10 +378,10 @@ export const apps: CatalogApp[] = [
   {
     id: "premier-zoo",
     name: "PREMIER · ZooDelivery",
-    category: "Уточняется",
+    category: "Видео",
     tagline: "Вариант с названием ZooDelivery",
     description:
-      "Отдельная сборка из коллекции владельца. Возможности и совместимость уточняются перед установкой.",
+      "Отдельная сборка PREMIER под названием ZooDelivery. Возможности и совместимость уточняются перед установкой.",
     color: "#a16514",
     price: 249,
     mark: "PZ",
@@ -846,7 +845,6 @@ export const categories: Category[] = [
   "Сервисы",
   "Финансы",
   "Музыка",
-  "Уточняется",
 ];
 export const money = (value: number) =>
   new Intl.NumberFormat("ru-RU").format(value) + " ₽";
