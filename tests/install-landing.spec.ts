@@ -312,3 +312,34 @@ test("each of the 44 installation buttons accepts its own valid synthetic signed
     // Never follow the fixture URL or request a real package.
   }
 });
+
+test("all 44 apps have an interactive demo that never requests an IPA", async ({
+  page,
+}) => {
+  await page.route("**/api/install/sessions*", (route) =>
+    route.fulfill({ json: { enabled: false } }),
+  );
+  const forbidden: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (
+      url.pathname.startsWith("/api/install/manifest") ||
+      url.pathname.startsWith("/api/install/package") ||
+      (url.pathname === "/api/install/sessions" &&
+        request.method() !== "GET")
+    ) {
+      forbidden.push(request.url());
+    }
+  });
+  expect(apps.length).toBe(44);
+  for (const app of apps) {
+    await page.goto(`/install/${app.id}`);
+    await page.getByRole("button", { name: "Установить (демо)" }).click();
+    await page.getByRole("button", { name: "Подтвердить демо" }).click();
+    await expect(
+      page.getByText("Проверка интерфейса пройдена.", { exact: false }),
+    ).toBeVisible();
+    await expectDisabled(page);
+  }
+  expect(forbidden).toEqual([]);
+});

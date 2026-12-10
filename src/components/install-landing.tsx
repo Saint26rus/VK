@@ -38,11 +38,13 @@ export default function InstallLanding({
   } | null>(null);
   const [pilotBusy, setPilotBusy] = useState(false);
   const [pilotMessage, setPilotMessage] = useState("");
+  const [demoStep, setDemoStep] = useState<"idle" | "confirm" | "done">("idle");
 
   useEffect(() => {
     let active = true;
     setPilotAvailable(false);
     setPilotLink(null);
+    setDemoStep("idle");
     void fetch(`/api/install/sessions?app=${encodeURIComponent(app.id)}`, {
       cache: "no-store",
       credentials: "same-origin",
@@ -302,6 +304,61 @@ export default function InstallLanding({
               )}
             </span>
           </div>
+          {!pilotAvailable && !ready && state === "missing" && (
+            <section aria-label="Демонстрационная установка">
+              <p className="install-safari-note">
+                Демо-режим: бесплатно, без скачивания IPA и установки на iPhone.
+              </p>
+              {demoStep === "idle" && (
+                <button
+                  type="button"
+                  className="install-button"
+                  onClick={() => setDemoStep("confirm")}
+                >
+                  <ArrowDownToLine size={20} aria-hidden="true" />
+                  Установить (демо)
+                </button>
+              )}
+              {demoStep === "confirm" && (
+                <>
+                  <p role="status">
+                    Пробный запрос для «{app.name}», версия {app.version}.
+                    Подтвердите проверку интерфейса.
+                  </p>
+                  <button
+                    type="button"
+                    className="install-button"
+                    onClick={() => setDemoStep("done")}
+                  >
+                    Подтвердить демо
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => setDemoStep("idle")}
+                  >
+                    Отмена
+                  </button>
+                </>
+              )}
+              {demoStep === "done" && (
+                <>
+                  <p role="status">
+                    Проверка интерфейса пройдена. Приложение не скачано и не
+                    установлено. Реальная установка требует разрешения.
+                  </p>
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => setDemoStep("idle")}
+                  >
+                    Повторить демо
+                  </button>
+                </>
+              )}
+              <p className="install-safari-note">Реальная установка:</p>
+            </section>
+          )}
           {pilotAvailable && !pilotReady ? (
             <button
               type="button"
