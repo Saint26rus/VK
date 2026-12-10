@@ -1,5 +1,6 @@
 import { createDriveReader, readDriveConfig, type DriveSource } from "./drive.ts";
 import { readVerifiedPackage } from "./verified-package.ts";
+import { checkedPackageResponse, parsePackageRange } from "./checked-package-response.ts";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -52,7 +53,7 @@ Deno.serve(async (req) => {
     if (input.action === "create" || input.action === "status") {
       const authorization = req.headers.get("authorization") || "";
       if (authorization.length > 8192 || !/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(authorization) ||
-          input.appId !== "rutube") return denied();
+          typeof input.appId !== "string" || !/^[a-z0-9-]{1,80}$/.test(input.appId)) return denied();
       const auth = await fetch(base + "/auth/v1/user", {
         headers: { apikey: anon, Authorization: authorization },
         redirect: "error", signal: AbortSignal.timeout(5000),
@@ -61,7 +62,7 @@ Deno.serve(async (req) => {
       const user = await auth.json();
       if (user.role !== "authenticated" || user.is_anonymous !== false ||
           typeof user.id !== "string" || !uuid.test(user.id) || !user.email_confirmed_at) return input.action === "status" ? json({ code: "SIGN_IN_REQUIRED" }, 401) : denied();
-      const sourceResult = await rpc("tapli_owner_ota_source", { p_user_id: user.id });
+      const sourceResult = await rpc("tapli_owner_ota_app_source", { p_user_id: user.id, p_slug: input.appId });
       if (!sourceResult.ok) return input.action === "status" ? json({ code: "GRANT_CHECK_FAILED" }, 503) : denied();
       const sources = await sourceResult.json();
       if (!Array.isArray(sources) || sources.length !== 1) return input.action === "status" ? json({ code: "GRANT_UNAVAILABLE" }, 404) : denied();
@@ -75,7 +76,7 @@ Deno.serve(async (req) => {
       if (input.action === "status") return json({ enabled: true });
       const manifest = encode(crypto.getRandomValues(new Uint8Array(32)));
       const download = await packageTicket(manifest);
-      const r = await rpc("tapli_owner_ota_create", { p_user_id: user.id,
+      const r = await rpc("tapli_owner_ota_app_create", { p_user_id: user.id, p_slug: input.appId,
         p_manifest_hash: await hash(manifest, "manifest"), p_download_hash: await hash(download, "download") });
       if (!r.ok) return denied();
       const rows = await r.json();
@@ -85,7 +86,7 @@ Deno.serve(async (req) => {
     }
     const scope = input.action;
     if ((scope !== "manifest" && scope !== "download") || !ticket(input.ticket)) return denied();
-    const r = await rpc("tapli_owner_ota_resolve", { p_scope: scope, p_token_hash: await hash(input.ticket, scope) });
+    const r = await rpc("tapli_owner_ota_app_resolve", { p_scope: scope, p_token_hash: await hash(input.ticket, scope) });
     if (!r.ok) { note("ASSET_RESOLVE_FAILED"); return denied(); }
     const rows = await r.json();
     if (!Array.isArray(rows) || rows.length !== 1) { note("ASSET_NOT_AUTHORIZED"); return denied(); }
@@ -109,6 +110,11 @@ Deno.serve(async (req) => {
       return new Response(null, {status:200, headers:{...headers,"Content-Type":"application/octet-stream",
         "Content-Length":String(source.byte_size),"Accept-Ranges":"bytes"}});
     }
+    // Only the newly approved per-app path uses the bounded streaming transport.
+    // Preserve the previously exercised RUTUBE full-file hash verification.
+    const approvedPath = rows[0].slug !== "rutube";
+    if (approvedPath && range !== undefined && !parsePackageRange(range, source.byte_size))
+      return new Response(null, {status:416,headers});
     const storage = await reader.open(source, range);
     if (!storage) { note("PACKAGE_REVISION_UNAVAILABLE"); return denied(); }
     if (storage.status === 416) {
@@ -116,13 +122,16 @@ Deno.serve(async (req) => {
       await storage.body?.cancel();
       return new Response(null,{status:416,headers});
     }
+    if (approvedPath) {
+      return (await checkedPackageResponse(storage,source.byte_size,range,headers)) ?? denied();
+    }
     if (!range) {
       note("PACKAGE_FULL_VERIFY_START");
       const verified = await readVerifiedPackage(storage, source.byte_size, source.content_sha256);
       if (!verified.ok) { note(verified.reason); return denied(); }
       // A replacement session, expiry or revocation during buffering must
       // still prevent release of the completed body.
-      const current = await rpc("tapli_owner_ota_resolve", {
+      const current = await rpc("tapli_owner_ota_app_resolve", {
         p_scope: "download", p_token_hash: await hash(input.ticket, "download")
       });
       if (!current.ok) { note("ASSET_RESOLVE_FAILED"); return denied(); }

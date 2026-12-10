@@ -40,9 +40,10 @@ export default function InstallLanding({
   const [pilotMessage, setPilotMessage] = useState("");
 
   useEffect(() => {
-    if (app.id !== "rutube") return;
     let active = true;
-    void fetch("/api/install/sessions?app=rutube", {
+    setPilotAvailable(false);
+    setPilotLink(null);
+    void fetch(`/api/install/sessions?app=${encodeURIComponent(app.id)}`, {
       cache: "no-store",
       credentials: "same-origin",
       redirect: "error",
@@ -63,7 +64,7 @@ export default function InstallLanding({
   }, [app.id]);
 
   async function preparePilot() {
-    if (pilotBusy || !pilotAvailable || app.id !== "rutube") return;
+    if (pilotBusy || !pilotAvailable) return;
     setPilotBusy(true);
     setPilotLink(null);
     setPilotMessage("");
@@ -74,7 +75,7 @@ export default function InstallLanding({
         credentials: "same-origin",
         cache: "no-store",
         redirect: "error",
-        body: JSON.stringify({ appId: "rutube" }),
+        body: JSON.stringify({ appId: app.id }),
       });
       if (!response.ok) throw new Error("Unavailable");
       const data = await response.json();
