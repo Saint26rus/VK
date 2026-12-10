@@ -99,10 +99,6 @@
   color: #596781;
   font-size: 13px;
 }
-.account-order[aria-label="Тест оплаты владельца"] {
-  border-color: #c9d5fa;
-  background: #eef2ff;
-}
 @media (max-width: 600px) {
   .account-panel {
     margin-top: 0;

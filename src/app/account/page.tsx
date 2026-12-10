@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Store from "@/components/store";
-import CheckoutPilot from "@/components/checkout-pilot";
 import Link from "next/link";
 import "./account.css";
 
@@ -277,7 +276,6 @@ function AccountPanel() {
         {account ? (
           <>
             <p>{account.profile[0]?.display_name || "Ваш аккаунт"}</p>
-            <CheckoutPilot />
             <h2>Первое приложение</h2>
             <p>
               {account.trial.length

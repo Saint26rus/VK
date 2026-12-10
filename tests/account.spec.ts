@@ -80,3 +80,10 @@ test("pilot login does not show registration", async ({ page }) => {
     page.getByRole("button", { name: "Зарегистрироваться" }),
   ).toBeHidden();
 });
+
+test("retired test checkout cannot initiate a payment", async ({ request }) => {
+  const status = await request.get("/api/test-checkout");
+  expect(status.status()).toBe(410);
+  const create = await request.post("/api/test-checkout", { data: {} });
+  expect(create.status()).toBe(410);
+});
