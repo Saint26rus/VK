@@ -3,7 +3,7 @@
     "appId": "snapchat",
     "title": "Snapchat",
     "template": "snapchat.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
@@ -52,7 +52,7 @@
     "appId": "okko",
     "title": "Okko",
     "template": "okko.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
@@ -73,7 +73,7 @@
     "appId": "instagram",
     "title": "Instagram",
     "template": "instagram.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
@@ -87,14 +87,14 @@
     "appId": "happ-plus",
     "title": "Happ — Proxy Utility Plus",
     "template": "happ-plus.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "happ",
     "title": "Happ — Proxy Utility",
     "template": "happ.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
@@ -115,21 +115,21 @@
     "appId": "firefox",
     "title": "Firefox",
     "template": "firefox.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "fasten",
     "title": "Fasten",
     "template": "fasten.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "facebook",
     "title": "Facebook",
     "template": "facebook.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
@@ -171,14 +171,14 @@
     "appId": "capcut",
     "title": "CapCut",
     "template": "capcut.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "auto-ru",
     "title": "Авто.ру",
     "template": "auto-ru.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
@@ -192,35 +192,35 @@
     "appId": "2gis",
     "title": "2ГИС",
     "template": "2gis.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "mail-ru",
     "title": "Почта Mail.ru",
     "template": "mail-ru.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "sber-finance-online",
     "title": "СберБанк · Финансы Онлайн",
     "template": "sber-finance-online.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "sber-assets-online",
     "title": "СберБанк · Активы Онлайн",
     "template": "sber-assets-online.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "tiktok",
     "title": "TikTok",
     "template": "tiktok.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
@@ -255,49 +255,49 @@
     "appId": "vk-vkusnyashka",
     "title": "ВКонтакте · Вкусняшка",
     "template": "vk-vkusnyashka.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "vk-original",
     "title": "ВКонтакте",
     "template": "vk-original.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "avito-ios",
     "title": "Авито",
     "template": "avito-ios.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "whatsapp-business",
     "title": "WhatsApp Business",
     "template": "whatsapp-business.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "whatsapp",
     "title": "WhatsApp",
     "template": "whatsapp.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "wechat",
     "title": "WeChat",
     "template": "wechat.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "viber",
     "title": "Viber",
     "template": "viber.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {

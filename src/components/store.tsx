@@ -60,7 +60,7 @@ export function AppIcon({
   app: CatalogApp;
   large?: boolean;
 }) {
-  const artwork = appArtworkStyle(app.artworkTile);
+  const artwork = appArtworkStyle(app.artworkTile, app.id);
   return (
     <span
       aria-hidden="true"
@@ -292,10 +292,8 @@ export default function Store({
               <span>— под рукой.</span>
             </h1>
             <p>
-              Тапли — приложения для вашего iPhone в одном месте.
-              <br />
-              Находите нужное в удобном каталоге, оформляйте заказ и
-              устанавливайте по понятной пошаговой инструкции.
+              Находите нужные приложения, сравнивайте версии и знакомьтесь с
+              условиями установки в одном каталоге.
             </p>
             <div className="hero-actions">
               <Link className="button button-primary" href="/catalog">
@@ -307,7 +305,8 @@ export default function Store({
               </Link>
             </div>
             <div className="hero-note">
-              <Smartphone size={15} /> Создано для вашего iPhone
+              <Smartphone size={15} /> {apps.length} приложения ·{" "}
+              {categories.length - 1} категорий
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
@@ -439,7 +438,12 @@ export default function Store({
                 style={{ "--reveal-delay": `${i * 40}ms` } as CSSProperties}
               >
                 <CategoryIcon value={value} />
-                <span>{value}</span>
+                <span>
+                  {value}
+                  <small>
+                    {apps.filter((app) => app.category === value).length}
+                  </small>
+                </span>
                 <ArrowRight size={18} />
               </Link>
             ))}
@@ -474,7 +478,8 @@ export default function Store({
           <span className="eyebrow">ВЫБИРАЙТЕ СВОЁ</span>
           <h1 className="page-title">Каталог приложений</h1>
           <p className="page-lead">
-            Для работы, общения и всего, что важно каждый день.
+            44 приложения по категориям. Цены предварительные; покупка и выдача
+            пока закрыты.
           </p>
         </div>
         {renderTrialBanner(true)}
@@ -557,6 +562,12 @@ export default function Store({
                                 ? `Версия ${app.version}`
                                 : "Версия уточняется"}
                             </span>
+                            <span>
+                              {app.minimumIos
+                                ? `iOS ${app.minimumIos}+`
+                                : "iOS уточняется"}{" "}
+                              · {fileSize(app.sizeBytes)}
+                            </span>
                             <span className="preparing-label">
                               Готовим установку
                             </span>
@@ -582,6 +593,13 @@ export default function Store({
                             )}
                           </button>
                         </div>
+                        <Link
+                          href={`/install/${app.id}`}
+                          className="button button-primary full-width catalog-install-link"
+                          aria-label={`Установить ${app.name}: проверить доступ`}
+                        >
+                          Установить <ArrowRight size={16} />
+                        </Link>
                       </article>
                     ))}
                   </div>
@@ -732,7 +750,7 @@ export default function Store({
                 href={`/install/${app.id}`}
                 className="button button-secondary full-width"
               >
-                Страница установки <ArrowRight size={17} />
+                Установить <ArrowRight size={17} />
               </Link>
             )}
             <p className="purchase-price-note">
@@ -897,8 +915,7 @@ export default function Store({
   return (
     <>
       <div className="demo-strip">
-        Знакомьтесь, Тапли <span>— оплата пока недоступна</span>
-        <span className="demo-dot" /> Тестовый запуск
+        Тестовый запуск <span>· реальные покупки пока закрыты</span>
       </div>
       <header className="site-header" ref={headerRef}>
         <div className="header-inner">

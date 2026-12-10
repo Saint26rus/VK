@@ -58,3 +58,54 @@
     padding: 0;
   }
 }
+
+/* Match account cards to the catalog's visual hierarchy. */
+.tapli-account {
+  max-width: 720px;
+  padding-block: 12px 32px;
+}
+.account-panel {
+  border-radius: 26px;
+  box-shadow: 0 10px 32px #263c6a09;
+  gap: 20px;
+}
+.account-panel h1 {
+  font-size: clamp(27px, 6vw, 38px);
+  line-height: 1.2;
+}
+.account-panel h2 {
+  font-size: 21px;
+}
+.account-panel input {
+  background: #f8faff;
+  border-radius: 14px;
+}
+.account-panel button {
+  min-height: 48px;
+  border-radius: 14px;
+}
+.account-order {
+  background: #f7f9fd;
+  border-radius: 18px;
+  padding: 17px;
+  gap: 10px;
+  min-width: 0;
+}
+.account-order strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.account-order > span {
+  color: #596781;
+  font-size: 13px;
+}
+.account-order[aria-label="Тест оплаты владельца"] {
+  border-color: #c9d5fa;
+  background: #eef2ff;
+}
+@media (max-width: 600px) {
+  .account-panel {
+    margin-top: 0;
+    padding: 20px;
+  }
+}

@@ -4,9 +4,12 @@
     "title": "Snapchat 14.35.0",
     "sizeBytes": 366041565,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.toyopagroup.picaboo",
+    "bundleVersion": "14.35.0.56",
+    "manifestStatus": "metadata-read",
+    "version": "14.35.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "rutube",
@@ -109,9 +112,12 @@
     "title": "Okko 14.4.0",
     "sizeBytes": 325354431,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "ru.more.yotaplay",
+    "bundleVersion": "66880",
+    "manifestStatus": "metadata-read",
+    "version": "14.4.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "mx-player",
@@ -148,9 +154,12 @@
     "title": "Instagram 457.1.0",
     "sizeBytes": 598901631,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.burbn.instagram",
+    "bundleVersion": "1129899303",
+    "manifestStatus": "metadata-read",
+    "version": "457.1.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "hoff",
@@ -172,18 +181,24 @@
     "title": "Happ-Proxy Utility Plus 4.13.0",
     "sizeBytes": 298366982,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "su.ffg.happ.plus",
+    "bundleVersion": "2606221809",
+    "manifestStatus": "metadata-read",
+    "version": "4.13.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "happ",
     "title": "Happ-Proxy Utility 6.5.0",
     "sizeBytes": 320558036,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "su.ffg.happ",
+    "bundleVersion": "2611270926",
+    "manifestStatus": "metadata-read",
+    "version": "6.5.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "grok",
@@ -220,27 +235,36 @@
     "title": "Firefox 161.1",
     "sizeBytes": 285056792,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "org.mozilla.ios.Firefox",
+    "bundleVersion": "81395",
+    "manifestStatus": "metadata-read",
+    "version": "161.1",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "fasten",
     "title": "Fasten 700.162.0",
     "sizeBytes": 385645634,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "ru.yandex.uber",
+    "bundleVersion": "507025",
+    "manifestStatus": "metadata-read",
+    "version": "700.162.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "facebook",
     "title": "Facebook 589.0.0",
     "sizeBytes": 440032617,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.facebook.Facebook",
+    "bundleVersion": "1128161262",
+    "manifestStatus": "metadata-read",
+    "version": "589.0.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "epic-games",
@@ -322,18 +346,24 @@
     "title": "CapCut 20.4.0",
     "sizeBytes": 684060899,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.lemon.lvoverseas",
+    "bundleVersion": "20.4.0.95",
+    "manifestStatus": "metadata-read",
+    "version": "20.4.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "auto-ru",
     "title": "Auto.ru 26.45.1",
     "sizeBytes": 388395842,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "ru.AutoRu",
+    "bundleVersion": "110479",
+    "manifestStatus": "metadata-read",
+    "version": "26.45.1",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "aliexpress",
@@ -355,9 +385,12 @@
     "title": "2ГИС 7.32.0",
     "sizeBytes": 402416364,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "ru.doublegis.grymmobile",
+    "bundleVersion": "7.32.0.15",
+    "manifestStatus": "metadata-read",
+    "version": "7.32.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "mail-ru",
@@ -365,9 +398,12 @@
     "sourceLabel": "Почта Mail.ru 15.92.0",
     "sizeBytes": 574576527,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "ru.mail.mail",
+    "bundleVersion": "90407",
+    "manifestStatus": "metadata-read",
+    "version": "15.92.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "sber-finance-online",
@@ -375,9 +411,12 @@
     "sourceLabel": "СберБанк · Финансы Онлайн 17.0.0",
     "sizeBytes": 503892913,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.digit.budg",
+    "bundleVersion": "1",
+    "manifestStatus": "metadata-read",
+    "version": "17.0.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "sber-assets-online",
@@ -385,9 +424,12 @@
     "sourceLabel": "СберБанк · Активы Онлайн 16.13.0",
     "sizeBytes": 510647504,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.assetsonline.ios",
+    "bundleVersion": "3",
+    "manifestStatus": "metadata-read",
+    "version": "16.13.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "tiktok",
@@ -395,9 +437,12 @@
     "sourceLabel": "TikTok 48.1.0",
     "sizeBytes": 989859341,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.zhiliaoapp.musically",
+    "bundleVersion": "481032",
+    "manifestStatus": "metadata-read",
+    "version": "48.1.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "max",
@@ -473,9 +518,12 @@
     "sourceLabel": "ВКонтакте · Вкусняшка 1.0.4",
     "sizeBytes": 724256172,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.hvosty.app",
+    "bundleVersion": "29",
+    "manifestStatus": "metadata-read",
+    "version": "1.0.4",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "vk-original",
@@ -483,9 +531,12 @@
     "sourceLabel": "ВКонтакте 8.183.1",
     "sizeBytes": 437237606,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.vk.vkclient",
+    "bundleVersion": "8165",
+    "manifestStatus": "metadata-read",
+    "version": "8.183.1",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "avito-ios",
@@ -493,9 +544,12 @@
     "sourceLabel": "Авито 200.5",
     "sizeBytes": 843707496,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "ru.avito.app",
+    "bundleVersion": "1747751986",
+    "manifestStatus": "metadata-read",
+    "version": "200.5",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "whatsapp-business",
@@ -503,9 +557,12 @@
     "sourceLabel": "WhatsApp Business 26.47.74",
     "sizeBytes": 319099318,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "net.whatsapp.WhatsAppSMB",
+    "bundleVersion": "1129603536",
+    "manifestStatus": "metadata-read",
+    "version": "26.47.74",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "whatsapp",
@@ -513,9 +570,12 @@
     "sourceLabel": "WhatsApp 26.47.74",
     "sizeBytes": 318382586,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "net.whatsapp.WhatsApp",
+    "bundleVersion": "1129600208",
+    "manifestStatus": "metadata-read",
+    "version": "26.47.74",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "wechat",
@@ -523,9 +583,12 @@
     "sourceLabel": "WeChat 8.0.81",
     "sizeBytes": 903115128,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.tencent.xin",
+    "bundleVersion": "8.0.81.35",
+    "manifestStatus": "metadata-read",
+    "version": "8.0.81",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "viber",
@@ -533,9 +596,12 @@
     "sourceLabel": "Viber 29.8.0",
     "sizeBytes": 347569564,
     "installationVerified": false,
-    "bundleIdentifier": null,
-    "bundleVersion": null,
-    "manifestStatus": "awaiting-metadata"
+    "bundleIdentifier": "com.viber",
+    "bundleVersion": "29.8.0.1",
+    "manifestStatus": "metadata-read",
+    "version": "29.8.0",
+    "hasProvisioningProfile": false,
+    "encrypted": true
   },
   {
     "appId": "v2raytun",

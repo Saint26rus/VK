@@ -212,7 +212,7 @@ export default function InstallLanding({
 
   const ready = state === "ready" && link !== null;
   const pilotReady = pilotAvailable && pilotLink !== null;
-  const artwork = appArtworkStyle(app.artworkTile);
+  const artwork = appArtworkStyle(app.artworkTile, app.id);
   const message =
     state === "ready"
       ? "Пробная ссылка готова"

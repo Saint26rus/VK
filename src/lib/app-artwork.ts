@@ -1,6 +1,19 @@
 import type { CSSProperties } from "react";
+import approvedArtwork from "./approved-app-artwork.json";
 
-export function appArtworkStyle(tile?: number): CSSProperties | undefined {
+export function appArtworkStyle(
+  tile?: number,
+  appId?: string,
+): CSSProperties | undefined {
+  const approved = (approvedArtwork as Record<string, string>)[appId || ""];
+  if (approved && /^\/artwork\/app-icons\/[a-z0-9-]+\.png$/.test(approved)) {
+    return {
+      backgroundImage: `url(\'${approved}\')`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+      backgroundRepeat: "no-repeat",
+    };
+  }
   if (tile === undefined || !Number.isInteger(tile) || tile < 0 || tile > 15)
     return undefined;
   return {
