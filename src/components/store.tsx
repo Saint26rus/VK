@@ -502,7 +502,10 @@ export default function Store({
             <SlidersHorizontal size={17} /> {filtered.length} из {apps.length}
           </span>
         </div>
-        <div className="category-pills" role="group" aria-label="Категории">
+        <Link href="/review" className="button button-secondary review-entry">
+                Проверка установки без оплаты
+              </Link>
+              <div className="category-pills" role="group" aria-label="Категории">
           {categories.map((value) => (
             <button
               key={value}

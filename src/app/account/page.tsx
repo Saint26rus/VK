@@ -276,6 +276,9 @@ function AccountPanel() {
         {account ? (
           <>
             <p>{account.profile[0]?.display_name || "Ваш аккаунт"}</p>
+            <Link href="/review" className="button button-secondary">
+              Проверить все 44 приложения без оплаты
+            </Link>
             <h2>Первое приложение</h2>
             <p>
               {account.trial.length
