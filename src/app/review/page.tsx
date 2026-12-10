@@ -65,7 +65,9 @@ export default function InstallReviewPage() {
           Отметки ниже — ваши личные результаты, а не подтверждение сервера.
         </p>
         <div className="review-stats" aria-live="polite">
-          <strong>Проверено: {passed + failed} из {apps.length}</strong>
+          <strong>
+            Проверено: {passed + failed} из {apps.length}
+          </strong>
           <span>Работает: {passed}</span>
           <span>Не работает: {failed}</span>
         </div>
@@ -100,7 +102,9 @@ export default function InstallReviewPage() {
                       >
                         <option value="">Не проверено</option>
                         <option value="passed">Установилось и работает</option>
-                        <option value="failed">Не установилось / не работает</option>
+                        <option value="failed">
+                          Не установилось / не работает
+                        </option>
                       </select>
                     </label>
                   </article>
