@@ -503,9 +503,9 @@ export default function Store({
           </span>
         </div>
         <Link href="/review" className="button button-secondary review-entry">
-                Проверка установки без оплаты
-              </Link>
-              <div className="category-pills" role="group" aria-label="Категории">
+          Проверка установки без оплаты
+        </Link>
+        <div className="category-pills" role="group" aria-label="Категории">
           {categories.map((value) => (
             <button
               key={value}
