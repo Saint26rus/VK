@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { generateKeyPairSync, sign, type KeyObject } from "node:crypto";
 import { apps, findApp } from "../src/lib/catalog";
+import builds from "../src/server/catalog-builds.json";
 
 const app = findApp("ps-remote-play")!;
 const landing = `/install/${app.id}`;
@@ -281,4 +282,33 @@ test("an already open installation page disables its button when the test link e
     { timeout: 15000 },
   );
   await expectDisabled(page);
+});
+
+test("each of the 44 installation buttons accepts its own valid synthetic signed manifest", async ({
+  page,
+}) => {
+  const privateKey = await fixtureKey(page);
+  await page.route("**/api/install/sessions*", (route) =>
+    route.fulfill({ json: { enabled: false } }),
+  );
+  expect(apps.length).toBe(44);
+  for (const app of apps) {
+    const build = builds.find((item) => item.appId === app.id);
+    expect(build?.manifestStatus, app.id).toBe("metadata-read");
+    expect(build?.bundleIdentifier, app.id).toBeTruthy();
+    expect(build?.bundleVersion, app.id).toBeTruthy();
+    const value = payload({
+      appId: app.id,
+      bundleIdentifier: build!.bundleIdentifier!,
+      bundleVersion: build!.bundleVersion!,
+    });
+    await page.goto(`/install/${app.id}` + fragment(value, privateKey));
+    const button = page.locator("#install-button");
+    await expect(button, app.id).toHaveAttribute("href", /^itms-services:\/\//);
+    await expect(button, app.id).not.toHaveAttribute("aria-disabled", "true");
+    const link = new URL((await button.getAttribute("href"))!);
+    expect(link.searchParams.get("url"), app.id).toBe(value.manifestUrl);
+    expect(link.searchParams.get("action"), app.id).toBe("download-manifest");
+    // Never follow the fixture URL or request a real package.
+  }
 });
