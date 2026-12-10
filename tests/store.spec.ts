@@ -362,3 +362,21 @@ test("checkout cannot create demonstration or paid orders", async ({
     await page.evaluate(() => localStorage.getItem("applo.demo-orders.v1")),
   ).toBeNull();
 });
+
+test("selected app has a prominent guarded installation action", async ({
+  page,
+}) => {
+  for (const id of ["snapchat", "rutube", "vk-original", "premier-zoo"]) {
+    await page.goto(`/apps/${id}`);
+    const action = page.locator(".detail-install-action");
+    const install = action.getByRole("link", {
+      name: "Установить",
+      exact: true,
+    });
+    await expect(install).toBeVisible();
+    await expect(install).toHaveAttribute("href", `/install/${id}`);
+    await expect(install).toHaveClass(/button-primary/);
+    await install.click();
+    await expect(page).toHaveURL(new RegExp(`/install/${id}$`));
+  }
+});

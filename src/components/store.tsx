@@ -648,6 +648,17 @@ export default function Store({
                 <p>{app.tagline}</p>
               </div>
             </div>
+            {app.installationStatus === "preparing" && (
+              <div className="detail-install-action">
+                <Link
+                  href={`/install/${app.id}`}
+                  className="button button-primary full-width"
+                >
+                  Установить <ArrowRight size={18} />
+                </Link>
+                <p>Открыть установку и проверить доступ к этой сборке.</p>
+              </div>
+            )}
             <div
               className={`product-art product-art-${app.id}`}
               style={{ "--app-color": app.color } as React.CSSProperties}
@@ -745,14 +756,6 @@ export default function Store({
                   : "Цена условная. Способ установки и срок доступа ещё не определены. Реальная покупка пока недоступна."}
               </p>
             </div>
-            {app.installationStatus === "preparing" && (
-              <Link
-                href={`/install/${app.id}`}
-                className="button button-secondary full-width"
-              >
-                Установить <ArrowRight size={17} />
-              </Link>
-            )}
             <p className="purchase-price-note">
               Цена за услугу установки и помощь. Подписки и покупки внутри
               приложения не входят.
