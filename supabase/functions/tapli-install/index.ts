@@ -1,4 +1,5 @@
 import { createDriveReader, readDriveConfig, type DriveSource } from "./drive.ts";
+import { checkedPackageResponse, parsePackageRange } from "./checked-package-response.ts";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -99,24 +100,15 @@ Deno.serve(async (req) => {
       return new Response(null, {status:200, headers:{...headers,"Content-Type":"application/octet-stream",
         "Content-Length":String(source.byte_size),"Accept-Ranges":"bytes"}});
     }
+    if (range !== undefined && !parsePackageRange(range, source.byte_size))
+      return new Response(null, {status:416,headers});
     const storage = await reader.open(source, range);
     if (!storage) return denied();
     if (storage.status === 416) {
       await storage.body?.cancel();
       return new Response(null,{status:416,headers});
     }
-    if (!storage.body || (range ? storage.status !== 206 : storage.status !== 200) ||
-      (!range && storage.headers.get("content-length") !== String(source.byte_size))) {
-      await storage.body?.cancel();
-      return denied();
-    }
-    const out = new Headers(headers);
-    out.set("Content-Type","application/octet-stream");
-    for (const k of ["content-length","content-range","accept-ranges"]) {
-      const v = storage.headers.get(k);
-      if (v !== null) out.set(k,v);
-    }
-    return new Response(storage.body,{status:storage.status,headers:out});
+    return (await checkedPackageResponse(storage, source.byte_size, range, headers)) ?? denied();
   } catch {
     return json({ code:"INSTALLATION_UNAVAILABLE" },503);
   }
