@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { findApp } from "@/lib/catalog";
 import { createBuyerAuthenticator } from "@/server/buyer-auth";
 import {
   buildInstallManifest,
@@ -70,19 +71,17 @@ async function gateway(cfg: Config, body: unknown, token?: string) {
 export async function pilotStatus(request: NextRequest) {
   const cfg = config();
   const token = request.cookies.get("__Host-tapli-buyer")?.value;
+  const appId = request.nextUrl.searchParams.get("app");
   if (
     !cfg?.pilot ||
     !token ||
-    request.nextUrl.searchParams.get("app") !== "rutube" ||
+    !appId ||
+    !findApp(appId) ||
     [...request.nextUrl.searchParams.keys()].length !== 1
   )
     return Response.json({ enabled: false }, { headers });
   try {
-    const result = await gateway(
-      cfg,
-      { action: "status", appId: "rutube" },
-      token,
-    );
+    const result = await gateway(cfg, { action: "status", appId }, token);
     const enabled = result.ok && (await result.json()).enabled === true;
     return Response.json({ enabled }, { headers });
   } catch {
@@ -120,7 +119,11 @@ export async function createSession(request: NextRequest) {
     if (raw.length > 1024) return denied();
     const input = JSON.parse(raw);
     if (cfg.pilot) {
-      if (input.appId !== "rutube" || Object.keys(input).length !== 1)
+      if (
+        typeof input.appId !== "string" ||
+        !findApp(input.appId) ||
+        Object.keys(input).length !== 1
+      )
         return denied();
     } else if (
       typeof input.itemId !== "string" ||
@@ -131,7 +134,7 @@ export async function createSession(request: NextRequest) {
     const result = await gateway(
       cfg,
       cfg.pilot
-        ? { action: "create", appId: "rutube" }
+        ? { action: "create", appId: input.appId }
         : { action: "create", itemId: input.itemId },
       token,
     );
