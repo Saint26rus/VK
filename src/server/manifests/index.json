@@ -52,7 +52,7 @@
     "appId": "okko",
     "title": "Okko",
     "template": "okko.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
@@ -87,14 +87,14 @@
     "appId": "happ-plus",
     "title": "Happ — Proxy Utility Plus",
     "template": "happ-plus.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "happ",
     "title": "Happ — Proxy Utility",
     "template": "happ.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
@@ -115,7 +115,7 @@
     "appId": "firefox",
     "title": "Firefox",
     "template": "firefox.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
@@ -276,14 +276,14 @@
     "appId": "whatsapp-business",
     "title": "WhatsApp Business",
     "template": "whatsapp-business.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
     "appId": "whatsapp",
     "title": "WhatsApp",
     "template": "whatsapp.plist.template",
-    "metadataStatus": "awaiting-metadata",
+    "metadataStatus": "metadata-read",
     "installationEnabled": false
   },
   {
