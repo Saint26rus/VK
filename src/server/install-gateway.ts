@@ -81,11 +81,7 @@ export async function pilotStatus(request: NextRequest) {
   )
     return Response.json({ enabled: false }, { headers });
   try {
-    const result = await gateway(
-      cfg,
-      { action: "status", appId },
-      token,
-    );
+    const result = await gateway(cfg, { action: "status", appId }, token);
     const enabled = result.ok && (await result.json()).enabled === true;
     return Response.json({ enabled }, { headers });
   } catch {
