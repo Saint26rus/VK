@@ -4190,3 +4190,26 @@ small {
     padding: 10px;
   }
 }
+
+.detail-install-action {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 24px;
+  max-width: 420px;
+}
+.detail-install-action .button {
+  min-height: 52px;
+  font-size: 15px;
+  border-radius: 15px;
+}
+.detail-install-action p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  .detail-install-action {
+    max-width: none;
+    margin-bottom: 20px;
+  }
+}
