@@ -6,7 +6,10 @@ export function appArtworkStyle(
   appId?: string,
 ): CSSProperties | undefined {
   const approved = (approvedArtwork as Record<string, string>)[appId || ""];
-  if (!approved || !/^\/artwork\/app-icons\/[a-z0-9-]+\.(?:png|jpg)$/.test(approved))
+  if (
+    !approved ||
+    !/^\/artwork\/app-icons\/[a-z0-9-]+\.(?:png|jpg)$/.test(approved)
+  )
     return undefined;
   return {
     backgroundImage: `url('${approved}')`,
