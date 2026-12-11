@@ -1,0 +1,17 @@
+name: Lookup original iOS artwork
+on:
+  push:
+    branches:
+      - codex/tapli-official-icon-lookup
+permissions:
+  contents: read
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tools/lookup-official-artwork.mjs
