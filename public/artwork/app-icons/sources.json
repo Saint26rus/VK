@@ -1,0 +1,366 @@
+{
+  "2gis": {
+    "bundleIdentifier": "ru.doublegis.grymmobile",
+    "source": "https://apps.apple.com/ru/app/2%D0%B3%D0%B8%D1%81-%D0%BA%D0%B0%D1%80%D1%82%D1%8B-%D0%BD%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%82%D0%BE%D1%80-%D0%B4%D1%80%D1%83%D0%B7%D1%8C%D1%8F/id481627348?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d7/b6/ef/d7b6efb0-23d9-3273-46df-55b5e06e65d9/MainAppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "f0e6cc246396970e3178292ed08da2eb934a10cb",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "aliexpress": {
+    "bundleIdentifier": "ru.aliexpress.buyer",
+    "source": "https://apps.apple.com/ru/app/aliexpress-%D0%B2%D0%B0%D1%88-%D0%BC%D0%B0%D1%80%D0%BA%D0%B5%D1%82%D0%BF%D0%BB%D0%B5%D0%B9%D1%81/id1516453498?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a3/b9/68/a3b96883-2501-8981-90b9-f0d95cc9319a/MainAppIcon-0-0-1x_U007ephone-0-1-0-sRGB-85-220.png/100x100bb.jpg",
+    "gitBlob": "56d844851681dbd4ab7e4b66762dbbaba512224c",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "auto-ru": {
+    "bundleIdentifier": "ru.AutoRu",
+    "source": "https://apps.apple.com/us/app/auto-ru-%D0%BF%D1%80%D0%BE%D0%B4%D0%B0%D0%B6%D0%B0-%D0%BF%D0%BE%D0%BA%D1%83%D0%BF%D0%BA%D0%B0-%D0%B0%D0%B2%D1%82%D0%BE/id507760450?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ed/a4/d1/eda4d1b3-d87b-c018-9b48-d70bd13df1fd/AutoRu-AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "gitBlob": "4b00bb94dc61dccc83e6f8cec7acc7fbb73078c5",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "capcut": {
+    "bundleIdentifier": "com.lemon.lvoverseas",
+    "source": "https://apps.apple.com/us/app/capcut-video-photo-editor/id1500855883?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7f/c5/66/7fc56613-c1c3-14ed-f12d-645c2593b29e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "9b386c0c7048927ee017ab627d529c1b7bf779ed",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "claude": {
+    "bundleIdentifier": "com.anthropic.claude",
+    "source": "https://apps.apple.com/us/app/claude-by-anthropic/id6473753684?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/71/d6/b3/71d6b381-cc90-8fdd-c497-696d164c2790/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "a84535bcbdd7bad486379fcf15bfe58036bb7c66",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "deepseek": {
+    "bundleIdentifier": "com.deepseek.chat",
+    "source": "https://apps.apple.com/us/app/deepseek-ai-assistant/id6737597349?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f3/39/92/f3399236-916f-2800-d63d-f88ff6e749e3/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/100x100bb.jpg",
+    "gitBlob": "f2389eba5caa4bcf7decf21549221006ca113038",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "discord": {
+    "bundleIdentifier": "com.hammerandchisel.discord",
+    "source": "https://apps.apple.com/us/app/discord-talk-play-hang-out/id985746746?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e9/8d/f9/e98df9c6-cd48-9dd4-5bdb-b50cbe708671/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "eafbb317946b70f0a75eff837b8716af91a5e99b",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "dropbox": {
+    "bundleIdentifier": "com.getdropbox.Dropbox",
+    "source": "https://apps.apple.com/us/app/dropbox-cloud-storage-backup/id327630330?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e1/9d/6d/e19d6d33-1136-9099-83b5-671a270a9bf2/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "f938ebb3a6781f613ccfbe5aced571373a59a5bd",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "epic-games": {
+    "bundleIdentifier": "com.epicgames.ega",
+    "source": "https://apps.apple.com/us/app/epic-games/id6480077263?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/5b/63/2b/5b632bca-c114-bf8d-cc8d-27db59550a3b/AppIcon-Companion-0-0-1x_U007emarketing-0-11-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "9d8cb2989b64ddb6931e9f3580b3b732ca5e67c6",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "facebook": {
+    "bundleIdentifier": "com.facebook.Facebook",
+    "source": "https://apps.apple.com/us/app/facebook/id284882215?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/83/d8/26/83d8260a-7349-bcca-6980-52a13154f51d/Icon-Production-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/100x100bb.jpg",
+    "gitBlob": "162db0261046a149365f6d18d1fe278640f02967",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "fasten": {
+    "bundleIdentifier": "ru.yandex.uber",
+    "source": "https://apps.apple.com/us/app/fasten-russia-taxi/id1438528886?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8f/1b/80/8f1b803f-5019-0095-ebb8-6c88ffee5e4b/AppIcon-0-0-1x_U007emarketing-0-6-0-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "a8983ebe6e66e8372913cb8de8947af5850d0029",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "firefox": {
+    "bundleIdentifier": "org.mozilla.ios.Firefox",
+    "source": "https://apps.apple.com/us/app/firefox-fast-private-browser/id989804926?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/eb/93/b2/eb93b27e-5c0a-7789-578a-f800cc6335f7/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/100x100bb.jpg",
+    "gitBlob": "2f8354f9cbce031ac33dc5a4bc77a5c6b325ff7a",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "fixprice": {
+    "bundleIdentifier": "ru.fix-price.ios-app",
+    "source": "https://apps.apple.com/us/app/fix-price-%D0%B4%D0%BE%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B0-%D1%81%D0%B0%D0%BC%D0%BE%D0%B2%D1%8B%D0%B2%D0%BE%D0%B7/id1460007771?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/5d/26/73/5d267386-429d-344f-3965-89b78fb9231f/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "9c5df689ed997f1fe52b1c326ca6f192b935f567",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "grok": {
+    "bundleIdentifier": "ai.x.GrokApp",
+    "source": "https://apps.apple.com/us/app/grok/id6670324846?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9a/95/24/9a95249f-10d2-d6bb-09d7-3aa84eab7679/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "a1ec2500fd503aaf1f27e7169ee79ac93ae9f301",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "happ": {
+    "bundleIdentifier": "su.ffg.happ",
+    "source": "https://apps.apple.com/us/app/happ-proxy-utility/id6504287215?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/52/ad/3e/52ad3ef0-e7a1-5956-8aae-80a659137245/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "0c77394ad9663f183f02aee69505dca8acc76be8",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "happ-plus": {
+    "bundleIdentifier": "su.ffg.happ.plus",
+    "version": "4.13.0",
+    "build": "2606221809",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "31babbb8308aa439758b44c1cee6f24234e9c0a3a52a7c75950de4998db369f2",
+    "gitBlob": "8547b06b014ba945d1fbea1ff31bb5ae7ec1afbd",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "hoff": {
+    "bundleIdentifier": "ru.hoff.app",
+    "source": "https://apps.apple.com/us/app/hoff-%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB%D1%8C-%D0%B8-%D1%82%D0%BE%D0%B2%D0%B0%D1%80%D1%8B-%D0%B4%D0%BB%D1%8F-%D0%B4%D0%BE%D0%BC%D0%B0/id1127606875?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fb/4b/27/fb4b2700-e311-efd1-bdf3-7b0e0eb2a818/AppIcon-NY26-27-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "66a1c3ebbb1d3f31a96e754feda735111364ddfd",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "instagram": {
+    "bundleIdentifier": "com.burbn.instagram",
+    "source": "https://apps.apple.com/us/app/instagram/id389801252?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/74/e2/c2/74e2c225-72f6-7f03-8348-7170809c3e88/Prod-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-85-220.png/100x100bb.jpg",
+    "gitBlob": "35f3014b9d24e560f7c2871faa8c556f9d49a480",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "kimi": {
+    "bundleIdentifier": "com.moonshot.kimichat",
+    "source": "https://apps.apple.com/us/app/kimi-your-personal-ai-agent/id6474233312?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2d/cf/3e/2dcf3e9d-e07c-eb36-a7fa-0cc1f6caefb7/AppIcon26-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "02e52873588ee428fb1208f61684a835df4b8aaf",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "max": {
+    "bundleIdentifier": "ru.oneme.app",
+    "version": "26.17.3",
+    "build": "31710",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "980c4d93d181ec4c1555dce9e0fbf053d91edc210b8267d07be61175435fb627",
+    "gitBlob": "2e618831dcd240669bad9d885fe414fe1c870de0",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "mx-player": {
+    "bundleIdentifier": "com.dev.mxvideoplayer",
+    "source": "https://apps.apple.com/us/app/mx-player-video-player/id1578866804?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/3e/19/d7/3e19d7a6-b5c6-2839-db63-ef581ac0c1ba/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "58fc0e25185e79bdd192ca61c24d64d27ee23b44",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "okko": {
+    "bundleIdentifier": "ru.more.yotaplay",
+    "version": "14.4.0",
+    "build": "66880",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "b023eab1d9beae2e5a357244f392f36c0a31e8d85d8ed301149110e0d1eb2b1e",
+    "gitBlob": "7416cdbabc09465c596d0310ba59a3b6f50fdabf",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "premier": {
+    "bundleIdentifier": "ru.gpmrtv.svod",
+    "version": "2.34.0",
+    "build": "311902",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "ac28ea6ed18c5a898d5c7e3283ae38c8e2175fd7a84a08bcaac6a547963df37d",
+    "gitBlob": "b512db9a70d30755c6223cd671b8050325713aaf",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "premier-zoo": {
+    "bundleIdentifier": "com.pecta.zoodelivery",
+    "source": "https://apps.apple.com/ru/app/zoodelivery/id6802238031?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ea/a9/29/eaa929a8-4ed8-c63a-e2bf-8c6a2ae1f25b/AppIcon-0-0-1x_U007epad-0-1-85-220.png/100x100bb.jpg",
+    "gitBlob": "954135ee10ee785c0ff11eec1845182354983435",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "ps-app": {
+    "bundleIdentifier": "com.playstation.eu.playstationadhoc",
+    "source": "https://apps.apple.com/us/app/playstation-app/id410896080?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7e/c5/4a/7ec54aa3-af88-c255-4e5e-7d056e0b91e4/PlayStation-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/100x100bb.jpg",
+    "gitBlob": "557702a6d02aa2ed0d7066a26f5316d3ccb31317",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "ps-remote-play": {
+    "bundleIdentifier": "com.playstation.psremoteplay",
+    "source": "https://apps.apple.com/us/app/ps-remote-play/id1436192460?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/45/35/80/453580ce-9152-1039-88cd-d7fc07b4b195/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "8dde9b2ebf4e6f858c42204c1a1e52bb52655a00",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "roblox": {
+    "bundleIdentifier": "com.roblox.robloxmobile",
+    "source": "https://apps.apple.com/us/app/roblox/id431946152?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f8/aa/f5/f8aaf5f9-fd74-689d-2173-95fb48511191/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "fc7a9e44433ffd830d3d715d360acb74c3c0054e",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "rutube": {
+    "bundleIdentifier": "ru.rutube.main",
+    "version": "46.6",
+    "build": "46.6.8",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "977fc7a39b1de8d1523d5c0c7acf66815691af7c4d7ae9ff2115ee1cb76d7233",
+    "gitBlob": "1022280a524d10b2251b01be83b1be9f26401cc7",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "sber-assets-online": {
+    "bundleIdentifier": "com.assetsonline.ios",
+    "version": "16.13.0",
+    "build": "3",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "c6ea2a32842a962b3b91a4a7e4481be974c7523f0c77cae05a214c60edcc3497",
+    "gitBlob": "ee4b58d05c7d6b739041419a69061129b2e2845d",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "sber-finance-online": {
+    "bundleIdentifier": "com.digit.budg",
+    "version": "17.0.0",
+    "build": "1",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "37962c9c6f246cb9ecc5f5e712b774474c13c9d423f903869a71330d65edb7f3",
+    "gitBlob": "f0a601d6e1acaeb48fb47b4e6dfeadd8dab0e621",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "snapchat": {
+    "bundleIdentifier": "com.toyopagroup.picaboo",
+    "source": "https://apps.apple.com/us/app/snapchat/id447188370?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/09/47/55/0947558f-8384-67f1-9d92-0a6544dc7a43/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "011a895d0446c6b5a02e0b4e583e9ce5e6720071",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "tiktok": {
+    "bundleIdentifier": "com.zhiliaoapp.musically",
+    "source": "https://apps.apple.com/us/app/tiktok-videos-shop-live/id835599320?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7e/8b/cb/7e8bcba5-8ac4-49f1-9935-652ef16899e1/TikTok_AppIcon26-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "150765d8d33bf0ef1668d06c684db60e591143d0",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "v2raytun": {
+    "bundleIdentifier": "com.databridges.privacy.v2RayTun",
+    "version": "2.4.7",
+    "build": "6",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "981f008ea368a330f4bb5e2554298a268868df8119d4667559c2b22bb4b7783c",
+    "gitBlob": "7e3bd5d213f59508415cd77f3b8f30dfd0321f30",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "viber": {
+    "bundleIdentifier": "com.viber",
+    "source": "https://apps.apple.com/us/app/rakuten-viber-messenger/id382617920?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/90/24/d9/9024d9a2-94e2-ece4-c09f-e5c190ab53a8/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "5a44ee7b9d65e6739413367de1b397f050ae26c9",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "vk-music": {
+    "bundleIdentifier": "com.music.vk",
+    "version": "8.30.1",
+    "build": "1106",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "2b032837dbe15ff664a551cb503c3bf9208ee121156246fcfd7a1c93b1dd757b",
+    "gitBlob": "476b11d02af0d1b3bca979365599ac2182bead59",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "vk-original": {
+    "bundleIdentifier": "com.vk.vkclient",
+    "version": "8.183.1",
+    "build": "8165",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "4642a0f130d1d7c575a77de4e845975845b9515e543b35d0d449628d176d1100",
+    "gitBlob": "c855f712a1ffc575d39013f82d8e3b064c59f0c5",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "vk-video": {
+    "bundleIdentifier": "com.vk.vkvideo.prod",
+    "version": "8.183",
+    "build": "2124",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "525846d72a6b212ebc086526456235332005ac4aefffce0faba003703318ddd6",
+    "gitBlob": "6e9b9969df1fda8403d96b515ed54b3277033b02",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "wechat": {
+    "bundleIdentifier": "com.tencent.xin",
+    "source": "https://apps.apple.com/us/app/wechat/id414478124?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f3/40/1f/f3401fb5-9ad1-23f8-4494-ab4cdf7931dc/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-0-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "172441dcccb0e4aa7efbf1a54b21f6ab081e93cc",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "whatsapp": {
+    "bundleIdentifier": "net.whatsapp.WhatsApp",
+    "source": "https://apps.apple.com/us/app/whatsapp/id310633997?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ea/42/4f/ea424f0c-4c75-0d57-a153-41937b4cb6a5/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "4af30a58b88fa11ecc10b48f0fdcc2f4afb4ff27",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "whatsapp-business": {
+    "bundleIdentifier": "net.whatsapp.WhatsAppSMB",
+    "source": "https://apps.apple.com/us/app/whatsapp-business/id1386412985?uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/45/d8/47/45d8479a-069c-a88c-5ed4-8ce4c0bf3fb8/AppIconSMB-0-0-1x_U007ephone-0-0-0-1-0-0-sRGB-0-85-220.png/100x100bb.jpg",
+    "gitBlob": "1a3b9138d6b7eb2b01d849ec3568b42edbacd4ee",
+    "provenance": "official-app-store-listing",
+    "exactBuildArtworkVerified": false
+  },
+  "yandex-pay": {
+    "bundleIdentifier": "com.yandex.fintech.bank-app",
+    "version": "0.234.4",
+    "build": "33840",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "6f04c5ca33423cf0e1cbc908ec5a519ae1f334b0729301c764b4df74f9265ed8",
+    "gitBlob": "2dc482a5fe0350c3d2cf654270e0ef2dc2f982a2",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  }
+}
