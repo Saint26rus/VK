@@ -57,9 +57,7 @@ test("footer documents remain reachable from the store and disclose the test pha
     .click();
   await expect(
     page.getByRole("article", { name: "Условия использования" }),
-  ).toContainText(
-    "Полные сведения об исполнителе пока не опубликованы",
-  );
+  ).toContainText("Полные сведения об исполнителе пока не опубликованы");
   await expect(
     page.getByRole("article", { name: "Условия использования" }),
   ).toContainText("Сейчас цены в каталоге являются предварительными");
