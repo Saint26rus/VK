@@ -1,12 +1,7 @@
-# Per-app owner installation
-Draft integration, not applied to production. New per-app RPCs preserve the
-legacy RUTUBE scope. Other apps require their own owner grant and the matching
-approved immutable artifact, audit and valid distribution approval. Revocation
-or expiry prevents session resolution. No app is granted access by this migration.
-The existing RUTUBE full-body hash path is unchanged. For approved non-RUTUBE
-artifacts the separately tested streaming path validates HTTP framing and byte
-counts after the Drive metadata and pinned revision checks.
-Deploy only after isolated SQL, browser and authorized provider/device tests,
-with SQL installed before the Edge Function and frontend. Do not copy fixture
-approvals or assume a signature from a SHA-256 match. No production data changes
-in this PR.
+# Установка выбранного приложения для владельца
+
+Страницы всех 44 приложений используют собственный app ID и формируют манифест выбранной сборки. RUTUBE сохраняет ранее проверенный путь; остальные файлы передаются потоково с проверкой размеров ответа и диапазонов.
+
+Закрытая выдача определяется персональным допуском и точным снимком файла. Разрешение владельца на все 44 приложения уже получено. Текущая модель и порядок регистрации описаны в [owner-ota-authorized-sources.md](owner-ota-authorized-sources.md); условия покупательской выдачи к личному доступу больше не применяются.
+
+Перед каждым манифестом и чтением IPA повторно проверяются аккаунт или область билета, срок допуска, закреплённая ревизия, размер и SHA-256. Идентичность существующего допуска менять нельзя. Истечение или отзыв допуска прекращает выдачу по старым билетам.

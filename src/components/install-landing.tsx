@@ -287,7 +287,7 @@ export default function InstallLanding({
             <span>
               {pilotAvailable
                 ? pilotMessage ||
-                  "Закрытая пробная установка владельца. Подпись не подтверждена."
+                  "Доступ к этой сборке открыт для вашего аккаунта."
                 : message}
               {ready && (
                 <small>
@@ -341,8 +341,9 @@ export default function InstallLanding({
             <li>Дождитесь результата на домашнем экране.</li>
           </ol>
           <p className="install-warning">
-            Пробная сборка. Подпись пока не подтверждена — iPhone может
-            отклонить установку.
+            {pilotAvailable
+              ? "Если срок ссылки истёк, нажмите «Установить» и подготовьте её заново."
+              : "Пробная сборка. Подпись пока не подтверждена — iPhone может отклонить установку."}
           </p>
           <Link className="install-back" href="/catalog">
             <ArrowLeft size={15} aria-hidden="true" /> В каталог Тапли

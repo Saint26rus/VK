@@ -8,6 +8,8 @@
 
 **[Открыть магазин](https://applo-store-demo.onrender.com)** · [Видео взаимодействий](docs/design/08-interactions.mp4)
 
+На 11 декабря 2026 года метаданные всех 44 IPA заполнены. Владелец подтвердил проверки установки всех приложений и разрешил личный доступ; это разрешение уже учтено, повторно запрашивать его не требуется. Текущая схема закрытой выдачи — [личная установка владельца](docs/owner-ota-authorized-sources.md).
+
 Демонстрация размещена на бесплатном Render Web Service. После простоя первый запуск может занять время. Автоматические публикации отключены; обновление выполняется вручную после проверок.
 
 ## Что работает
@@ -104,6 +106,7 @@ npm run capture
 | Переход из карточки | [Страница установки на iPhone](docs/design/15-install-entry-mobile.png) |
 | Подготовка Info.plist | [Компьютер](docs/design/13-info-plist-desktop.png) · [iPhone](docs/design/13-info-plist-mobile.png) |
 | Новые приложения и изображения | [Компьютер](docs/design/17-new-apps-desktop.png) · [iPhone](docs/design/17-new-app-mobile.png) |
+| Личный доступ к установке | [Компьютер](docs/design/18-owner-install-desktop.png) · [iPhone](docs/design/18-owner-install-mobile.png) |
 | Подготовка прямо из IPA | [Компьютер](docs/design/16-ipa-import-desktop.png) · [iPhone](docs/design/16-ipa-import-mobile.png) |
 | Каталог коллекции | [Компьютер](docs/design/12-catalog-desktop.png) · [iPhone](docs/design/12-catalog-mobile.png) |
 | Закрытая выдача | [Схема доступа, манифеста и IPA](docs/private-delivery.mmd) |
