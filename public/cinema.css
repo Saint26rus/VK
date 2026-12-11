@@ -161,3 +161,41 @@ footer a{text-decoration:underline;text-underline-offset:3px}
   .trio .popular-app{padding:9px 7px;min-height:91px}
   .trio .popular-app strong{font-size:clamp(10px,3.55cqw,15px)}
 }
+
+/* Studio cut: product first, fewer decorative layers, clear tap targets. */
+.intro{--accent:#f0b5c5;--shade:#1b1119;background:#08080d}
+.intro .frame{background:radial-gradient(ellipse at 74% 58%,#38202c70 0%,transparent 49%),#08080d}
+.intro .stage{height:clamp(260px,56svh,620px);overflow:visible}
+.hero-light,.hero-shadow{position:absolute;pointer-events:none}
+.hero-light{inset:2% -6% 3%;background:radial-gradient(ellipse at 55% 60%,#9b45605c,transparent 57%);filter:blur(8px)}
+.hero-shadow{bottom:4%;left:10%;right:7%;height:13%;border-radius:50%;background:#0009;filter:blur(13px);transform:rotate(-7deg)}
+.intro .photo-phone.phone-18{width:min(86%,455px);height:91%;transform:translateY(calc(var(--x)*-14px)) rotateY(calc(-8deg + var(--x)*16deg)) rotateX(calc(2deg + var(--x)*5deg)) rotateZ(calc(-5deg + var(--x)*6deg))}
+.intro .eyebrow{text-transform:uppercase;letter-spacing:.15em}
+.intro .eyebrow span{background:#bd6d85;box-shadow:none}
+.intro .iphone-screen{background:radial-gradient(ellipse at 100% 20%,#f59db28a,transparent 39%),radial-gradient(ellipse at 15% 69%,#682942,transparent 57%),linear-gradient(154deg,#21111e,#3d1c30 42%,#110f1b 80%);box-shadow:0 0 0 1.4px #a87780,inset 0 0 0 1px #fff3,7px 12px 23px #000b}
+.iphone-screen::before{content:"";position:absolute;inset:12% -40% 24% -32%;border-radius:43%;transform:rotate(-28deg);background:repeating-radial-gradient(ellipse at 82% 24%,transparent 0 12%,#de8fa335 13%,#471d3670 17%,transparent 20% 27%);pointer-events:none}
+.intro .ios-grid{top:29%;gap:8cqw 4cqw}
+.intro .ios-dock{background:#e2c4cd2c;border-color:#fff3}
+.accounts .ring{opacity:.42}
+.popular-apps.trio{width:min(86%,390px);grid-template-columns:1fr;gap:8px;transform:none;will-change:auto}
+.trio .popular-app{display:grid;grid-template-columns:42px minmax(0,1fr) 18px;grid-template-rows:1fr 1fr;column-gap:12px;min-height:64px;padding:8px 11px;background:linear-gradient(118deg,#283938f5,#151f23f5);border-color:#a9d8d344;border-radius:13px;box-shadow:0 7px 20px #0004}
+.trio .popular-app:hover,.trio .popular-app:focus-visible{background:#344a49;transform:translateX(2px)}
+.trio .popular-app .app-logo{grid-column:1;grid-row:1 / 3;width:40px;margin:0}
+.trio .popular-app strong{grid-column:2;grid-row:1;font-size:15px;align-self:end}
+.trio .popular-app small{grid-column:2;grid-row:2;font-size:11px;align-self:start}
+.trio .popular-app::after{content:"";grid-column:3;grid-row:1 / 3;width:7px;height:7px;border-top:1.5px solid #d5efea;border-right:1.5px solid #d5efea;transform:rotate(45deg);justify-self:center;align-self:center}
+@media(max-width:760px){
+  .intro .frame{padding:calc(var(--nav) + 22px) 7vw 58px;gap:27px;background:radial-gradient(ellipse at 53% 34%,#41253688,transparent 57%),#08080d}
+  .intro .stage{grid-row:1;height:clamp(168px,37svh,330px)}
+  .intro .copy{text-align:center;justify-self:center}
+  .intro .eyebrow{justify-content:center;margin-bottom:10px;font-size:9px}
+  .intro h1{font-size:clamp(30px,8.4vw,47px);letter-spacing:-.069em}
+  .intro .lead{margin:11px auto 15px;max-width:34ch}
+  .intro .photo-phone.phone-18{width:min(86%,298px);height:87%}
+  .intro .next{left:50%;transform:translateX(-50%);white-space:nowrap;bottom:7px}
+  .intro .next span:first-child{width:13px}
+  .popular-apps.trio{width:min(100%,360px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .trio .popular-app:hover,.trio .popular-app:focus-visible{transform:none}
+}
