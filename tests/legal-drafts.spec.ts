@@ -14,7 +14,9 @@ test("legal drafts are accessible without inventing operator details", async ({
       page.locator("footer").getByRole("link", { name: heading, exact: true }),
     ).toHaveAttribute("href", `/legal/${slug}`);
     await page.goto(`/legal/${slug}`);
-    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: heading, exact: true }),
+    ).toBeVisible();
     await expect(page.getByText("ПРОЕКТ · НЕ ВСТУПИЛ В СИЛУ")).toBeVisible();
     await page.goto("/catalog");
   }
