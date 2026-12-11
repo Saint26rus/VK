@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   useEffect,
@@ -1018,6 +1019,7 @@ export default function Store({
           <Link href="/legal/privacy">Конфиденциальность</Link>
           <Link href="/legal/refunds">Оплата и возвраты</Link>
           <Link href="/legal/installation">Об установке</Link>
+          <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
         </nav>
         <div className="footer-disclaimer">
           Tapli · Тестовый сервис. Названия и обозначения приложений принадлежат
