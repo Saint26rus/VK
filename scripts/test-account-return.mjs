@@ -13,6 +13,19 @@ test("each catalog installation page can be restored after sign-in", () => {
   }
 });
 
+test("personal installer is an exact safe post-login destination", () => {
+  assert.equal(getInstallReturnTo("?returnTo=%2Finstaller"), "/installer");
+  for (const value of [
+    "/installer/",
+    "/installer?next=evil",
+    "/installer#token",
+  ])
+    assert.equal(
+      getInstallReturnTo(`?returnTo=${encodeURIComponent(value)}`),
+      null,
+    );
+});
+
 test("external, ambiguous and non-catalog destinations cannot redirect a buyer", () => {
   for (const value of [
     "https://example.com/install/max",

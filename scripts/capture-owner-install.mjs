@@ -21,7 +21,7 @@ try {
       waitUntil: "networkidle",
     });
     const button = page.getByRole("button", {
-      name: "Установить",
+      name: "Подготовить установку",
       exact: true,
     });
     if (response?.status() !== 200 || !(await button.isEnabled()))

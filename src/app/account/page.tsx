@@ -356,19 +356,16 @@ function AccountPanel() {
                 Проверенные приложения для бесплатной выдачи пока отсутствуют.
               </p>
             )}
-            {!account.ownerPilotStatus &&
-              !(account.otaEnabled === true && account.trial.length > 0) && (
-                <article className="account-order">
-                  <strong>Установщик IPA</strong>
-                  <span>
-                    Установка из Safari станет доступна после получения
-                    проверенного приложения.
-                  </span>
-                  <button type="button" disabled>
-                    Установить на iPhone
-                  </button>
-                </article>
-              )}
+            <article className="account-order">
+              <strong>Есть собственный IPA?</strong>
+              <span>
+                Загрузите подписанный файл в личный установщик и подготовьте
+                установку на iPhone.
+              </span>
+              <Link className="button button-secondary" href="/installer">
+                Открыть установщик
+              </Link>
+            </article>
             {account.otaEnabled === true && account.trial.length > 0 && (
               <article className="account-order">
                 <strong>Установщик IPA</strong>
@@ -526,6 +523,10 @@ function AccountPanel() {
             >
               {mode === "login" ? "Зарегистрироваться" : "У меня есть аккаунт"}
             </button>
+            <p className="account-legal-links">
+              <Link href="/legal/terms">Условия сервиса</Link> ·{" "}
+              <Link href="/legal/privacy">Конфиденциальность</Link>
+            </p>
           </form>
         )}
         <Link href="/catalog">Вернуться в каталог</Link>

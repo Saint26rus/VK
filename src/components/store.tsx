@@ -31,6 +31,7 @@ import {
   Sparkles,
   Smartphone,
   Trash2,
+  UploadCloud,
   X,
 } from "lucide-react";
 import {
@@ -49,6 +50,7 @@ const CART_KEY = "applo.cart.v1";
 const nav = [
   { href: "/", label: "Главная", icon: Home },
   { href: "/catalog", label: "Каталог", icon: Grid2X2 },
+  { href: "/installer", label: "Установщик", icon: UploadCloud },
   { href: "/account", label: "Мои приложения", icon: Layers },
   { href: "/help", label: "Помощь", icon: CircleHelp },
 ];
@@ -133,7 +135,8 @@ function Empty({
 
 export default function Store({
   accountContent,
-}: { accountContent?: ReactNode } = {}) {
+  pageContent,
+}: { accountContent?: ReactNode; pageContent?: ReactNode } = {}) {
   const path = usePathname();
   const sceneRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -448,6 +451,21 @@ export default function Store({
               </Link>
             ))}
           </div>
+        </section>
+        <section className="own-ipa-banner" data-reveal>
+          <span className="own-ipa-banner-icon">
+            <UploadCloud size={30} />
+          </span>
+          <div>
+            <span className="eyebrow">ВАШ ФАЙЛ — ВАШЕ ПРИЛОЖЕНИЕ</span>
+            <h2>IPA уже есть? Поможем установить.</h2>
+            <p>
+              Загрузите подписанный файл и подготовьте установку для iPhone.
+            </p>
+          </div>
+          <Link href="/installer" className="button button-primary">
+            Открыть установщик <ArrowRight size={17} />
+          </Link>
         </section>
         <section className="help-banner" data-reveal>
           <span className="help-banner-icon">
@@ -894,7 +912,8 @@ export default function Store({
 
   const segments = path.split("/").filter(Boolean);
   let content: ReactNode;
-  if (path === "/") content = HomeContent();
+  if (pageContent) content = pageContent;
+  else if (path === "/") content = HomeContent();
   else if (path === "/account" && accountContent) content = accountContent;
   else if (path === "/catalog") content = CatalogContent();
   else if (
@@ -994,10 +1013,16 @@ export default function Store({
         <Link href="/help">
           Остались вопросы? <ArrowRight size={16} />
         </Link>
+        <nav className="footer-documents" aria-label="Документы сервиса">
+          <Link href="/legal/terms">Условия использования</Link>
+          <Link href="/legal/privacy">Конфиденциальность</Link>
+          <Link href="/legal/refunds">Оплата и возвраты</Link>
+          <Link href="/legal/installation">Об установке</Link>
+        </nav>
         <div className="footer-disclaimer">
-          Названия и обозначения приложений принадлежат их правообладателям.
-          Установка приложений готовится. Размещение в каталоге не означает
-          партнёрства с разработчиками.
+          Tapli · Тестовый сервис. Названия и обозначения приложений принадлежат
+          их правообладателям. Размещение в каталоге не означает партнёрства с
+          разработчиками.
         </div>
       </footer>
       <nav className="mobile-nav" aria-label="Мобильная навигация">
@@ -1013,7 +1038,7 @@ export default function Store({
             key={item.href}
           >
             <item.icon size={22} />
-            <span>{item.label}</span>
+            <span>{item.href === "/account" ? "Кабинет" : item.label}</span>
           </Link>
         ))}
       </nav>

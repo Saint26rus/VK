@@ -105,3 +105,9 @@
     padding: 20px;
   }
 }
+
+.account-card .account-legal-links {
+  font-size: 12px;
+  line-height: 1.8;
+  margin-top: 20px;
+}

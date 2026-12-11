@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "test:db": "node supabase/tests/rls-smoke.mjs",
-    "test:install-security": "node scripts/test-install-security.mjs && npm run test:buyer-auth && npm run test:login-recovery",
+    "test:install-security": "node scripts/test-install-security.mjs && npm run test:buyer-auth && npm run test:login-recovery && npm run test:personal-installer",
     "test:login-recovery": "node scripts/test-account-return.mjs && node scripts/test-owner-install-status.mjs",
     "test:buyer-auth": "node scripts/test-buyer-auth.mjs",
     "test:private-db": "node supabase/tests/private-delivery-smoke.mjs && node supabase/tests/trial-delivery-smoke.mjs && node supabase/tests/drive-reader-smoke.mjs && node supabase/tests/owner-package-smoke.mjs && node supabase/tests/large-package-smoke.mjs && node supabase/tests/owner-per-app-smoke.mjs && node supabase/tests/owner-authorized-sources-smoke.mjs",
@@ -20,7 +20,8 @@
     "owner-test:mint": "node scripts/mint-owner-install-link.mjs",
     "capture": "node scripts/capture.mjs",
     "format": "prettier --write src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts",
-    "format:check": "prettier --check src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts"
+    "format:check": "prettier --check src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts",
+    "test:personal-installer": "node scripts/test-personal-ipa-metadata.mjs && node scripts/test-personal-installer.mjs"
   },
   "dependencies": {
     "lucide-react": "1.88.0",
