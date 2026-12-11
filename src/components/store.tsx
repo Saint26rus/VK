@@ -994,6 +994,18 @@ export default function Store({
         <Link href="/help">
           Остались вопросы? <ArrowRight size={16} />
         </Link>
+        <div>
+          <Link href="/legal/terms">Условия использования</Link>
+          <p>
+            <Link href="/legal/privacy">Обработка персональных данных</Link>
+          </p>
+          <p>
+            <Link href="/legal/payments">Оплата и возвраты</Link>
+          </p>
+          <p>
+            <Link href="/legal/contacts">Контакты и реквизиты</Link>
+          </p>
+        </div>
         <div className="footer-disclaimer">
           Названия и обозначения приложений принадлежат их правообладателям.
           Установка приложений готовится. Размещение в каталоге не означает
