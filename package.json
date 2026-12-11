@@ -24,10 +24,12 @@
     "test:personal-installer": "node scripts/test-personal-ipa-metadata.mjs && node scripts/test-personal-installer.mjs"
   },
   "dependencies": {
+    "gsap": "3.15.1",
     "lucide-react": "1.88.0",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",
@@ -35,6 +37,7 @@
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.2.3",
+    "@types/three": "0.187.0",
     "prettier": "3.10.2",
     "typescript": "5.9.3"
   },

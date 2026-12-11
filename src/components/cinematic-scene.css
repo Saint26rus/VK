@@ -1,0 +1,191 @@
+.cinematic-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  pointer-events: none;
+  contain: layout;
+}
+.cinematic-scene > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+.cinematic-scene[data-scene-state="ready"] > canvas {
+  opacity: 1;
+}
+.cinematic-scene-light {
+  position: absolute;
+  inset: 8% -10%;
+  background: radial-gradient(ellipse at 50% 50%, #74354f36, transparent 65%);
+  filter: blur(35px);
+  z-index: -1;
+}
+.cinematic-scene-orbit .cinematic-scene-light {
+  background: radial-gradient(ellipse, #5c41b839, transparent 65%);
+}
+.cinematic-scene-installer .cinematic-scene-light {
+  background: radial-gradient(ellipse, #3468ad2e, transparent 65%);
+}
+.cinematic-scene-poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  transition: opacity 800ms ease;
+}
+.cinematic-scene[data-scene-state="ready"] .cinematic-scene-poster {
+  opacity: 0;
+}
+.cinematic-scene[data-scene-state="fallback"] > canvas {
+  display: none;
+}
+.cinematic-poster-phone-wrap {
+  width: min(91%, 650px);
+  position: relative;
+}
+.cinematic-poster-phone {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 40px 42px #0009);
+}
+.cinematic-poster-apps {
+  position: absolute;
+  left: 47%;
+  top: 34%;
+  width: 33%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px 10px;
+  transform: rotate(-6deg) skewY(-1deg);
+}
+.cinematic-poster-apps img {
+  width: 100%;
+  border-radius: 25%;
+  box-shadow: 0 3px 8px #0004;
+}
+.cinematic-poster-orbit {
+  width: min(92%, 650px);
+  height: min(92%, 650px);
+  position: relative;
+  aspect-ratio: 1;
+}
+.cinematic-poster-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 27%;
+  aspect-ratio: 1;
+  color: #e8e7ff;
+  font-size: clamp(26px, 5vw, 52px);
+  font-weight: 750;
+  letter-spacing: -0.08em;
+  border: 1px solid #fff3;
+  border-radius: 30%;
+  background: linear-gradient(140deg, #7971a833, #20203166);
+  box-shadow:
+    0 20px 70px #08080d99,
+    inset 0 1px 3px #fff4;
+}
+.cinematic-poster-core > span {
+  display: none;
+}
+.cinematic-poster-orbit > img {
+  --angle: calc(var(--icon-index) * 45deg - 20deg);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 25%;
+  transform: translate(-50%, -50%) rotate(var(--angle))
+    translateX(clamp(90px, 23vw, 230px)) rotate(calc(-1 * var(--angle)));
+  box-shadow: 0 16px 30px #0006;
+}
+.cinematic-poster-installer {
+  width: min(90%, 560px);
+  height: 70%;
+  position: relative;
+}
+.cinematic-poster-file {
+  position: absolute;
+  left: 5%;
+  top: 20%;
+  width: 42%;
+  aspect-ratio: 0.75;
+  background: linear-gradient(135deg, #55547766, #242435bb);
+  box-shadow:
+    0 30px 60px #0008,
+    inset 0 1px 3px #fff4;
+  border: 1px solid #ffffff36;
+  border-radius: 18%;
+  transform: perspective(900px) rotateY(-17deg) rotateZ(-11deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #c9caff;
+  font-size: clamp(32px, 6vw, 68px);
+}
+.cinematic-poster-file span {
+  font-size: 1.5em;
+  font-weight: 300;
+  line-height: 1;
+}
+.cinematic-poster-file strong {
+  font-size: 0.5em;
+  font-weight: 550;
+  margin-top: 20%;
+}
+.cinematic-poster-destination {
+  position: absolute;
+  right: 5%;
+  top: 5%;
+  width: 36%;
+  aspect-ratio: 0.49;
+  border: 5px solid #a692a7;
+  border-radius: 16%;
+  background: linear-gradient(145deg, #382033, #19101d);
+  transform: perspective(900px) rotateY(18deg) rotateZ(9deg);
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 30px 60px #0008,
+    inset 0 0 0 4px #0b0a12;
+}
+.cinematic-poster-destination span {
+  display: grid;
+  place-items: center;
+  width: 55%;
+  aspect-ratio: 1;
+  border-radius: 28%;
+  color: #fff;
+  background: #7676df;
+  font-size: clamp(28px, 5vw, 56px);
+}
+@media (max-width: 760px) {
+  .cinematic-poster-phone-wrap {
+    width: min(98%, 450px);
+  }
+  .cinematic-poster-apps {
+    gap: 8px 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-scene > canvas,
+  .cinematic-scene-poster {
+    transition: none;
+  }
+}
+body[data-motion-paused="true"] .cinematic-scene > canvas,
+body[data-motion-paused="true"] .cinematic-scene-poster {
+  transition: none;
+}
