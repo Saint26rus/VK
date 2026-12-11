@@ -235,6 +235,121 @@ test("deleting a prepared upload removes its installation link", async ({
   expect(deleted).toBe(1);
 });
 
+test("an upload can be stopped without preparing a link and its partial file can be deleted", async ({
+  page,
+}) => {
+  let chunkStarted = false;
+  let preparations = 0;
+  let deletions = 0;
+  let releaseChunk = () => {};
+  const pendingChunk = new Promise<void>((resolve) => {
+    releaseChunk = resolve;
+  });
+  await page.route("**/api/installer**", async (route) => {
+    const request = route.request();
+    const pathname = new URL(request.url()).pathname;
+    if (request.method() === "GET") {
+      await route.fulfill({ json: service() });
+      return;
+    }
+    if (request.method() === "POST" && pathname === "/api/installer") {
+      await route.fulfill({ status: 201, json: { upload: upload() } });
+      return;
+    }
+    expect(pathname).toBe(`/api/installer/${id}`);
+    if (request.method() === "PUT") {
+      chunkStarted = true;
+      await pendingChunk;
+      // The browser has aborted this intercepted fetch by the time it is released.
+      await route.abort("aborted").catch(() => undefined);
+      return;
+    }
+    if (request.method() === "DELETE") {
+      deletions++;
+      await route.fulfill({ json: { deleted: true } });
+      return;
+    }
+    preparations++;
+    await route.fulfill({ status: 409, json: { code: "UPLOAD_INCOMPLETE" } });
+  });
+
+  await page.goto("/installer");
+  await selectAndAccept(page);
+  await prepareButton(page).click();
+  await expect.poll(() => chunkStarted).toBe(true);
+  await page
+    .getByRole("button", { name: "Остановить загрузку", exact: true })
+    .click();
+  releaseChunk();
+  await expect(page.locator(".installer-feedback")).toContainText(
+    "Загрузка остановлена",
+  );
+  await expect(
+    page.getByRole("button", { name: "Остановить загрузку", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.locator('a[href^="itms-services:"]')).toHaveCount(0);
+  const remove = page.getByRole("button", { name: "Удалить загруженный файл" });
+  await expect(remove).toBeEnabled();
+  await remove.click();
+  await expect(
+    page.getByLabel("Выбрать IPA-файл", { exact: true }),
+  ).toBeAttached();
+  await expect(prepareButton(page)).toBeDisabled();
+  expect(preparations).toBe(0);
+  expect(deletions).toBe(1);
+});
+
+test("deleting an already expired server file clears the stale local upload", async ({
+  page,
+}) => {
+  let deletions = 0;
+  let starts = 0;
+  await page.route("**/api/installer**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === "GET") {
+      await route.fulfill({
+        json: service(
+          prepared(url.origin, {
+            expiresAt: new Date(Date.now() - 1000).toISOString(),
+          }),
+        ),
+      });
+      return;
+    }
+    if (request.method() === "DELETE") {
+      expect(url.pathname).toBe(`/api/installer/${id}`);
+      deletions++;
+      await route.fulfill({ status: 404, json: { code: "UPLOAD_NOT_FOUND" } });
+      return;
+    }
+    starts++;
+    await route.fulfill({
+      status: 500,
+      json: { code: "INSTALLER_UNAVAILABLE" },
+    });
+  });
+
+  await page.goto("/installer");
+  await expect(page.locator(".installer-workspace")).toContainText(
+    "Время хранения истекло",
+  );
+  await page.getByRole("button", { name: "Удалить загруженный файл" }).click();
+  await expect(
+    page.getByLabel("Выбрать IPA-файл", { exact: true }),
+  ).toBeAttached();
+  await expect(page.locator(".installer-uploaded")).toHaveCount(0);
+  await expect(page.locator(".installer-feedback")).toContainText(
+    "Можно загрузить новый файл",
+  );
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await selectAndAccept(page);
+  await expect(prepareButton(page)).toBeEnabled();
+  await expect(page.locator('a[href^="itms-services:"]')).toHaveCount(0);
+  expect(deletions).toBe(1);
+  expect(starts).toBe(0);
+});
+
 test("an expired ticket is prepared again without uploading the file again", async ({
   page,
 }) => {
