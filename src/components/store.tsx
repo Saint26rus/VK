@@ -1010,9 +1010,6 @@ export default function Store({
         <div>
           <span>Сделано с вниманием к деталям</span>
           <p>Тапли · 2026</p>
-          <p>
-            <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
-          </p>
         </div>
         <Link href="/help">
           Остались вопросы? <ArrowRight size={16} />
@@ -1022,6 +1019,7 @@ export default function Store({
           <Link href="/legal/privacy">Конфиденциальность</Link>
           <Link href="/legal/refunds">Оплата и возвраты</Link>
           <Link href="/legal/installation">Об установке</Link>
+          <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
         </nav>
         <div className="footer-disclaimer">
           Tapli · Тестовый сервис. Названия и обозначения приложений принадлежат
