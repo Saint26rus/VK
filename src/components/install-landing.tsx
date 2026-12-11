@@ -222,7 +222,7 @@ export default function InstallLanding({
         throw new Error("Invalid installation link");
       setPilotLink({ url: data.installUrl, expiresAt });
       setPilotMessage(
-        "Манифест подготовлен. Нажмите ещё раз, чтобы открыть установку iOS.",
+        "Всё готово. Нажмите «Установить», чтобы открыть установку на iPhone.",
       );
     } catch {
       if (current !== appRevision.current) return;
@@ -467,9 +467,10 @@ export default function InstallLanding({
               className="install-button"
               onClick={preparePilot}
               disabled={pilotBusy}
+              aria-busy={pilotBusy}
             >
               <ArrowDownToLine size={20} aria-hidden="true" />
-              {pilotBusy ? "Подготовка…" : "Установить"}
+              {pilotBusy ? "Готовим установку…" : "Подготовить установку"}
             </button>
           ) : accessState === "signin" || accessState === "denied" ? (
             <Link
@@ -541,13 +542,14 @@ export default function InstallLanding({
               : "Откройте эту страницу в Safari на iPhone."}
           </p>
           <ol className="install-steps">
-            <li>Нажмите «Установить».</li>
+            {!ready && <li>Нажмите «Подготовить установку».</li>}
+            <li>Нажмите «Установить», когда ссылка будет готова.</li>
             <li>Подтвердите запрос iPhone, если он появится.</li>
             <li>Дождитесь результата на домашнем экране.</li>
           </ol>
           <p className="install-warning">
             {pilotAvailable
-              ? "Если срок ссылки истёк, нажмите «Установить» и подготовьте её заново."
+              ? "Если срок ссылки истёк, нажмите «Подготовить установку» ещё раз."
               : accessState !== "closed"
                 ? "Если страница открыта внутри другого приложения, откройте её в Safari."
                 : "Пробная сборка. Подпись пока не подтверждена — iPhone может отклонить установку."}

@@ -381,7 +381,7 @@ function AccountPanel() {
                   disabled={busy}
                   onClick={() => prepareInstall(account.trial[0].order_item_id)}
                 >
-                  Подготовить установку
+                  {busy ? "Готовим установку…" : "Подготовить установку"}
                 </button>
                 {installLink && (
                   <a
@@ -398,7 +398,7 @@ function AccountPanel() {
                     }}
                     rel="noreferrer"
                   >
-                    Установить на iPhone
+                    Установить
                   </a>
                 )}
               </article>
@@ -418,7 +418,7 @@ function AccountPanel() {
                     disabled={busy}
                     onClick={() => prepareInstall(null)}
                   >
-                    Установить на iPhone
+                    {busy ? "Готовим установку…" : "Подготовить установку"}
                   </button>
                 ) : (
                   <a
@@ -429,11 +429,13 @@ function AccountPanel() {
                       if (installLink.expires <= Date.now()) {
                         event.preventDefault();
                         setInstallLink(null);
-                        setMessage("Ссылка истекла. Нажмите кнопку повторно.");
+                        setMessage(
+                          "Ссылка истекла. Подготовьте установку повторно.",
+                        );
                       }
                     }}
                   >
-                    Подтвердить установку
+                    Установить
                   </a>
                 )}
               </article>

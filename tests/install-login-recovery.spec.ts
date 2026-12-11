@@ -93,7 +93,7 @@ test("sign-in recovery returns to MAX and prepares only the selected app", async
   await submitLogin(page);
   await expect(page).toHaveURL(/\/install\/max$/);
   const install = page.getByRole("button", {
-    name: "Установить",
+    name: "Подготовить установку",
     exact: true,
   });
   await expect(install).toBeEnabled();
@@ -123,7 +123,9 @@ test("an expired session during preparation offers sign-in instead of a dead ins
     );
   });
   await page.goto("/install/max");
-  await page.getByRole("button", { name: "Установить", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Подготовить установку", exact: true })
+    .click();
   await expect(
     page.getByRole("link", { name: "Войти и установить", exact: true }),
   ).toHaveAttribute("href", "/account?returnTo=%2Finstall%2Fmax");
@@ -151,7 +153,7 @@ test("a temporary access-check failure can be retried on the installation page",
     .getByRole("button", { name: "Проверить ещё раз", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Установить", exact: true }),
+    page.getByRole("button", { name: "Подготовить установку", exact: true }),
   ).toBeEnabled();
   expect(checks).toBeGreaterThanOrEqual(2);
 });
@@ -197,12 +199,12 @@ test("returning to the browser rechecks access after sign-in in another tab", as
     .poll(async () => {
       await page.evaluate(() => window.dispatchEvent(new Event("focus")));
       return page
-        .getByRole("button", { name: "Установить", exact: true })
+        .getByRole("button", { name: "Подготовить установку", exact: true })
         .count();
     })
     .toBe(1);
   await expect(
-    page.getByRole("button", { name: "Установить", exact: true }),
+    page.getByRole("button", { name: "Подготовить установку", exact: true }),
   ).toBeEnabled();
 });
 

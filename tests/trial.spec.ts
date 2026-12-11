@@ -285,7 +285,7 @@ test("installer prepares a scoped manifest link for an entitled account", async 
   await page.goto("/account");
   await page.getByRole("button", { name: "Подготовить установку" }).click();
   await expect(
-    page.getByRole("link", { name: "Установить на iPhone" }),
+    page.getByRole("link", { name: "Установить", exact: true }),
   ).toHaveAttribute(
     "href",
     /^itms-services:\/\/\?action=download-manifest&url=/,
@@ -312,7 +312,7 @@ test("installer hides unavailable link after server rejects entitlement", async 
   await page.goto("/account");
   await page.getByRole("button", { name: "Подготовить установку" }).click();
   await expect(
-    page.getByRole("link", { name: "Установить на iPhone" }),
+    page.getByRole("link", { name: "Установить", exact: true }),
   ).toHaveCount(0);
   await expect(page.getByRole("status")).toContainText(
     "Установка пока недоступна",

@@ -29,7 +29,7 @@ test("account enables RUTUBE test action while preserving server-side authorizat
   await page.goto("/account");
   await expect(page.getByText("Тестовая установка RUTUBE 46.6")).toBeVisible();
   await expect(page.getByText("Диагностика: DRIVE_UNAVAILABLE")).toBeVisible();
-  const button = page.getByRole("button", { name: "Установить на iPhone" });
+  const button = page.getByRole("button", { name: "Подготовить установку" });
   await expect(button).toBeEnabled();
   await button.click();
   await expect(page.getByRole("status")).toContainText(
@@ -38,7 +38,7 @@ test("account enables RUTUBE test action while preserving server-side authorizat
   await expect(button).toBeEnabled();
   expect(requested).toBe(true);
   await expect(
-    page.getByRole("link", { name: "Подтвердить установку" }),
+    page.getByRole("link", { name: "Установить", exact: true }),
   ).toHaveCount(0);
 });
 
@@ -73,8 +73,8 @@ test("successful owner request provides a temporary iOS confirmation link", asyn
     });
   });
   await page.goto("/account");
-  await page.getByRole("button", { name: "Установить на iPhone" }).click();
+  await page.getByRole("button", { name: "Подготовить установку" }).click();
   await expect(
-    page.getByRole("link", { name: "Подтвердить установку" }),
+    page.getByRole("link", { name: "Установить", exact: true }),
   ).toHaveAttribute("href", /^itms-services:\/\//);
 });
