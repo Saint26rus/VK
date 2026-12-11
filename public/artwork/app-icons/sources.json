@@ -119,6 +119,17 @@
     "provenance": "official-app-store-listing",
     "exactBuildArtworkVerified": false
   },
+  "happ-plus": {
+    "bundleIdentifier": "su.ffg.happ.plus",
+    "version": "4.13.0",
+    "build": "2606221809",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "31babbb8308aa439758b44c1cee6f24234e9c0a3a52a7c75950de4998db369f2",
+    "gitBlob": "8547b06b014ba945d1fbea1ff31bb5ae7ec1afbd",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
   "hoff": {
     "bundleIdentifier": "ru.hoff.app",
     "source": "https://apps.apple.com/us/app/hoff-%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB%D1%8C-%D0%B8-%D1%82%D0%BE%D0%B2%D0%B0%D1%80%D1%8B-%D0%B4%D0%BB%D1%8F-%D0%B4%D0%BE%D0%BC%D0%B0/id1127606875?uo=4",
@@ -143,6 +154,17 @@
     "provenance": "official-app-store-listing",
     "exactBuildArtworkVerified": false
   },
+  "max": {
+    "bundleIdentifier": "ru.oneme.app",
+    "version": "26.17.3",
+    "build": "31710",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "980c4d93d181ec4c1555dce9e0fbf053d91edc210b8267d07be61175435fb627",
+    "gitBlob": "2e618831dcd240669bad9d885fe414fe1c870de0",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
   "mx-player": {
     "bundleIdentifier": "com.dev.mxvideoplayer",
     "source": "https://apps.apple.com/us/app/mx-player-video-player/id1578866804?uo=4",
@@ -150,6 +172,28 @@
     "gitBlob": "58fc0e25185e79bdd192ca61c24d64d27ee23b44",
     "provenance": "official-app-store-listing",
     "exactBuildArtworkVerified": false
+  },
+  "okko": {
+    "bundleIdentifier": "ru.more.yotaplay",
+    "version": "14.4.0",
+    "build": "66880",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "b023eab1d9beae2e5a357244f392f36c0a31e8d85d8ed301149110e0d1eb2b1e",
+    "gitBlob": "7416cdbabc09465c596d0310ba59a3b6f50fdabf",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "premier": {
+    "bundleIdentifier": "ru.gpmrtv.svod",
+    "version": "2.34.0",
+    "build": "311902",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "ac28ea6ed18c5a898d5c7e3283ae38c8e2175fd7a84a08bcaac6a547963df37d",
+    "gitBlob": "b512db9a70d30755c6223cd671b8050325713aaf",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
   },
   "premier-zoo": {
     "bundleIdentifier": "com.pecta.zoodelivery",
@@ -183,6 +227,39 @@
     "provenance": "official-app-store-listing",
     "exactBuildArtworkVerified": false
   },
+  "rutube": {
+    "bundleIdentifier": "ru.rutube.main",
+    "version": "46.6",
+    "build": "46.6.8",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "977fc7a39b1de8d1523d5c0c7acf66815691af7c4d7ae9ff2115ee1cb76d7233",
+    "gitBlob": "1022280a524d10b2251b01be83b1be9f26401cc7",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "sber-assets-online": {
+    "bundleIdentifier": "com.assetsonline.ios",
+    "version": "16.13.0",
+    "build": "3",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "c6ea2a32842a962b3b91a4a7e4481be974c7523f0c77cae05a214c60edcc3497",
+    "gitBlob": "ee4b58d05c7d6b739041419a69061129b2e2845d",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "sber-finance-online": {
+    "bundleIdentifier": "com.digit.budg",
+    "version": "17.0.0",
+    "build": "1",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "37962c9c6f246cb9ecc5f5e712b774474c13c9d423f903869a71330d65edb7f3",
+    "gitBlob": "f0a601d6e1acaeb48fb47b4e6dfeadd8dab0e621",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
   "snapchat": {
     "bundleIdentifier": "com.toyopagroup.picaboo",
     "source": "https://apps.apple.com/us/app/snapchat/id447188370?uo=4",
@@ -199,6 +276,17 @@
     "provenance": "official-app-store-listing",
     "exactBuildArtworkVerified": false
   },
+  "v2raytun": {
+    "bundleIdentifier": "com.databridges.privacy.v2RayTun",
+    "version": "2.4.7",
+    "build": "6",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "981f008ea368a330f4bb5e2554298a268868df8119d4667559c2b22bb4b7783c",
+    "gitBlob": "7e3bd5d213f59508415cd77f3b8f30dfd0321f30",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
   "viber": {
     "bundleIdentifier": "com.viber",
     "source": "https://apps.apple.com/us/app/rakuten-viber-messenger/id382617920?uo=4",
@@ -206,6 +294,39 @@
     "gitBlob": "5a44ee7b9d65e6739413367de1b397f050ae26c9",
     "provenance": "official-app-store-listing",
     "exactBuildArtworkVerified": false
+  },
+  "vk-music": {
+    "bundleIdentifier": "com.music.vk",
+    "version": "8.30.1",
+    "build": "1106",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "2b032837dbe15ff664a551cb503c3bf9208ee121156246fcfd7a1c93b1dd757b",
+    "gitBlob": "476b11d02af0d1b3bca979365599ac2182bead59",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "vk-original": {
+    "bundleIdentifier": "com.vk.vkclient",
+    "version": "8.183.1",
+    "build": "8165",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "4642a0f130d1d7c575a77de4e845975845b9515e543b35d0d449628d176d1100",
+    "gitBlob": "c855f712a1ffc575d39013f82d8e3b064c59f0c5",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
+  },
+  "vk-video": {
+    "bundleIdentifier": "com.vk.vkvideo.prod",
+    "version": "8.183",
+    "build": "2124",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "525846d72a6b212ebc086526456235332005ac4aefffce0faba003703318ddd6",
+    "gitBlob": "6e9b9969df1fda8403d96b515ed54b3277033b02",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
   },
   "wechat": {
     "bundleIdentifier": "com.tencent.xin",
@@ -230,5 +351,16 @@
     "gitBlob": "1a3b9138d6b7eb2b01d849ec3568b42edbacd4ee",
     "provenance": "official-app-store-listing",
     "exactBuildArtworkVerified": false
+  },
+  "yandex-pay": {
+    "bundleIdentifier": "com.yandex.fintech.bank-app",
+    "version": "0.234.4",
+    "build": "33840",
+    "source": "AppIcon60x60@2x.png",
+    "originalPngSha256": "6f04c5ca33423cf0e1cbc908ec5a519ae1f334b0729301c764b4df74f9265ed8",
+    "gitBlob": "2dc482a5fe0350c3d2cf654270e0ef2dc2f982a2",
+    "provenance": "catalog-ipa-declared-primary-icon",
+    "exactBuildArtworkVerified": true,
+    "conversion": "96×96 WebP"
   }
 }

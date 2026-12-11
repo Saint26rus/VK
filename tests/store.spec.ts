@@ -110,14 +110,14 @@ test("verified app artwork is local and consistent across the catalog", async ({
 }) => {
   const artwork = approvedArtwork as Record<string, string>;
   expect(apps).toHaveLength(44);
-  expect(Object.keys(artwork).length).toBeGreaterThanOrEqual(29);
+  expect(Object.keys(artwork).length).toHaveLength(41);
 
   for (const [id, path] of Object.entries(artwork)) {
     expect(findApp(id)).toBeTruthy();
-    expect(path).toMatch(/^\/artwork\/app-icons\/[a-z0-9-]+\.(?:png|jpg)$/);
+    expect(path).toMatch(/^\/artwork\/app-icons\/[a-z0-9-]+\.(?:png|jpg|webp)$/);
     const response = await request.get(path);
     expect(response.status()).toBe(200);
-    expect(response.headers()["content-type"]).toMatch(/^image\/(?:png|jpeg)/);
+    expect(response.headers()["content-type"]).toMatch(/^image\/(?:png|jpeg|webp)/);
   }
 
   const requestedOrigins = new Set<string>();

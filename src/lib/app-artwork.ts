@@ -8,7 +8,7 @@ export function appArtworkStyle(
   const approved = (approvedArtwork as Record<string, string>)[appId || ""];
   if (
     !approved ||
-    !/^\/artwork\/app-icons\/[a-z0-9-]+\.(?:png|jpg)$/.test(approved)
+    !/^\/artwork\/app-icons\/[a-z0-9-]+\.(?:png|jpg|webp)$/.test(approved)
   )
     return undefined;
   return {
