@@ -8,6 +8,7 @@ import {
 } from "@/server/install-manifest";
 import { isOpaqueToken } from "@/server/install-grants";
 import { installationUnavailable } from "@/server/install-unavailable";
+import { getOwnerInstallStatus } from "@/server/owner-install-status";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -51,7 +52,12 @@ function config() {
 
 type Config = NonNullable<ReturnType<typeof config>>;
 const denied = (_head = false) => new Response(null, { status: 404, headers });
-async function gateway(cfg: Config, body: unknown, token?: string) {
+async function gateway(
+  cfg: Config,
+  body: unknown,
+  token?: string,
+  signal?: AbortSignal,
+) {
   const path = cfg.pilot
     ? "/functions/v1/tapli-owner-install"
     : "/functions/v1/tapli-install";
@@ -65,6 +71,7 @@ async function gateway(cfg: Config, body: unknown, token?: string) {
     body: JSON.stringify(body),
     cache: "no-store",
     redirect: "error",
+    ...(signal ? { signal } : {}),
   });
 }
 
@@ -74,19 +81,22 @@ export async function pilotStatus(request: NextRequest) {
   const appId = request.nextUrl.searchParams.get("app");
   if (
     !cfg?.pilot ||
-    !token ||
     !appId ||
     !findApp(appId) ||
     [...request.nextUrl.searchParams.keys()].length !== 1
   )
     return Response.json({ enabled: false }, { headers });
-  try {
-    const result = await gateway(cfg, { action: "status", appId }, token);
-    const enabled = result.ok && (await result.json()).enabled === true;
-    return Response.json({ enabled }, { headers });
-  } catch {
-    return Response.json({ enabled: false }, { headers });
-  }
+  const status = await getOwnerInstallStatus({
+    hasSession: Boolean(token),
+    getStatus: () =>
+      gateway(
+        cfg,
+        { action: "status", appId },
+        token,
+        AbortSignal.timeout(15000),
+      ),
+  });
+  return Response.json(status, { headers });
 }
 
 export async function createSession(request: NextRequest) {
@@ -98,7 +108,11 @@ export async function createSession(request: NextRequest) {
   )
     return denied();
   const token = request.cookies.get("__Host-tapli-buyer")?.value;
-  if (!token) return denied();
+  if (!token)
+    return Response.json(
+      { code: "SIGN_IN_REQUIRED" },
+      { status: 401, headers },
+    );
   try {
     const authenticate = createBuyerAuthenticator({
       projectUrl: cfg.url,
@@ -109,12 +123,19 @@ export async function createSession(request: NextRequest) {
         headers: { authorization: "Bearer " + token },
       }),
     );
+    if (!user)
+      return Response.json(
+        { code: "SIGN_IN_REQUIRED" },
+        { status: 401, headers },
+      );
     if (
-      !user ||
-      (process.env.TAPLI_SIGNUP_ENABLED !== "true" &&
-        user !== process.env.TAPLI_AUTH_PILOT_USER_ID)
+      process.env.TAPLI_SIGNUP_ENABLED !== "true" &&
+      user !== process.env.TAPLI_AUTH_PILOT_USER_ID
     )
-      return denied();
+      return Response.json(
+        { code: "ACCESS_UNAVAILABLE" },
+        { status: 403, headers },
+      );
     const raw = await request.text();
     if (raw.length > 1024) return denied();
     const input = JSON.parse(raw);
@@ -137,8 +158,25 @@ export async function createSession(request: NextRequest) {
         ? { action: "create", appId: input.appId }
         : { action: "create", itemId: input.itemId },
       token,
+      AbortSignal.timeout(18000),
     );
-    if (!result.ok) return denied();
+    if (!result.ok) {
+      await result.body?.cancel().catch(() => undefined);
+      if (result.status === 401)
+        return Response.json(
+          { code: "SIGN_IN_REQUIRED" },
+          { status: 401, headers },
+        );
+      if (cfg.pilot) {
+        if (result.status === 403 || result.status === 404)
+          return Response.json(
+            { code: "ACCESS_UNAVAILABLE" },
+            { status: 404, headers },
+          );
+        return installationUnavailable();
+      }
+      return denied();
+    }
     const data = await result.json();
     if (
       !isOpaqueToken(data.manifestTicket) ||

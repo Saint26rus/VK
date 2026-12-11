@@ -3,6 +3,8 @@
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Store from "@/components/store";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { getInstallReturnTo } from "@/lib/account-return";
 import "./account.css";
 
 type Order = {
@@ -49,6 +51,8 @@ const statuses: Record<string, string> = {
 };
 
 function AccountPanel() {
+  const router = useRouter();
+  const [returnTo, setReturnTo] = useState<string | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
@@ -87,8 +91,14 @@ function AccountPanel() {
 
   useEffect(() => {
     // No implicit token or authorization code is consumed by this page.
+    const target = getInstallReturnTo(location.search);
+    setReturnTo(target);
     if (location.search || location.hash)
-      history.replaceState(null, "", "/account");
+      history.replaceState(
+        null,
+        "",
+        target ? `/account?returnTo=${encodeURIComponent(target)}` : "/account",
+      );
     void load();
   }, []);
 
@@ -105,7 +115,8 @@ function AccountPanel() {
       const data = await response.json();
       if (response.ok && mode === "login") {
         setPassword("");
-        await load();
+        if (returnTo) router.replace(returnTo);
+        else await load();
       } else {
         setMessage(messages[data.code] ?? messages.ACCOUNT_UNAVAILABLE);
         if (data.code === "CHECK_EMAIL") {
@@ -272,6 +283,15 @@ function AccountPanel() {
     <div className="tapli-account">
       <section className="account-panel">
         <h1>Личный кабинет</h1>
+        {returnTo && (
+          <p>
+            {account ? (
+              <Link href={returnTo}>Вернуться к установке приложения</Link>
+            ) : (
+              "После входа откроется выбранное приложение."
+            )}
+          </p>
+        )}
         {message && <p role="status">{message}</p>}
         {account ? (
           <>

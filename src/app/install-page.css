@@ -34,6 +34,40 @@
   font-size: 12px;
 }
 
+.install-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+  margin-top: 12px;
+}
+
+.install-retry,
+.install-recovery-account {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 5px 0;
+  color: #2d63ff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.install-retry {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.install-retry:focus-visible,
+.install-recovery-account:focus-visible {
+  outline: 3px solid #9db9ff;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 .install-main {
   width: 100%;
   flex: 1;

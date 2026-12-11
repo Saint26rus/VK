@@ -17,6 +17,8 @@ type InstallLink = {
 };
 type LinkState =
   "missing" | "checking" | "ready" | "expired" | "invalid" | "unavailable";
+type AccessState =
+  "checking" | "ready" | "signin" | "denied" | "temporary" | "closed";
 
 export default function InstallLanding({
   app,
@@ -31,40 +33,138 @@ export default function InstallLanding({
   const [link, setLink] = useState<InstallLink | null>(null);
   const [state, setState] = useState<LinkState>("missing");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [pilotAvailable, setPilotAvailable] = useState(false);
+  const [accessState, setAccessState] = useState<AccessState>("checking");
+  const pilotAvailable = accessState === "ready";
   const [pilotLink, setPilotLink] = useState<{
     url: string;
     expiresAt: number;
   } | null>(null);
   const [pilotBusy, setPilotBusy] = useState(false);
   const [pilotMessage, setPilotMessage] = useState("");
+  const accessCheck = useRef<(() => Promise<void>) | null>(null);
+  const appRevision = useRef(0);
+  const prepareController = useRef<AbortController | null>(null);
 
   useEffect(() => {
     let active = true;
-    setPilotAvailable(false);
+    let revision = 0;
+    let inFlight = false;
+    let lastStarted = 0;
+    let controller: AbortController | null = null;
+    const timeouts = new Set<ReturnType<typeof setTimeout>>();
+    appRevision.current++;
+    setAccessState("checking");
     setPilotLink(null);
-    void fetch(`/api/install/sessions?app=${encodeURIComponent(app.id)}`, {
-      cache: "no-store",
-      credentials: "same-origin",
-      redirect: "error",
-    })
-      .then(
-        async (response) =>
-          response.ok && (await response.json()).enabled === true,
+    setPilotBusy(false);
+    setPilotMessage("");
+
+    async function checkAccess() {
+      if (!active || inFlight) return;
+      inFlight = true;
+      lastStarted = Date.now();
+      const current = ++revision;
+      controller = new AbortController();
+      const signal = controller.signal;
+      const timeout = setTimeout(() => controller?.abort(), 15000);
+      timeouts.add(timeout);
+      setAccessState((previous) =>
+        previous === "ready" ? previous : "checking",
+      );
+      try {
+        const response = await fetch(
+          `/api/install/sessions?app=${encodeURIComponent(app.id)}`,
+          {
+            cache: "no-store",
+            credentials: "same-origin",
+            redirect: "error",
+            signal,
+          },
+        );
+        const data = await response.json().catch(() => null);
+        if (!active || current !== revision) return;
+        if (
+          response.ok &&
+          (!data ||
+            typeof data !== "object" ||
+            Array.isArray(data) ||
+            typeof data.enabled !== "boolean")
+        )
+          throw new Error("Invalid access response");
+        const next: AccessState = !response.ok
+          ? response.status === 401
+            ? "signin"
+            : "temporary"
+          : data.enabled === true
+            ? "ready"
+            : data.reason === "SIGN_IN_REQUIRED"
+              ? "signin"
+              : data.reason === "ACCESS_UNAVAILABLE"
+                ? "denied"
+                : data.reason === "TEMPORARY_UNAVAILABLE"
+                  ? "temporary"
+                  : "closed";
+        setAccessState(next);
+        setPilotMessage("");
+        if (next !== "ready") setPilotLink(null);
+      } catch {
+        if (active && current === revision) {
+          setAccessState("temporary");
+          setPilotLink(null);
+        }
+      } finally {
+        clearTimeout(timeout);
+        timeouts.delete(timeout);
+        if (current === revision) inFlight = false;
+      }
+    }
+
+    function recheckOnReturn() {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - lastStarted >= 1000
       )
-      .then((enabled) => {
-        if (active) setPilotAvailable(enabled);
-      })
-      .catch(() => {
-        if (active) setPilotAvailable(false);
-      });
+        void checkAccess();
+    }
+    accessCheck.current = checkAccess;
+    void checkAccess();
+    window.addEventListener("focus", recheckOnReturn);
+    document.addEventListener("visibilitychange", recheckOnReturn);
     return () => {
       active = false;
+      revision++;
+      appRevision.current++;
+      controller?.abort();
+      prepareController.current?.abort();
+      for (const timeout of timeouts) clearTimeout(timeout);
+      if (accessCheck.current === checkAccess) accessCheck.current = null;
+      window.removeEventListener("focus", recheckOnReturn);
+      document.removeEventListener("visibilitychange", recheckOnReturn);
     };
   }, [app.id]);
 
+  function retryAccess() {
+    void accessCheck.current?.();
+  }
+
+  useEffect(() => {
+    if (!pilotLink) return;
+    const remaining = pilotLink.expiresAt - Date.now();
+    const timeout = setTimeout(
+      () => {
+        setPilotLink(null);
+        setPilotMessage("Ссылка истекла. Подготовьте установку повторно.");
+      },
+      Math.max(0, Math.min(remaining, 2147483647)),
+    );
+    return () => clearTimeout(timeout);
+  }, [pilotLink]);
+
   async function preparePilot() {
     if (pilotBusy || !pilotAvailable) return;
+    const current = appRevision.current;
+    const controller = new AbortController();
+    prepareController.current = controller;
+    const timeout = setTimeout(() => controller.abort(), 20000);
     setPilotBusy(true);
     setPilotLink(null);
     setPilotMessage("");
@@ -76,9 +176,24 @@ export default function InstallLanding({
         cache: "no-store",
         redirect: "error",
         body: JSON.stringify({ appId: app.id }),
+        signal: controller.signal,
       });
-      if (!response.ok) throw new Error("Unavailable");
+      if (current !== appRevision.current) return;
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        if (current !== appRevision.current) return;
+        if (response.status === 401 || error.code === "SIGN_IN_REQUIRED") {
+          setAccessState("signin");
+          return;
+        }
+        if (response.status === 403 || error.code === "ACCESS_UNAVAILABLE") {
+          setAccessState("denied");
+          return;
+        }
+        throw new Error("Unavailable");
+      }
       const data = await response.json();
+      if (current !== appRevision.current) return;
       const url = new URL(data.installUrl);
       const manifest = new URL(url.searchParams.get("url") || "");
       const expiresAt = Date.parse(data.expiresAt);
@@ -110,11 +225,16 @@ export default function InstallLanding({
         "Манифест подготовлен. Нажмите ещё раз, чтобы открыть установку iOS.",
       );
     } catch {
+      if (current !== appRevision.current) return;
+      setAccessState("temporary");
       setPilotMessage(
-        "Не удалось подготовить установку. Проверьте вход в личный кабинет.",
+        "Не удалось подготовить ссылку. Повторите проверку доступа.",
       );
     } finally {
-      setPilotBusy(false);
+      clearTimeout(timeout);
+      if (prepareController.current === controller)
+        prepareController.current = null;
+      if (current === appRevision.current) setPilotBusy(false);
     }
   }
 
@@ -194,6 +314,14 @@ export default function InstallLanding({
   }, [app.id, expectedBuild]);
 
   function install(event: MouseEvent<HTMLAnchorElement>) {
+    if (link && state === "ready") {
+      if (link.expiresAt <= Date.now()) {
+        event.preventDefault();
+        setLink(null);
+        setState("expired");
+      }
+      return;
+    }
     if (pilotAvailable && pilotLink) {
       if (pilotLink.expiresAt <= Date.now()) {
         event.preventDefault();
@@ -214,6 +342,7 @@ export default function InstallLanding({
   const ready = state === "ready" && link !== null;
   const pilotReady = pilotAvailable && pilotLink !== null;
   const artwork = appArtworkStyle(app.artworkTile, app.id);
+  const accountHref = `/account?returnTo=${encodeURIComponent(`/install/${app.id}`)}`;
   const message =
     state === "ready"
       ? "Пробная ссылка готова"
@@ -226,6 +355,16 @@ export default function InstallLanding({
             : state === "unavailable"
               ? "Пробная установка пока недоступна. Попробуйте открыть ссылку позже."
               : "Для установки нужна действующая пробная ссылка.";
+  const accessMessage =
+    accessState === "checking"
+      ? "Проверяем доступ…"
+      : accessState === "signin"
+        ? "Войдите в личный кабинет, чтобы установить приложение."
+        : accessState === "denied"
+          ? "В этом аккаунте нет доступа к приложению."
+          : accessState === "temporary"
+            ? pilotMessage || "Не удалось проверить доступ. Попробуйте ещё раз."
+            : "Не удалось подтвердить доступ. Откройте личный кабинет или повторите проверку.";
 
   return (
     <div className="install-shell">
@@ -282,13 +421,18 @@ export default function InstallLanding({
             role="status"
             aria-live="polite"
             data-state={state}
+            data-access-state={accessState}
           >
             <ShieldCheck size={17} aria-hidden="true" />
             <span>
-              {pilotAvailable
-                ? pilotMessage ||
-                  "Доступ к этой сборке открыт для вашего аккаунта."
-                : message}
+              {ready
+                ? message
+                : pilotAvailable
+                  ? pilotMessage ||
+                    "Доступ к этой сборке открыт для вашего аккаунта."
+                  : state !== "missing"
+                    ? message
+                    : accessMessage}
               {ready && (
                 <small>
                   Действует до{" "}
@@ -302,7 +446,21 @@ export default function InstallLanding({
               )}
             </span>
           </div>
-          {pilotAvailable && !pilotReady ? (
+          {ready || pilotReady ? (
+            <a
+              id="install-button"
+              className="install-button"
+              href={
+                ready
+                  ? `itms-services://?action=download-manifest&url=${encodeURIComponent(link.manifestUrl)}`
+                  : pilotLink!.url
+              }
+              onClick={install}
+            >
+              <ArrowDownToLine size={20} aria-hidden="true" />
+              Установить
+            </a>
+          ) : pilotAvailable ? (
             <button
               type="button"
               id="install-button"
@@ -313,27 +471,74 @@ export default function InstallLanding({
               <ArrowDownToLine size={20} aria-hidden="true" />
               {pilotBusy ? "Подготовка…" : "Установить"}
             </button>
+          ) : accessState === "signin" || accessState === "denied" ? (
+            <Link
+              id="install-button"
+              className="install-button"
+              href={accountHref}
+            >
+              <ArrowDownToLine size={20} aria-hidden="true" />
+              {accessState === "signin"
+                ? "Войти и установить"
+                : "Открыть личный кабинет"}
+            </Link>
+          ) : accessState === "temporary" ? (
+            <button
+              type="button"
+              id="install-button"
+              className="install-button"
+              onClick={retryAccess}
+            >
+              Проверить ещё раз
+            </button>
+          ) : accessState === "checking" ? (
+            <button
+              type="button"
+              id="install-button"
+              className="install-button"
+              disabled
+              aria-busy="true"
+              aria-disabled="true"
+            >
+              Проверяем доступ…
+            </button>
           ) : (
             <a
               id="install-button"
               className="install-button"
-              href={
-                pilotReady
-                  ? pilotLink.url
-                  : ready
-                    ? `itms-services://?action=download-manifest&url=${encodeURIComponent(link.manifestUrl)}`
-                    : undefined
-              }
-              aria-disabled={!pilotReady && !ready}
-              tabIndex={pilotReady || ready ? 0 : -1}
+              aria-disabled="true"
+              tabIndex={-1}
               onClick={install}
             >
               <ArrowDownToLine size={20} aria-hidden="true" />
               Установить
             </a>
           )}
+          {!ready &&
+            !pilotReady &&
+            !pilotAvailable &&
+            accessState !== "checking" && (
+              <div className="install-recovery-actions">
+                {accessState !== "temporary" && (
+                  <button
+                    type="button"
+                    className="install-retry"
+                    onClick={retryAccess}
+                  >
+                    Проверить ещё раз
+                  </button>
+                )}
+                {accessState !== "signin" && accessState !== "denied" && (
+                  <Link className="install-recovery-account" href={accountHref}>
+                    Открыть личный кабинет
+                  </Link>
+                )}
+              </div>
+            )}
           <p className="install-safari-note">
-            Откройте эту страницу в Safari на iPhone.
+            {!ready && !pilotAvailable
+              ? "Войдите в том же Safari, в котором будете устанавливать приложение."
+              : "Откройте эту страницу в Safari на iPhone."}
           </p>
           <ol className="install-steps">
             <li>Нажмите «Установить».</li>
@@ -343,7 +548,9 @@ export default function InstallLanding({
           <p className="install-warning">
             {pilotAvailable
               ? "Если срок ссылки истёк, нажмите «Установить» и подготовьте её заново."
-              : "Пробная сборка. Подпись пока не подтверждена — iPhone может отклонить установку."}
+              : accessState !== "closed"
+                ? "Если страница открыта внутри другого приложения, откройте её в Safari."
+                : "Пробная сборка. Подпись пока не подтверждена — iPhone может отклонить установку."}
           </p>
           <Link className="install-back" href="/catalog">
             <ArrowLeft size={15} aria-hidden="true" /> В каталог Тапли

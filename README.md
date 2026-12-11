@@ -107,6 +107,7 @@ npm run capture
 | Подготовка Info.plist | [Компьютер](docs/design/13-info-plist-desktop.png) · [iPhone](docs/design/13-info-plist-mobile.png) |
 | Новые приложения и изображения | [Компьютер](docs/design/17-new-apps-desktop.png) · [iPhone](docs/design/17-new-app-mobile.png) |
 | Личный доступ к установке | [Компьютер](docs/design/18-owner-install-desktop.png) · [iPhone](docs/design/18-owner-install-mobile.png) |
+| Вход и возврат к установке | [Компьютер](docs/design/19-install-login-desktop.png) · [iPhone](docs/design/19-install-login-mobile.png) |
 | Подготовка прямо из IPA | [Компьютер](docs/design/16-ipa-import-desktop.png) · [iPhone](docs/design/16-ipa-import-mobile.png) |
 | Каталог коллекции | [Компьютер](docs/design/12-catalog-desktop.png) · [iPhone](docs/design/12-catalog-mobile.png) |
 | Закрытая выдача | [Схема доступа, манифеста и IPA](docs/private-delivery.mmd) |
