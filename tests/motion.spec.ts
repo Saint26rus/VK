@@ -47,16 +47,20 @@ test("desktop hero responds to the pointer while its heading stays fixed", async
   const bounds = await hero.boundingBox();
   expect(bounds).not.toBeNull();
   if (!bounds) return;
+  const viewport = page.viewportSize()!;
+  const visibleTop = Math.max(0, bounds.y);
+  const visibleHeight =
+    Math.min(viewport.height, bounds.y + bounds.height) - visibleTop;
 
-  // Start at the neutral center, then move toward a corner of the hero.
+  // Full-screen chapters can extend below the viewport; both inputs stay visible.
   await page.mouse.move(
     bounds.x + bounds.width / 2,
-    bounds.y + bounds.height / 2,
+    visibleTop + visibleHeight / 2,
   );
   const initialHeading = await heading.boundingBox();
   await page.mouse.move(
     bounds.x + bounds.width * 0.78,
-    bounds.y + bounds.height * 0.72,
+    visibleTop + visibleHeight * 0.2,
   );
   await expect
     .poll(async () => Math.abs((await heroPointer(hero)).x))

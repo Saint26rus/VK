@@ -11,24 +11,29 @@ for (const width of [320, 390, 520, 640]) {
       const heroArt = await page.locator(".hero-art").boundingBox();
       expect(heroCopy).not.toBeNull();
       expect(heroArt).not.toBeNull();
-      expect(heroArt!.y).toBeGreaterThan(heroCopy!.y + heroCopy!.height);
-
-      const card = page.locator(".discovery-card");
-      const paragraph = await card.locator("p").boundingBox();
-      const link = card.getByRole("link", { name: "Посмотреть подборку" });
-      const linkBox = await link.boundingBox();
-      const icons = card.locator(".mini-icons .app-icon");
-      await expect(icons).toHaveCount(3);
-      expect(paragraph).not.toBeNull();
-      expect(linkBox).not.toBeNull();
-      await expect(link).toBeVisible();
-
-      for (const icon of await icons.all()) {
-        const box = await icon.boundingBox();
-        expect(box).not.toBeNull();
-        expect(box!.y).toBeGreaterThanOrEqual(paragraph!.y + paragraph!.height);
-        expect(box!.y + box!.height).toBeLessThanOrEqual(linkBox!.y);
-      }
+      // The new product scene can precede the copy; neither may cover the other.
+      const separated =
+        heroArt!.y + heroArt!.height <= heroCopy!.y + 1 ||
+        heroCopy!.y + heroCopy!.height <= heroArt!.y + 1;
+      expect(separated).toBe(true);
+      const action = page.getByRole("link", {
+        name: "Найти приложение",
+        exact: true,
+      });
+      const actionBox = await action.boundingBox();
+      expect(actionBox).not.toBeNull();
+      await expect(action).toBeVisible();
+      expect(actionBox!.x).toBeGreaterThanOrEqual(0);
+      expect(actionBox!.x + actionBox!.width).toBeLessThanOrEqual(width + 1);
+      expect(
+        actionBox!.y >= heroArt!.y + heroArt!.height - 1 ||
+          actionBox!.y + actionBox!.height <= heroArt!.y + 1,
+      ).toBe(true);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
     }).toPass({ timeout: 5000 });
   });
 }
