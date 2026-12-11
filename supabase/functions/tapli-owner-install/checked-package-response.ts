@@ -39,7 +39,10 @@ export async function checkedPackageResponse(
   const expectedRange = `bytes ${interval.start}-${interval.end}/${size}`;
   if (!storage.body || storage.status !== (range === undefined ? 200 : 206) ||
       (storage.headers.has("content-encoding") && storage.headers.get("content-encoding") !== "identity") ||
-      storage.headers.get("content-length") !== String(length) ||
+      // A pinned revision can use chunked transfer without Content-Length.
+      // Its expected size comes from inspected metadata; reject contradictions.
+      (storage.headers.has("content-length") &&
+        storage.headers.get("content-length") !== String(length)) ||
       (range === undefined ? storage.headers.has("content-range") :
         storage.headers.get("content-range") !== expectedRange)) return fail();
 
