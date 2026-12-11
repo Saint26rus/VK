@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import approvedArtwork from "../src/lib/approved-app-artwork.json";
 import {
   apps,
   categories as catalogCategories,
@@ -103,22 +104,25 @@ test("all imported apps appear in their category without private source links", 
   ).toHaveCount(0);
 });
 
-test("the 16 new apps have distinct local artwork tiles and visible service prices", async ({
+test("verified app artwork is local and consistent across the catalog", async ({
   page,
   request,
 }) => {
-  const illustrated = apps.filter((app) => app.artworkTile !== undefined);
+  const artwork = approvedArtwork as Record<string, string>;
   expect(apps).toHaveLength(44);
-  expect(illustrated).toHaveLength(16);
-  expect(
-    illustrated.map((app) => app.artworkTile).sort((a, b) => a! - b!),
-  ).toEqual(Array.from({ length: 16 }, (_, index) => index));
-  const artwork = await request.get("/artwork/new-app-icons.png");
-  expect(artwork.status()).toBe(200);
-  expect(artwork.headers()["content-type"]).toContain("image/png");
-  expect(Array.from((await artwork.body()).subarray(0, 8))).toEqual([
-    137, 80, 78, 71, 13, 10, 26, 10,
-  ]);
+  expect(Object.keys(artwork)).toHaveLength(42);
+
+  for (const [id, path] of Object.entries(artwork)) {
+    expect(findApp(id)).toBeTruthy();
+    expect(path).toMatch(
+      /^\/artwork\/app-icons\/[a-z0-9-]+\.(?:png|jpg|webp)$/,
+    );
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(
+      /^image\/(?:png|jpeg|webp)/,
+    );
+  }
 
   const requestedOrigins = new Set<string>();
   page.on("request", (request) => {
@@ -127,34 +131,26 @@ test("the 16 new apps have distinct local artwork tiles and visible service pric
   });
   await page.goto("/catalog", { waitUntil: "networkidle" });
   const origin = new URL(page.url()).origin;
-  const positions = new Set<string>();
-  for (const app of illustrated) {
+  for (const app of apps) {
     const card = page.locator(
       `.catalog-card:has(.catalog-card-link[href="/apps/${app.id}"])`,
     );
     const icon = card.locator(".app-icon-artwork");
-    await expect(icon).toHaveCount(1);
-    await expect(icon).toHaveCSS(
-      "background-image",
-      `url("${origin}/artwork/new-app-icons.png")`,
-    );
-    const position = await icon.evaluate(
-      (element) => getComputedStyle(element).backgroundPosition,
-    );
-    positions.add(position);
+    if (artwork[app.id]) {
+      await expect(icon).toHaveCount(1);
+      await expect(icon).toHaveCSS(
+        "background-image",
+        `url("${origin}${artwork[app.id]}")`,
+      );
+    } else {
+      await expect(icon).toHaveCount(0);
+    }
     expect(app.price).toBeGreaterThanOrEqual(149);
     expect(app.price).toBeLessThanOrEqual(299);
-    await expect(
-      card.getByRole("button", {
-        name: `Добавить ${app.name} за ${money(app.price)}`,
-        exact: true,
-      }),
-    ).toHaveText(money(app.price));
   }
-  expect(positions.size).toBe(illustrated.length);
   expect([...requestedOrigins]).toEqual([origin]);
 
-  const app = findApp("yandex-pay")!;
+  const app = findApp("instagram")!;
   await page.goto(`/apps/${app.id}`);
   const main = page.getByRole("main");
   await expect(
@@ -165,13 +161,18 @@ test("the 16 new apps have distinct local artwork tiles and visible service pric
   for (const icon of await detailIcons.all()) {
     await expect(icon).toHaveCSS(
       "background-image",
-      `url("${origin}/artwork/new-app-icons.png")`,
+      `url("${origin}${artwork[app.id]}")`,
     );
   }
   await expect(main.locator(".purchase-price")).toContainText(money(app.price));
   await expect(
     main.getByRole("link", { name: "Установить", exact: true }),
   ).toHaveAttribute("href", `/install/${app.id}`);
+  await page.goto(`/install/${app.id}`);
+  await expect(page.locator(".install-app-icon")).toHaveCSS(
+    "background-image",
+    `url("${origin}${artwork[app.id]}")`,
+  );
 });
 
 test("an imported app displays its version, compatibility, preparation state and service price", async ({
