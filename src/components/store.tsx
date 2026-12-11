@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   useEffect,
@@ -1009,6 +1010,9 @@ export default function Store({
         <div>
           <span>Сделано с вниманием к деталям</span>
           <p>Тапли · 2026</p>
+          <p>
+            <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
+          </p>
         </div>
         <Link href="/help">
           Остались вопросы? <ArrowRight size={16} />
