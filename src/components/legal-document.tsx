@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 import {
   ArrowLeft,
   ArrowRight,
@@ -64,8 +65,10 @@ export function LegalHub() {
         <strong>Сейчас — тестовый режим</strong>
         <p>
           Приём оплаты отключён. Документы — предварительная редакция от{" "}
-          {LEGAL_DATE}. До начала продаж здесь появятся сведения об исполнителе
-          и контакт поддержки.
+          {LEGAL_DATE}. До начала продаж здесь появятся сведения об исполнителе.
+        </p>
+        <p>
+          Техподдержка: <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
         </p>
       </aside>
     </div>
