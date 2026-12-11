@@ -25,6 +25,15 @@
   overflow: hidden;
   scroll-margin-top: 85px;
 }
+.cinematic-home .cinema-chapter.hero {
+  display: block;
+  grid-template-columns: none;
+  gap: 0;
+  align-items: normal;
+}
+.cinematic-home .cinema-chapter.hero::before {
+  content: none;
+}
 .cinematic-home .cinema-chapter::after {
   content: "";
   position: absolute;
@@ -34,6 +43,7 @@
   pointer-events: none;
 }
 .cinematic-home .cinema-chapter-inner {
+  width: 100%;
   min-height: calc(100svh - 110px);
   max-width: 1560px;
   margin: 0 auto;
@@ -49,6 +59,8 @@
   z-index: 3;
   padding: 0;
   margin: 0;
+  flex-shrink: 0;
+  min-width: 0;
 }
 .cinematic-home .cinema-kicker {
   display: flex;
@@ -595,6 +607,11 @@
     height: 75px;
   }
 }
+@media (min-width: 761px) {
+  .cinematic-home .cinema-intro h1 {
+    white-space: nowrap;
+  }
+}
 @media (max-width: 760px) {
   .cinematic-home .cinema-chapter,
   .cinematic-home .cinema-chapter-inner {
@@ -613,7 +630,7 @@
     width: calc(100% + 44px);
     height: clamp(270px, 42svh, 420px);
     min-height: 270px;
-    margin: -5px -22px -10px;
+    margin: 0 -22px 10px;
     transform: translate3d(0, calc(var(--chapter-progress, 0) * -12px), 0);
     flex-shrink: 0;
     overflow: hidden;
