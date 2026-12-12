@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import Store from "@/components/store";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -39,6 +39,17 @@ const messages: Record<string, string> = {
   FORBIDDEN: "Запрос отклонён. Обновите страницу.",
   CHECK_EMAIL:
     "Если регистрация доступна, подтвердите адрес по письму и войдите.",
+  RECOVERY_EMAIL_SENT:
+    "Если аккаунт с этой почтой существует, мы отправили письмо для восстановления. Откройте последнюю ссылку в том же браузере, где запросили письмо. Проверьте папку «Спам».",
+  RECOVERY_EXPIRED:
+    "Ссылка восстановления истекла или была использована. Запросите новое письмо в этом браузере.",
+  RECOVERY_UNAVAILABLE:
+    "Не удалось подготовить восстановление. Попробуйте позже или напишите help.tapli@mail.ru.",
+  INVALID_EMAIL: "Введите корректный адрес электронной почты.",
+  INVALID_PASSWORD: "Новый пароль должен содержать от 8 до 128 символов.",
+  PASSWORD_REJECTED:
+    "Пароль отклонён. Выберите более надёжный пароль, который вы ещё не использовали.",
+  PASSWORD_UPDATED: "Пароль изменён. Войдите с новым паролем.",
 };
 
 const statuses: Record<string, string> = {
@@ -54,13 +65,18 @@ function AccountPanel() {
   const router = useRouter();
   const [returnTo, setReturnTo] = useState<string | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "recover" | "reset">(
+    "login",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
   const [disabled, setDisabled] = useState(false);
   const [signupEnabled, setSignupEnabled] = useState(false);
+  const [recoveryEnabled, setRecoveryEnabled] = useState(false);
+  const initialized = useRef(false);
   const [trialAccepted, setTrialAccepted] = useState(false);
   const [installLink, setInstallLink] = useState<{
     url: string;
@@ -69,6 +85,21 @@ function AccountPanel() {
 
   async function load() {
     try {
+      try {
+        const recovery = await fetch("/api/account/recovery", {
+          cache: "no-store",
+        });
+        const status = await recovery.json();
+        setRecoveryEnabled(recovery.ok && status.enabled === true);
+        if (recovery.ok && status.ready === true) {
+          setAccount(null);
+          setMode("reset");
+          setDisabled(false);
+          return;
+        }
+      } catch {
+        setRecoveryEnabled(false);
+      }
       const response = await fetch("/api/account", { cache: "no-store" });
       const data = await response.json();
       if (response.ok) {
@@ -90,33 +121,108 @@ function AccountPanel() {
   }
 
   useEffect(() => {
-    // No implicit token or authorization code is consumed by this page.
+    if (initialized.current) return;
+    initialized.current = true;
     const target = getInstallReturnTo(location.search);
+    const codes = new URLSearchParams(location.search).getAll("code");
+    const callbackError =
+      new URLSearchParams(location.search).has("error") ||
+      new URLSearchParams(location.hash.slice(1)).has("error");
     setReturnTo(target);
+    // Remove callback credentials before any subsequent request. Implicit
+    // access/refresh tokens in a fragment are never accepted or stored.
     if (location.search || location.hash)
       history.replaceState(
         null,
         "",
         target ? `/account?returnTo=${encodeURIComponent(target)}` : "/account",
       );
-    void load();
+    if (codes.length === 1 && codes[0].length <= 512) {
+      void (async () => {
+        try {
+          const response = await fetch("/api/account/recovery", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "exchange", code: codes[0] }),
+            cache: "no-store",
+          });
+          const data = await response.json();
+          if (response.ok && data.ready === true) {
+            setAccount(null);
+            setMode("reset");
+            setRecoveryEnabled(true);
+            setDisabled(false);
+            setBusy(false);
+            return;
+          }
+          setMessage(
+            data.code === "NO_RECOVERY_FLOW"
+              ? "После подтверждения почты войдите с паролем. Если вы восстанавливали доступ, запросите новое письмо в этом браузере."
+              : (messages[data.code] ?? messages.RECOVERY_EXPIRED),
+          );
+        } catch {
+          setMessage(messages.RECOVERY_UNAVAILABLE);
+        }
+        await load();
+      })();
+    } else {
+      if (codes.length || callbackError)
+        setMessage(
+          "Ссылка недействительна или истекла. Для восстановления запросите новое письмо. Для входа подтвердите почту и используйте пароль.",
+        );
+      void load();
+    }
+  }, []);
+
+  useEffect(() => {
+    // A fragment-only navigation does not remount the account page. Remove
+    // credentials pasted into an already open tab as well as on first load.
+    const clearFragment = () => {
+      if (!location.hash) return;
+      const target = getInstallReturnTo(location.search);
+      history.replaceState(
+        null,
+        "",
+        target ? `/account?returnTo=${encodeURIComponent(target)}` : "/account",
+      );
+    };
+    window.addEventListener("hashchange", clearFragment);
+    return () => window.removeEventListener("hashchange", clearFragment);
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (mode === "reset" && password !== passwordConfirmation) {
+      setMessage("Пароли не совпадают.");
+      return;
+    }
     setBusy(true);
     setMessage("");
     try {
-      const response = await fetch("/api/account", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: mode, email, password }),
-      });
+      const recovery = mode === "recover" || mode === "reset";
+      const response = await fetch(
+        recovery ? "/api/account/recovery" : "/api/account",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: mode === "reset" ? "reset_password" : mode,
+            ...(mode === "reset" ? {} : { email }),
+            ...(mode === "recover" ? {} : { password }),
+          }),
+        },
+      );
       const data = await response.json();
       if (response.ok && mode === "login") {
         setPassword("");
         if (returnTo) router.replace(returnTo);
         else await load();
+      } else if (response.ok && mode === "reset") {
+        setAccount(null);
+        setMode("login");
+        setPassword("");
+        setPasswordConfirmation("");
+        setMessage(messages.PASSWORD_UPDATED);
       } else {
         setMessage(messages[data.code] ?? messages.ACCOUNT_UNAVAILABLE);
         if (data.code === "CHECK_EMAIL") {
@@ -129,6 +235,27 @@ function AccountPanel() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function returnToLogin() {
+    if (mode === "reset") {
+      setBusy(true);
+      try {
+        await fetch("/api/account/recovery", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "cancel" }),
+        });
+      } catch {
+        // A short-lived recovery handle is never used for ordinary sign-in.
+      } finally {
+        setBusy(false);
+      }
+    }
+    setMode("login");
+    setPassword("");
+    setPasswordConfirmation("");
+    setMessage("");
   }
 
   async function claimTrial(appId: string, termsVersion: string) {
@@ -477,43 +604,107 @@ function AccountPanel() {
         ) : (
           <form onSubmit={submit}>
             <p>
-              Войдите, чтобы проверить право на бесплатное приложение и увидеть
-              свои заказы.
+              {mode === "recover"
+                ? "Получите письмо для смены пароля. Запросите и откройте ссылку в одном браузере, например в Safari на iPhone."
+                : mode === "reset"
+                  ? "Придумайте новый пароль. После сохранения войдите в аккаунт заново."
+                  : "Войдите, чтобы проверить право на бесплатное приложение и увидеть свои заказы."}
             </p>
-            <h2>{mode === "login" ? "Вход" : "Регистрация"}</h2>
-            <label>
-              Электронная почта
-              <input
-                type="email"
-                autoComplete="email"
-                required
-                maxLength={254}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                disabled={busy || disabled}
-              />
-            </label>
-            <label>
-              Пароль
-              <input
-                type="password"
-                autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
-                }
-                required
-                minLength={8}
-                maxLength={128}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                disabled={busy || disabled}
-              />
-            </label>
+            <h2>
+              {
+                {
+                  login: "Вход",
+                  signup: "Регистрация",
+                  recover: "Восстановление пароля",
+                  reset: "Новый пароль",
+                }[mode]
+              }
+            </h2>
+            {mode !== "reset" && (
+              <label>
+                Электронная почта
+                <input
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  disabled={busy || disabled}
+                />
+              </label>
+            )}
+            {mode !== "recover" && (
+              <label>
+                {mode === "reset" ? "Новый пароль" : "Пароль"}
+                <input
+                  type="password"
+                  autoComplete={
+                    mode === "login" ? "current-password" : "new-password"
+                  }
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  disabled={busy || disabled}
+                />
+              </label>
+            )}
+            {mode === "reset" && (
+              <label>
+                Повторите новый пароль
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  value={passwordConfirmation}
+                  onChange={(event) =>
+                    setPasswordConfirmation(event.target.value)
+                  }
+                  disabled={busy || disabled}
+                />
+              </label>
+            )}
             <button type="submit" disabled={busy || disabled}>
-              {mode === "login" ? "Войти" : "Создать аккаунт"}
+              {
+                {
+                  login: "Войти",
+                  signup: "Создать аккаунт",
+                  recover: "Отправить письмо",
+                  reset: "Сохранить новый пароль",
+                }[mode]
+              }
             </button>
+            {mode === "login" && recoveryEnabled && (
+              <button
+                className="account-text-action"
+                type="button"
+                disabled={busy || disabled}
+                onClick={() => {
+                  setMode("recover");
+                  setPassword("");
+                  setMessage("");
+                }}
+              >
+                Забыли пароль?
+              </button>
+            )}
+            {(mode === "recover" || mode === "reset") && (
+              <button
+                className="account-text-action"
+                type="button"
+                disabled={busy || disabled}
+                onClick={returnToLogin}
+              >
+                Вернуться ко входу
+              </button>
+            )}
             <button
               type="button"
-              hidden={!signupEnabled}
+              hidden={!signupEnabled || mode === "recover" || mode === "reset"}
               disabled={busy || disabled || !signupEnabled}
               onClick={() => {
                 setMode(mode === "login" ? "signup" : "login");

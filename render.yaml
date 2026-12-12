@@ -1,4 +1,5 @@
-# Demo only: no live checkout, Supabase connection, or paid resources.
+# Existing free demo: Supabase Auth/private owner delivery configured in Render.
+# Live customer checkout remains disabled. Secrets are managed in Render, not YAML.
 services:
   - type: web
     name: applo-store-demo

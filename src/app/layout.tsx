@@ -4,8 +4,10 @@ import "./trial.css";
 import "./cinematic-theme.css";
 import { MotionPreferenceSync } from "@/components/motion-toggle";
 import CinematicBackdrop from "@/components/cinematic-backdrop";
+import { siteOrigin } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
   title: {
     default: "Тапли · Нужные приложения — под рукой",
     template: "%s · Тапли",

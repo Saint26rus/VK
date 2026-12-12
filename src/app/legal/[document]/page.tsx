@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import LegalDocumentContent from "@/components/legal-document";
 import Store from "@/components/store";
 import { findLegalDocument, legalDocuments } from "@/lib/legal-documents";
+import { previewRobots, publicPageMetadata } from "@/lib/site-metadata";
 
 type LegalPageProps = { params: Promise<{ document: string }> };
 
@@ -16,10 +17,13 @@ export async function generateMetadata({
 }: LegalPageProps): Promise<Metadata> {
   const { document: id } = await params;
   const document = findLegalDocument(id);
-  return {
-    title: document?.title ?? "Документ не найден",
-    description: document?.description,
-  };
+  return document
+    ? publicPageMetadata(
+        `/legal/${document.id}`,
+        document.title,
+        document.description,
+      )
+    : { title: "Документ не найден", robots: previewRobots };
 }
 
 export default async function LegalDocumentPage({ params }: LegalPageProps) {

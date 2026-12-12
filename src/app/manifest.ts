@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Тапли",
     short_name: "tapli",
     description:
-      "Тапли — приложения для вашего iPhone в одном месте. Находите нужное в удобном каталоге, оформляйте заказ и устанавливайте по понятной пошаговой инструкции.",
+      "Тапли — приложения для iPhone в одном месте. Находите нужное в каталоге или подготовьте установку собственного подписанного IPA.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f8f9fc",
-    theme_color: "#ffffff",
+    background_color: "#090910",
+    theme_color: "#0c0b13",
     lang: "ru",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },

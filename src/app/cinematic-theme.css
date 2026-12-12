@@ -1,13 +1,13 @@
 /* One cinematic surface for the storefront and every working route. */
 body.cinema-theme {
-  --blue: #efc3d6;
+  --blue: #bd829d;
   --ink: #f3eff8;
   --muted: #a7a3b6;
   --line: #ffffff17;
   --bg: #090910;
   --soft: #ffffff09;
   --cinema-surface: #15141eea;
-  --cinema-highlight: #e9c0d0;
+  --cinema-highlight: #bd829d;
   background: #090910;
   color: #f3eff8;
   isolation: isolate;
@@ -50,7 +50,7 @@ body.cinema-theme {
   font-weight: 850;
 }
 .cinema-theme .wordmark > span {
-  background: #d29ab9;
+  background: #b6718c;
 }
 .cinema-theme .desktop-nav {
   gap: 28px;
@@ -66,7 +66,7 @@ body.cinema-theme {
   color: #f7eff8;
 }
 .cinema-theme .desktop-nav a.active:after {
-  background: #e6b3cc;
+  background: #b6718c;
   width: 3px;
   height: 3px;
   bottom: 17px;
@@ -156,7 +156,7 @@ body.cinema-theme {
   box-shadow: none;
 }
 .cinema-theme :is(.text-link, .back-link, .legal-back-link) {
-  color: #dec3d9;
+  color: #bd829d;
 }
 .cinema-theme
   :is(
@@ -265,6 +265,21 @@ body.cinema-theme {
 }
 .cinema-theme .catalog-card-bottom {
   border-color: #ffffff12;
+}
+.cinema-theme .price-button {
+  background: #eadfe8;
+  color: #78394f;
+}
+.cinema-theme .price-button:hover:not(.is-added) {
+  background: #f4e9ef;
+  color: #692d43;
+}
+.cinema-theme .price-button.is-added {
+  background: #71374d;
+  color: #fff4f8;
+}
+.cinema-theme .catalog-card .preparing-label {
+  color: #c29964;
 }
 .cinema-theme
   :is(.catalog-card .app-price, .app-row .app-price, .app-row-price) {
@@ -405,14 +420,79 @@ body.cinema-theme {
 .cinema-theme .summary-total {
   border-color: #ffffff21;
 }
+.cinema-theme .checkout-explainer {
+  color: #b7a5b8;
+}
+.cinema-theme .checkout-explainer h3 {
+  color: #eee7f5;
+}
+.cinema-theme .checkout-summary .footer-documents {
+  display: flex;
+  gap: 8px 14px;
+  margin: 20px 0;
+  padding: 16px 0;
+  border-block: 1px solid #ffffff12;
+  font-size: 11px;
+  line-height: 1.8;
+}
+.cinema-theme .checkout-summary .footer-documents a {
+  color: #bd829d;
+}
+.cinema-theme .not-found-page {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 26px;
+  min-height: 65svh;
+  max-width: 760px;
+}
+.cinema-theme .not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .cinema-theme .account-panel {
   backdrop-filter: blur(16px);
 }
 .cinema-theme .account-panel a {
-  color: #e0bcd5;
+  color: #bd829d;
 }
 .cinema-theme .account-panel .button-primary {
   color: #211629;
+}
+.cinema-theme .account-panel button.account-text-action {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #bd829d;
+  box-shadow: none;
+  text-align: left;
+  font-weight: 600;
+}
+.cinema-theme .account-panel button.account-text-action:hover:not(:disabled) {
+  background: transparent;
+  color: #d3a1b7;
+  box-shadow: none;
+  transform: none;
+}
+.cinema-theme .notice {
+  background: #b6718c0c;
+  border: 1px solid #b6718c30;
+  color: #b7a5b8;
+}
+.cinema-theme .notice strong {
+  color: #c087a0;
+}
+.cinema-theme .notice p {
+  color: #b7a5b8;
+  line-height: 1.8;
+}
+.cinema-theme .notice a {
+  color: #c087a0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .cinema-theme .account-order {
   background: #ffffff04;
@@ -680,32 +760,6 @@ body.cinema-theme {
   inset: 0;
   background: linear-gradient(90deg, #090910 15%, #09091088 55%, #09091011);
 }
-.motion-toggle {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 45;
-  display: inline-flex;
-  gap: 9px;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 11px 15px;
-  border: 1px solid #ffffff20;
-  border-radius: 50px;
-  background: #1a1424d9;
-  backdrop-filter: blur(20px);
-  color: #d4bfdc;
-  font-size: 10px;
-  box-shadow: 0 8px 35px #00000025;
-  transition:
-    background-color 200ms,
-    border-color 200ms;
-}
-.motion-toggle:hover {
-  background: #3a2846;
-  border-color: #ffffff40;
-}
 body[data-motion-paused="true"] *,
 body[data-motion-paused="true"] *::before,
 body[data-motion-paused="true"] *::after {
@@ -767,16 +821,6 @@ body[data-motion-paused="true"] :is(.catalog-card, .legal-document-card):hover {
     right: -42%;
     opacity: 0.45;
     width: 150vw;
-  }
-  .motion-toggle {
-    right: 14px;
-    bottom: calc(86px + env(safe-area-inset-bottom));
-    width: 42px;
-    min-height: 42px;
-    padding: 10px;
-  }
-  .motion-toggle span {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
