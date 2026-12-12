@@ -1,4 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createHash } from "node:crypto";
+import approvedArtwork from "../src/lib/approved-app-artwork.json";
+import artworkSources from "../docs/original-app-icons.sources.json";
 import {
   apps,
   categories as catalogCategories,
@@ -103,22 +106,41 @@ test("all imported apps appear in their category without private source links", 
   ).toHaveCount(0);
 });
 
-test("the 16 new apps have distinct local artwork tiles and visible service prices", async ({
+test("all 44 apps use verified local original icons on catalog, details and installation", async ({
   page,
   request,
 }) => {
-  const illustrated = apps.filter((app) => app.artworkTile !== undefined);
+  const approved = approvedArtwork as Record<string, string>;
+  const sources = new Map(
+    artworkSources.map((source) => [source.appId, source]),
+  );
   expect(apps).toHaveLength(44);
-  expect(illustrated).toHaveLength(16);
-  expect(
-    illustrated.map((app) => app.artworkTile).sort((a, b) => a! - b!),
-  ).toEqual(Array.from({ length: 16 }, (_, index) => index));
-  const artwork = await request.get("/artwork/new-app-icons.png");
-  expect(artwork.status()).toBe(200);
-  expect(artwork.headers()["content-type"]).toContain("image/png");
-  expect(Array.from((await artwork.body()).subarray(0, 8))).toEqual([
-    137, 80, 78, 71, 13, 10, 26, 10,
-  ]);
+  expect(Object.keys(approved).sort()).toEqual(
+    apps.map((app) => app.id).sort(),
+  );
+  expect([...sources.keys()].sort()).toEqual(apps.map((app) => app.id).sort());
+  for (const app of apps) {
+    const source = sources.get(app.id)!;
+    expect(source.path).toBe(approved[app.id]);
+    const artwork = await request.get(source.path);
+    expect(artwork.status(), app.id).toBe(200);
+    const body = await artwork.body();
+    expect(createHash("sha256").update(body).digest("hex"), app.id).toBe(
+      source.sha256,
+    );
+    if (source.format === "png") {
+      expect(artwork.headers()["content-type"]).toContain("image/png");
+      expect(Array.from(body.subarray(0, 8))).toEqual([
+        137, 80, 78, 71, 13, 10, 26, 10,
+      ]);
+      // Standard PNG is browser-readable; Apple's IPA-only CgBI is decoded at import.
+      expect(body.subarray(12, 16).toString()).toBe("IHDR");
+    } else {
+      expect(source.format).toBe("jpg");
+      expect(artwork.headers()["content-type"]).toContain("image/jpeg");
+      expect(Array.from(body.subarray(0, 3))).toEqual([255, 216, 255]);
+    }
+  }
 
   const requestedOrigins = new Set<string>();
   page.on("request", (request) => {
@@ -127,8 +149,7 @@ test("the 16 new apps have distinct local artwork tiles and visible service pric
   });
   await page.goto("/catalog", { waitUntil: "networkidle" });
   const origin = new URL(page.url()).origin;
-  const positions = new Set<string>();
-  for (const app of illustrated) {
+  for (const app of apps) {
     const card = page.locator(
       `.catalog-card:has(.catalog-card-link[href="/apps/${app.id}"])`,
     );
@@ -136,14 +157,9 @@ test("the 16 new apps have distinct local artwork tiles and visible service pric
     await expect(icon).toHaveCount(1);
     await expect(icon).toHaveCSS(
       "background-image",
-      `url("${origin}/artwork/new-app-icons.png")`,
+      `url("${origin}${approved[app.id]}")`,
     );
-    const position = await icon.evaluate(
-      (element) => getComputedStyle(element).backgroundPosition,
-    );
-    positions.add(position);
-    expect(app.price).toBeGreaterThanOrEqual(149);
-    expect(app.price).toBeLessThanOrEqual(299);
+    await expect(icon).toHaveCSS("background-size", "cover");
     await expect(
       card.getByRole("button", {
         name: `Добавить ${app.name} за ${money(app.price)}`,
@@ -151,7 +167,6 @@ test("the 16 new apps have distinct local artwork tiles and visible service pric
       }),
     ).toHaveText(money(app.price));
   }
-  expect(positions.size).toBe(illustrated.length);
   expect([...requestedOrigins]).toEqual([origin]);
 
   const app = findApp("yandex-pay")!;
@@ -165,13 +180,18 @@ test("the 16 new apps have distinct local artwork tiles and visible service pric
   for (const icon of await detailIcons.all()) {
     await expect(icon).toHaveCSS(
       "background-image",
-      `url("${origin}/artwork/new-app-icons.png")`,
+      `url("${origin}${approved[app.id]}")`,
     );
   }
   await expect(main.locator(".purchase-price")).toContainText(money(app.price));
   await expect(
     main.getByRole("link", { name: "Установить", exact: true }),
   ).toHaveAttribute("href", `/install/${app.id}`);
+  await page.goto(`/install/${app.id}`);
+  await expect(page.locator(".install-app-icon.app-icon-artwork")).toHaveCSS(
+    "background-image",
+    `url("${origin}${approved[app.id]}")`,
+  );
 });
 
 test("an imported app displays its version, compatibility, preparation state and service price", async ({
@@ -188,7 +208,7 @@ test("an imported app displays its version, compatibility, preparation state and
   await expect(main).toContainText(primary.minimumIos!);
   await expect(main).toContainText("Размер файла");
   await expect(
-    main.getByText("Готовим установку", { exact: true }).first(),
+    main.getByText("Установка в Safari", { exact: true }).first(),
   ).toBeVisible();
   await expect(main.locator(".purchase-price")).toContainText(
     money(primary.price),
@@ -353,7 +373,7 @@ test("checkout cannot create demonstration or paid orders", async ({
     page.getByText("Оплата пока отключена", { exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Оформление пока недоступно" }),
+    page.getByRole("button", { name: "Скоро откроем покупки" }),
   ).toBeDisabled();
   await expect(
     page.getByRole("button", { name: "Создать демозаказ" }),
