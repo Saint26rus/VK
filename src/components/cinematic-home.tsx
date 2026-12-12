@@ -65,8 +65,7 @@ export default function CinematicHome() {
               <span>Твои приложения.</span>
             </h1>
             <p className="cinema-lead">
-              То, что нужно тебе.
-              <br />В пространстве Tapli.
+              То, что нужно тебе. <br />В пространстве Tapli.
             </p>
             <div className="cinema-actions">
               <Link

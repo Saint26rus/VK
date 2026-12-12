@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./trial.css";
+import "./cinematic-theme.css";
+import MotionToggle from "@/components/motion-toggle";
+import CinematicBackdrop from "@/components/cinematic-backdrop";
 
 export const metadata: Metadata = {
   title: {
@@ -16,7 +19,11 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ru">
-      <body>{children}</body>
+      <body className="cinema-theme">
+        <CinematicBackdrop />
+        <MotionToggle />
+        {children}
+      </body>
     </html>
   );
 }

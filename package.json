@@ -21,7 +21,8 @@
     "capture": "node scripts/capture.mjs",
     "format": "prettier --write src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts",
     "format:check": "prettier --check src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts",
-    "test:personal-installer": "node scripts/test-personal-ipa-metadata.mjs && node scripts/test-personal-installer.mjs"
+    "test:personal-installer": "node scripts/test-personal-ipa-metadata.mjs && node scripts/test-personal-installer.mjs",
+    "test:cinema-3d": "TAPLI_TEST_WEBGL=true playwright test tests/cinematic.spec.ts --project=desktop --grep \"actual WebGL renders\" --workers=1"
   },
   "dependencies": {
     "gsap": "3.15.1",

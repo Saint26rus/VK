@@ -43,6 +43,7 @@ import {
   type Category,
 } from "@/lib/catalog";
 import HelpContent from "./help";
+import CinematicHome from "./cinematic-home";
 import { useStoreMotion } from "./use-store-motion";
 import { appArtworkStyle } from "@/lib/app-artwork";
 
@@ -279,207 +280,6 @@ export default function Store({
       <Music2 />
     ) : (
       <Grid2X2 />
-    );
-  }
-  function HomeContent() {
-    return (
-      <>
-        <section className="hero" data-reveal>
-          <div className="hero-copy">
-            <span className="hero-eyebrow">
-              <span /> ПРИЛОЖЕНИЯ ДЛЯ ВАШЕГО IPHONE
-            </span>
-            <h1>
-              Нужные приложения
-              <br />
-              <span>— под рукой.</span>
-            </h1>
-            <p>
-              Находите нужные приложения, сравнивайте версии и знакомьтесь с
-              условиями установки в одном каталоге.
-            </p>
-            <div className="hero-actions">
-              <Link className="button button-primary" href="/catalog">
-                Найти приложение <ArrowRight size={18} />
-              </Link>
-              <Link className="button button-secondary" href="/account">
-                Попробовать бесплатно
-                <Gift size={17} />
-              </Link>
-            </div>
-            <div className="hero-note">
-              <Smartphone size={15} /> {apps.length} приложения ·{" "}
-              {categories.length - 1} категорий
-            </div>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="art-dot dot-one" />
-            <div className="art-dot dot-two" />
-            <div className="floating-app float-sber">
-              <AppIcon app={findApp("instagram") || apps[0]} large />
-            </div>
-            <div className="floating-app float-telegram">
-              <AppIcon app={findApp("2gis") || apps[3]} large />
-            </div>
-            <div className="floating-app float-alfa">
-              <AppIcon app={findApp("capcut") || apps[1]} large />
-            </div>
-            <div className="floating-app float-t">
-              <AppIcon app={findApp("roblox") || apps[2]} large />
-            </div>
-            <div className="art-label">
-              <span>
-                <Check size={14} />
-              </span>{" "}
-              Всё начинается с одного приложения
-            </div>
-            <Sparkles className="hero-sparkle" size={32} />
-          </div>
-        </section>
-        <section
-          className="benefits"
-          aria-label="Как устроен магазин"
-          data-reveal
-        >
-          <div>
-            <span className="benefit-icon">
-              <Compass />
-            </span>
-            <span>
-              <strong>Легко найти</strong>
-              <small>Всё нужное в одном каталоге</small>
-            </span>
-          </div>
-          <div>
-            <span className="benefit-icon">
-              <ListChecks />
-            </span>
-            <span>
-              <strong>Понятно установить</strong>
-              <small>Инструкция на каждом шаге</small>
-            </span>
-          </div>
-          <div>
-            <span className="benefit-icon">
-              <Layers />
-            </span>
-            <span>
-              <strong>Удобно вернуться</strong>
-              <small>Ваши заказы всегда рядом</small>
-            </span>
-          </div>
-        </section>
-        {renderTrialBanner()}
-        <div className="home-columns">
-          <section className="panel popular-panel" data-reveal>
-            <div className="section-head">
-              <div>
-                <span className="eyebrow">НА КАЖДЫЙ ДЕНЬ</span>
-                <h2>То, что вам нужно</h2>
-              </div>
-              <Link href="/catalog" className="text-link">
-                Весь каталог <ArrowRight size={16} />
-              </Link>
-            </div>
-            <div className="app-list">
-              {[
-                ...apps.filter((app) => app.featured),
-                ...apps.filter((app) => !app.featured),
-              ]
-                .slice(0, 6)
-                .map((app) => (
-                  <AppRow app={app} key={app.id} />
-                ))}
-            </div>
-            <p className="caption">
-              {apps.length} приложений в каталоге. Указана стартовая цена услуги
-              установки.
-            </p>
-          </section>
-          <aside className="discovery-card" data-reveal>
-            <div className="discovery-top">
-              <span className="eyebrow">СОБРАЛИ ДЛЯ ВАС</span>
-              <span className="tiny-arrow">
-                <ArrowRight size={18} />
-              </span>
-            </div>
-            <h2>
-              Для дел.
-              <br />И всего остального.
-            </h2>
-            <p>
-              Найдите приложения
-              <br />
-              под свой ритм жизни.
-            </p>
-            <div className="mini-icons">
-              {[findApp("firefox"), findApp("dropbox"), findApp("2gis")]
-                .filter((app): app is CatalogApp => !!app)
-                .map((app) => (
-                  <AppIcon key={app.id} app={app} />
-                ))}
-            </div>
-            <Link href="/catalog?category=services" className="discovery-link">
-              Посмотреть подборку <ArrowRight size={17} />
-            </Link>
-          </aside>
-        </div>
-        <section className="category-section">
-          <div className="section-head">
-            <h2>Найдётся для всего</h2>
-            <span className="muted">Выбирайте свою категорию</span>
-          </div>
-          <div className="category-grid">
-            {categories.slice(1).map((value, i) => (
-              <Link
-                href={`/catalog?category=${encodeURIComponent(value)}`}
-                key={value}
-                className={`category-tile category-${i}`}
-                data-reveal
-                style={{ "--reveal-delay": `${i * 40}ms` } as CSSProperties}
-              >
-                <CategoryIcon value={value} />
-                <span>
-                  {value}
-                  <small>
-                    {apps.filter((app) => app.category === value).length}
-                  </small>
-                </span>
-                <ArrowRight size={18} />
-              </Link>
-            ))}
-          </div>
-        </section>
-        <section className="own-ipa-banner" data-reveal>
-          <span className="own-ipa-banner-icon">
-            <UploadCloud size={30} />
-          </span>
-          <div>
-            <span className="eyebrow">ВАШ ФАЙЛ — ВАШЕ ПРИЛОЖЕНИЕ</span>
-            <h2>IPA уже есть? Поможем установить.</h2>
-            <p>
-              Загрузите подписанный файл и подготовьте установку для iPhone.
-            </p>
-          </div>
-          <Link href="/installer" className="button button-primary">
-            Открыть установщик <ArrowRight size={17} />
-          </Link>
-        </section>
-        <section className="help-banner" data-reveal>
-          <span className="help-banner-icon">
-            <ListChecks />
-          </span>
-          <div>
-            <h3>В первый раз? Всё по порядку.</h3>
-            <p>Расскажем, как выбрать приложение и пройти установку.</p>
-          </div>
-          <Link href="/help" className="button button-secondary">
-            Как это работает <ArrowRight size={17} />
-          </Link>
-        </section>
-      </>
     );
   }
   function CatalogContent() {
@@ -913,7 +713,7 @@ export default function Store({
   const segments = path.split("/").filter(Boolean);
   let content: ReactNode;
   if (pageContent) content = pageContent;
-  else if (path === "/") content = HomeContent();
+  else if (path === "/") content = <CinematicHome />;
   else if (path === "/account" && accountContent) content = accountContent;
   else if (path === "/catalog") content = CatalogContent();
   else if (
@@ -985,7 +785,7 @@ export default function Store({
           </div>
         </div>
       </header>
-      <main className="main-container" id="main" ref={sceneRef}>
+      <main key={path} className="main-container" id="main" ref={sceneRef}>
         {storageError && (
           <p className="storage-warning" role="alert">
             Возникла проблема с данными браузера. Проверьте заказ; сохранение

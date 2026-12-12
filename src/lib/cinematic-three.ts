@@ -372,12 +372,12 @@ export function mountCinematicScene(
         device.add(button);
       });
       const bump = new THREE.Mesh(solid(1.23, 1.35, 0.1, 0.24), burgundy);
-      bump.position.set(-0.37, 1.36, -0.2);
+      bump.position.set(0.37, 1.36, -0.2);
       device.add(bump);
       [
-        [-0.7, 1.73],
-        [-0.08, 1.34],
-        [-0.7, 0.99],
+        [0.7, 1.73],
+        [0.08, 1.34],
+        [0.7, 0.99],
       ].forEach(([x, y]) => {
         const ring = new THREE.Mesh(
           new THREE.CylinderGeometry(0.267, 0.267, 0.1, 32),
@@ -416,7 +416,7 @@ export function mountCinematicScene(
         new THREE.CircleGeometry(0.075, 24),
         new THREE.MeshBasicMaterial({ color: 0xe9d9c8 }),
       );
-      flash.position.set(-0.07, 1.8, -0.26);
+      flash.position.set(0.07, 1.8, -0.26);
       flash.rotation.y = Math.PI;
       device.add(flash);
       paintScreen();

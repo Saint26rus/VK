@@ -17,9 +17,20 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:3000",
     headless: true,
-    launchOptions: process.env.CHROMIUM_PATH
-      ? { executablePath: process.env.CHROMIUM_PATH }
-      : {},
+    launchOptions: {
+      ...(process.env.CHROMIUM_PATH
+        ? { executablePath: process.env.CHROMIUM_PATH }
+        : {}),
+      // Functional tests exercise the graceful low-power path; actual 3D is checked separately.
+      args:
+        process.env.TAPLI_TEST_WEBGL === "true"
+          ? [
+              "--use-gl=angle",
+              "--use-angle=swiftshader",
+              "--enable-unsafe-swiftshader",
+            ]
+          : ["--disable-webgl"],
+    },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
