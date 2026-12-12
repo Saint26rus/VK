@@ -118,7 +118,7 @@ test("reduced motion keeps content visible and the purchase path usable", async 
     await expect(section).toHaveCSS("opacity", "1");
   }
   const decorativeTranslations = await page
-    .locator(".hero-art, .floating-app, .orbit")
+    .locator(".cinema-chapter-stage, .cinema-stage-orbit")
     .evaluateAll((elements) =>
       elements.map((element) => getComputedStyle(element).translate),
     );

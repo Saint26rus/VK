@@ -153,6 +153,84 @@ test("3D decoration fits its frame and does not intercept the interface", async 
   ).toBeEnabled();
 });
 
+test("actual WebGL renders a nonempty phone scene", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    process.env.TAPLI_TEST_WEBGL !== "true" ||
+      testInfo.project.name !== "desktop",
+    "Run the isolated desktop renderer with TAPLI_TEST_WEBGL=true",
+  );
+  test.setTimeout(90000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  // A single real frame exercises the renderer without continuously saturating
+  // the software GPU used by headless CI. DOM motion is tested separately.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const scene = page.locator(".hero .cinematic-scene").first();
+  try {
+    await expect(scene).toHaveAttribute("data-scene-state", "ready", {
+      timeout: 45000,
+    });
+    await expect(scene).toHaveAttribute("aria-hidden", "true");
+    await expect(scene).toHaveCSS("pointer-events", "none");
+    const canvas = scene.locator("canvas");
+    await expect(canvas).toBeVisible();
+    const dimensions = await canvas.evaluate((element) => ({
+      width: (element as HTMLCanvasElement).width,
+      height: (element as HTMLCanvasElement).height,
+    }));
+    expect(dimensions.width).toBeGreaterThan(10);
+    expect(dimensions.height).toBeGreaterThan(10);
+    const frame = await scene.boundingBox();
+    const painted = await canvas.boundingBox();
+    expect(frame).not.toBeNull();
+    expect(painted).not.toBeNull();
+    expect(painted!.width).toBeLessThanOrEqual(frame!.width + 1);
+    expect(painted!.height).toBeLessThanOrEqual(frame!.height + 1);
+
+    // Read the displayed pixels from a screenshot: the WebGL drawing buffer can
+    // legitimately be cleared after presentation when preserveDrawingBuffer=false.
+    const png = await canvas.screenshot({ timeout: 45000 });
+    const pixels = await page.evaluate(async (base64) => {
+      const picture = new Image();
+      picture.src = "data:image/png;base64," + base64;
+      await picture.decode();
+      const sample = document.createElement("canvas");
+      sample.width = picture.width;
+      sample.height = picture.height;
+      const context = sample.getContext("2d")!;
+      context.drawImage(picture, 0, 0);
+      const rgba = context.getImageData(0, 0, sample.width, sample.height).data;
+      let bright = 0;
+      let colored = 0;
+      for (let index = 0; index < rgba.length; index += 16) {
+        const red = rgba[index];
+        const green = rgba[index + 1];
+        const blue = rgba[index + 2];
+        if (Math.max(red, green, blue) > 160) bright++;
+        if (Math.max(red, green, blue) - Math.min(red, green, blue) > 35)
+          colored++;
+      }
+      return { bright, colored };
+    }, png.toString("base64"));
+    expect(pixels.bright).toBeGreaterThan(100);
+    expect(pixels.colored).toBeGreaterThan(500);
+    await expect(
+      page.getByRole("link", { name: "Найти приложение", exact: true }),
+    ).toBeEnabled();
+    expect(errors).toEqual([]);
+  } finally {
+    // Stop all page animation before tearing down the software GPU context.
+    const pause = page.getByRole("button", {
+      name: "Остановить анимацию",
+      exact: true,
+    });
+    if (await pause.isVisible()) await pause.click({ timeout: 15000 });
+  }
+});
+
 test("the cinematic theme reaches every service page without mobile overflow", async ({
   page,
 }) => {
