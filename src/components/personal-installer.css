@@ -1,0 +1,575 @@
+.personal-installer {
+  --installer-ink: #202b43;
+  --installer-muted: #69758b;
+  padding: 18px 0 42px;
+}
+.installer-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: center;
+  gap: 35px;
+  margin-bottom: 34px;
+}
+.installer-heading h1 {
+  margin: 14px 0 18px;
+  color: var(--installer-ink);
+  font-size: clamp(29px, 3.5vw, 46px);
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+}
+.installer-heading h1 span {
+  color: #647cc4;
+}
+.installer-heading p {
+  max-width: 500px;
+  color: var(--installer-muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.installer-illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    #dce8ff 0,
+    #eff4ff66 53%,
+    transparent 72%
+  );
+}
+.installer-file {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 24px 20px 17px;
+  color: #586dd2;
+  background: linear-gradient(140deg, #fff, #edf0ff);
+  border: 1px solid #fff;
+  border-radius: 22px;
+  box-shadow:
+    0 17px 30px #4f62a81a,
+    inset 0 0 0 4px #ffffff80;
+  transform: rotate(-9deg);
+}
+.installer-file b {
+  font-size: 17px;
+}
+.installer-transfer {
+  color: #8a9bcd;
+  padding: 15px;
+}
+.installer-phone {
+  position: relative;
+  color: #4a61a0;
+  transform: rotate(7deg);
+}
+.installer-phone > span {
+  position: absolute;
+  inset: 30px 21px auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  background: #5272ed;
+  border-radius: 12px;
+  box-shadow: 0 7px 15px #3760d638;
+}
+.installer-stepper {
+  padding: 0;
+  margin: 0 0 28px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.installer-stepper li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #8790a3;
+  font-size: 13px;
+  padding-bottom: 17px;
+  border-bottom: 2px solid #e8ecf5;
+}
+.installer-stepper li > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #e9edf7;
+  font-size: 12px;
+  font-weight: 700;
+}
+.installer-stepper li.active {
+  color: #304fbf;
+  border-color: #9eaff4;
+  font-weight: 650;
+}
+.installer-stepper li.active > span {
+  background: #e0e7ff;
+}
+.installer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.installer-workspace,
+.installer-info {
+  background: #fff;
+  border: 1px solid #e2e8f4;
+  border-radius: 26px;
+  box-shadow: 0 8px 26px #344c7c05;
+  padding: 30px;
+}
+.installer-card-heading {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  margin-bottom: 25px;
+}
+.installer-card-heading h2,
+.installer-info h2 {
+  color: var(--installer-ink);
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+.installer-card-heading p {
+  color: var(--installer-muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+.installer-soft-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: #edf2ff;
+  color: #516bd0;
+  border-radius: 14px;
+}
+.installer-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 30px 22px 24px;
+  background: linear-gradient(160deg, #f8faff, #f1f5ff);
+  border: 1.5px dashed #b8c8ed;
+  border-radius: 19px;
+  cursor: pointer;
+  position: relative;
+  transition:
+    background-color 200ms,
+    border-color 200ms,
+    transform 200ms;
+}
+.installer-dropzone:hover {
+  border-color: #6984dc;
+  background: #edf3ff;
+}
+.installer-dropzone:focus-within {
+  outline: 3px solid #5378e0;
+  outline-offset: 3px;
+}
+.installer-dropzone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.installer-file-symbol {
+  display: grid;
+  place-items: center;
+  color: #5b71ca;
+  background: #fff;
+  border: 1px solid #e5eafb;
+  border-radius: 14px;
+  width: 57px;
+  height: 62px;
+  box-shadow: 0 5px 15px #536ba10d;
+  flex-shrink: 0;
+}
+.installer-dropzone strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #2a3859;
+  font-size: 16px;
+  margin-top: 17px;
+}
+.installer-dropzone > span:not(.installer-file-symbol) {
+  color: var(--installer-muted);
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.installer-choose {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  margin-top: 20px;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 8px #2b43790a;
+  color: #4163c8;
+  font-size: 12px;
+}
+.installer-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 12px;
+  color: #6a758b;
+  line-height: 1.8;
+  margin: 23px 0;
+  cursor: pointer;
+}
+.installer-consent input {
+  accent-color: #4467d7;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  flex-shrink: 0;
+}
+.installer-consent a {
+  color: #3e5fbc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.installer-main-action {
+  width: 100%;
+  min-height: 54px;
+  font-size: 15px;
+  border-radius: 14px;
+  margin-top: 20px;
+}
+.installer-main-action:disabled {
+  opacity: 1;
+  background: #e8edf7;
+  box-shadow: none;
+  color: #7c89a2;
+  cursor: default;
+}
+.installer-fineprint {
+  font-size: 11px;
+  color: #7c879c;
+  line-height: 1.8;
+  margin-top: 15px;
+}
+.installer-feedback {
+  padding: 13px 15px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #445c95;
+  border: 1px solid #dfe7fb;
+  border-radius: 12px;
+  background: #f6f8ff;
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.installer-sidebar {
+  display: grid;
+  gap: 20px;
+}
+.installer-info {
+  padding: 26px;
+}
+.installer-info h2 {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 16px 0 12px;
+}
+.installer-info > p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--installer-muted);
+}
+.installer-info dl {
+  margin: 20px 0 0;
+}
+.installer-info dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 12px;
+  border-bottom: 1px solid #edf0f7;
+  padding: 12px 0;
+}
+.installer-info dt {
+  color: #79849a;
+}
+.installer-info dd {
+  margin: 0;
+  color: #35435f;
+  font-weight: 600;
+}
+.installer-info > .installer-fineprint {
+  font-size: 11px;
+  color: #7c879c;
+}
+.installer-signature {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 20px 6px;
+  color: #647395;
+}
+.installer-signature > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.installer-signature h3 {
+  font-size: 14px;
+  color: #485978;
+}
+.installer-signature p {
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 8px 0 10px;
+}
+.installer-signature .text-link {
+  font-size: 12px;
+}
+.installer-signin {
+  padding: 24px 15px 15px;
+  text-align: center;
+}
+.installer-signin > svg {
+  color: #778bc6;
+  margin-bottom: 15px;
+}
+.installer-signin h3 {
+  font-size: 19px;
+  color: #34425e;
+}
+.installer-signin p {
+  font-size: 14px;
+  color: #6c7890;
+  line-height: 1.8;
+  margin: 13px auto 23px;
+  max-width: 340px;
+}
+.installer-signin .button {
+  font-size: 14px;
+}
+.installer-status {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 28px 0;
+  font-size: 14px;
+  color: #6c7890;
+}
+.installer-spinner {
+  animation: installer-spin 1.2s linear infinite;
+}
+@keyframes installer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.installer-notice {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #6c7890;
+  padding: 16px 0;
+}
+.installer-notice .button {
+  margin-top: 15px;
+}
+.installer-uploaded {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  border: 1px solid #dde6f7;
+  background: #f7f9ff;
+  border-radius: 17px;
+}
+.installer-uploaded > div {
+  min-width: 0;
+  flex: 1;
+}
+.installer-uploaded strong {
+  font-size: 16px;
+  color: #374461;
+  overflow-wrap: anywhere;
+}
+.installer-uploaded p {
+  font-size: 12px;
+  color: #6d7b95;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.installer-uploaded small {
+  color: #8791a6;
+  font-size: 11px;
+  display: block;
+  margin-top: 5px;
+}
+.installer-delete {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  color: #8390a9;
+  border-radius: 12px;
+  border: 0;
+  background: #edf1fa;
+  cursor: pointer;
+}
+.installer-delete:hover {
+  color: #bd4b66;
+  background: #fcebf0;
+}
+.installer-delete:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.installer-progress {
+  margin: 22px 0 5px;
+}
+.installer-progress > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 12px;
+  color: #61749e;
+}
+.installer-progress progress {
+  display: block;
+  width: 100%;
+  margin-top: 11px;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e7edf9;
+}
+.installer-progress progress::-webkit-progress-bar {
+  background: #e7edf9;
+}
+.installer-progress progress::-webkit-progress-value {
+  background: #6280e8;
+  border-radius: 10px;
+}
+.installer-progress progress::-moz-progress-bar {
+  background: #6280e8;
+  border-radius: 10px;
+}
+.installer-link-expiry {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 15px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #7181a3;
+}
+.installer-link-expiry svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+@media (max-width: 760px) {
+  .personal-installer {
+    padding-top: 12px;
+  }
+  .installer-heading {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-bottom: 24px;
+  }
+  .installer-heading h1 {
+    font-size: 32px;
+  }
+  .installer-heading p {
+    font-size: 14px;
+  }
+  .installer-illustration {
+    display: none;
+  }
+  .installer-stepper {
+    gap: 9px;
+    margin-bottom: 23px;
+  }
+  .installer-stepper li {
+    font-size: 11px;
+    gap: 7px;
+    padding-bottom: 13px;
+  }
+  .installer-stepper li > span {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    font-size: 11px;
+  }
+  .installer-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .installer-workspace,
+  .installer-info {
+    padding: 23px 20px;
+    border-radius: 22px;
+  }
+  .installer-card-heading h2 {
+    font-size: 19px;
+  }
+  .installer-card-heading p {
+    font-size: 11px;
+  }
+  .installer-dropzone {
+    padding: 25px 18px;
+  }
+  .installer-consent {
+    font-size: 12px;
+  }
+  .installer-uploaded {
+    padding: 13px;
+    gap: 10px;
+  }
+  .installer-uploaded .installer-file-symbol {
+    width: 43px;
+    height: 50px;
+    border-radius: 10px;
+  }
+  .installer-uploaded strong {
+    font-size: 15px;
+  }
+  .installer-delete {
+    width: 36px;
+  }
+  .installer-signature {
+    padding: 9px 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .installer-spinner {
+    animation: none;
+  }
+  .installer-dropzone {
+    transition: none;
+  }
+}
+
+.installer-cancel {
+  border: 0;
+  background: transparent;
+  padding: 10px 0;
+  margin-top: 6px;
+  min-height: 40px;
+  font-size: 12px;
+  color: #6479ad;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

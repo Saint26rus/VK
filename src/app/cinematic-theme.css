@@ -1,0 +1,904 @@
+/* One cinematic surface for the storefront and every working route. */
+body.cinema-theme {
+  --blue: #efc3d6;
+  --ink: #f3eff8;
+  --muted: #a7a3b6;
+  --line: #ffffff17;
+  --bg: #090910;
+  --soft: #ffffff09;
+  --cinema-surface: #15141eea;
+  --cinema-highlight: #e9c0d0;
+  background: #090910;
+  color: #f3eff8;
+  isolation: isolate;
+  font-size: 15px;
+  color-scheme: dark;
+}
+.cinema-theme ::selection {
+  background: #a04b77;
+  color: #fff;
+}
+.cinema-theme :is(a, button, input, select):focus-visible {
+  outline: 2px solid #e8bbd8;
+  outline-offset: 5px;
+}
+.cinema-theme .demo-strip {
+  background: #111019;
+  color: #a8a2b3;
+  border-bottom: 1px solid #ffffff0a;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+.cinema-theme .site-header {
+  background: #0c0b13d9;
+  border-bottom: 1px solid #ffffff12;
+  backdrop-filter: blur(24px);
+}
+.cinema-theme .site-header.is-scrolled {
+  background: #0c0b13ed;
+  box-shadow: 0 15px 40px #00000030;
+  border-color: #ffffff1a;
+}
+.cinema-theme .header-inner {
+  max-width: 1440px;
+  height: 78px;
+  padding-inline: 5vw;
+  gap: 24px;
+}
+.cinema-theme .wordmark {
+  color: #f7f3ff;
+  font-weight: 850;
+}
+.cinema-theme .wordmark > span {
+  background: #d29ab9;
+}
+.cinema-theme .desktop-nav {
+  gap: 28px;
+}
+.cinema-theme .desktop-nav a {
+  color: #a19aac;
+  font-size: 12px;
+  font-weight: 550;
+  padding-block: 29px;
+}
+.cinema-theme .desktop-nav a:hover,
+.cinema-theme .desktop-nav a.active {
+  color: #f7eff8;
+}
+.cinema-theme .desktop-nav a.active:after {
+  background: #e6b3cc;
+  width: 3px;
+  height: 3px;
+  bottom: 17px;
+}
+.cinema-theme .header-help {
+  color: #b7adbf;
+}
+.cinema-theme .cart-button {
+  background: #ffffff09;
+  border: 1px solid #ffffff17;
+  color: #eee5f2;
+  box-shadow: none;
+}
+.cinema-theme .cart-button b {
+  background: #e7bfd1;
+  color: #1b1421;
+}
+.cinema-theme .main-container {
+  max-width: 1320px;
+  padding: 46px 5vw 90px;
+  position: relative;
+}
+.cinema-theme .main-container:has(> .cinematic-home) {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+.cinema-theme .page-heading {
+  padding-top: 20px;
+  padding-bottom: 38px;
+}
+.cinema-theme .page-title {
+  color: #f3eef8;
+  font-size: clamp(36px, 5vw, 64px);
+  letter-spacing: -0.065em;
+  font-weight: 650;
+  line-height: 1.08;
+}
+.cinema-theme .page-lead {
+  color: #a69fb1;
+  font-size: 15px;
+  line-height: 1.9;
+  max-width: 650px;
+}
+.cinema-theme :is(.eyebrow, .hero-eyebrow) {
+  color: #bba8bb;
+  letter-spacing: 0.2em;
+  font-size: 10px;
+}
+.cinema-theme :is(.button, .account-panel button) {
+  border-radius: 999px;
+  min-height: 48px;
+  transition:
+    transform 230ms var(--motion-ease),
+    background-color 200ms,
+    box-shadow 230ms,
+    border-color 200ms;
+}
+.cinema-theme :is(.button-primary, .account-panel button) {
+  background: #f0eafa;
+  color: #17121e;
+  border: 1px solid #ffffff55;
+  box-shadow: 0 7px 25px #e1b5d114;
+  font-weight: 750;
+}
+.cinema-theme :is(.button-primary, .account-panel button):hover:not(:disabled) {
+  background: #fff;
+  box-shadow: 0 8px 35px #e1b5d126;
+  transform: translateY(-2px);
+}
+.cinema-theme .button-secondary {
+  color: #ded3e4;
+  background: #ffffff06;
+  border: 1px solid #ffffff21;
+  box-shadow: none;
+}
+.cinema-theme .button-secondary:hover {
+  background: #ffffff10;
+  border-color: #ffffff40;
+}
+.cinema-theme button:disabled,
+.cinema-theme .installer-main-action:disabled {
+  color: #8e869c;
+  background: #292431;
+  border-color: #ffffff0a;
+  opacity: 0.7;
+  box-shadow: none;
+}
+.cinema-theme :is(.text-link, .back-link, .legal-back-link) {
+  color: #dec3d9;
+}
+.cinema-theme
+  :is(
+    .caption,
+    .muted,
+    .page-lead,
+    .catalog-build-info,
+    .detail-requirements p,
+    .purchase-description
+  ) {
+  color: #aaa1b7;
+}
+.cinema-theme
+  :is(
+    .panel,
+    .catalog-card,
+    .detail-main,
+    .detail-sidebar,
+    .purchase-card,
+    .order-summary,
+    .order-line,
+    .empty-state,
+    .account-panel,
+    .account-order,
+    .help-step,
+    .faq-item,
+    .help-callout,
+    .installer-workspace,
+    .installer-info,
+    .legal-document-card,
+    .legal-article,
+    .legal-contents,
+    .legal-status-note,
+    .install-card,
+    .review-app
+  ) {
+  background: linear-gradient(135deg, #1d1824ed, #11121be8);
+  border: 1px solid #ffffff16;
+  box-shadow: 0 20px 70px #0000001a;
+  color: #f0eaf5;
+}
+.cinema-theme :is(.catalog-card, .legal-document-card) {
+  transition:
+    transform 450ms var(--motion-ease),
+    border-color 350ms,
+    box-shadow 350ms;
+  transform-style: preserve-3d;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cinema-theme :is(.catalog-card, .legal-document-card):hover {
+    transform: perspective(1000px) rotateY(calc(var(--pointer-x, 0) * 3deg))
+      rotateX(calc(var(--pointer-y, 0) * -3deg)) translateY(-6px);
+    border-color: #d5aac153;
+    box-shadow: 0 22px 65px #00000050;
+  }
+  .cinema-theme .catalog-card:hover .app-icon {
+    transform: translateY(-3px) rotate(-3deg) scale(1.05);
+  }
+}
+.cinema-theme .app-icon {
+  box-shadow: 0 12px 30px #00000030;
+  transition: transform 500ms var(--motion-ease);
+}
+.cinema-theme
+  :is(
+    .catalog-card h2,
+    .section-head h2,
+    .detail-name,
+    .purchase-price,
+    .summary-total,
+    .order-line h3,
+    .empty-state h2,
+    .account-panel h1,
+    .account-panel h2,
+    .help-step h2,
+    .faq-item h3,
+    .help-callout h2
+  ) {
+  color: #eee7f5;
+}
+.cinema-theme
+  :is(
+    .catalog-card p,
+    .catalog-card .catalog-build-info,
+    .app-row-description,
+    .detail-tagline,
+    .description-content p,
+    .help-step p,
+    .faq-item p,
+    .help-callout p,
+    .account-order > span,
+    .account-panel > p,
+    .account-panel form > p,
+    .empty-state p,
+    .order-line p
+  ) {
+  color: #aaa2b7;
+}
+.cinema-theme .catalog-card .catalog-build-info {
+  background: #ffffff05;
+  border: 1px solid #ffffff09;
+}
+.cinema-theme .app-category {
+  color: #b9a2c2;
+  background: #c69aca0d;
+}
+.cinema-theme .catalog-card-bottom {
+  border-color: #ffffff12;
+}
+.cinema-theme
+  :is(.catalog-card .app-price, .app-row .app-price, .app-row-price) {
+  color: #ece0f1;
+}
+.cinema-theme
+  :is(
+    .search-field,
+    .sort-button,
+    .search-box,
+    .account-panel input,
+    .account-panel select
+  ) {
+  color: #e9deee;
+  background: #15131f;
+  border: 1px solid #ffffff1e;
+}
+.cinema-theme .search-field input {
+  color: #eae3f0;
+}
+.cinema-theme input::placeholder {
+  color: #888095;
+}
+.cinema-theme :is(.category-filters, .category-tabs) button {
+  background: #ffffff06;
+  color: #aaa0b6;
+  border-color: #ffffff12;
+}
+.cinema-theme :is(.category-filters, .category-tabs) button.active {
+  background: #e9d8ec;
+  color: #221929;
+  border-color: #e9d8ec;
+}
+.cinema-theme :is(.category-filters, .category-tabs) button:hover {
+  color: #f3e8f6;
+  background: #ffffff12;
+}
+.cinema-theme :is(.category-filters, .category-tabs) button.active:hover {
+  color: #221929;
+  background: #e9d8ec;
+}
+.cinema-theme
+  :is(
+    .category-pill,
+    .trial-banner,
+    .trial-status,
+    .detail-status,
+    .detail-badge,
+    .purchase-note,
+    .demo-payment,
+    .storage-warning,
+    .help-banner,
+    .own-ipa-banner
+  ) {
+  background: #21192c;
+  color: #beacc9;
+  border-color: #ffffff19;
+  box-shadow: none;
+}
+.cinema-theme
+  :is(
+    .trial-banner h2,
+    .trial-banner strong,
+    .trial-card h2,
+    .trial-card strong,
+    .help-banner h3,
+    .own-ipa-banner h2,
+    .demo-payment strong
+  ) {
+  color: #e9d7ef;
+}
+.cinema-theme
+  :is(
+    .trial-banner p,
+    .trial-card p,
+    .help-banner p,
+    .own-ipa-banner p,
+    .demo-payment p
+  ) {
+  color: #b2a1bf;
+}
+.cinema-theme
+  :is(
+    .benefit-icon,
+    .help-banner-icon,
+    .own-ipa-banner-icon,
+    .empty-icon,
+    .legal-card-icon,
+    .legal-hero-mark
+  ) {
+  background: #cf9fc20d;
+  color: #ddbbd4;
+  border-color: #ffffff17;
+  box-shadow: none;
+}
+.cinema-theme
+  :is(
+    .detail-facts,
+    .detail-stat,
+    .app-facts,
+    .app-metadata,
+    .requirement-box,
+    .purchase-features span,
+    .summary-line,
+    .order-line,
+    .faq-item,
+    .faq-item button,
+    .detail-tabs,
+    .detail-tab,
+    .help-documents-link
+  ) {
+  border-color: #ffffff14;
+}
+.cinema-theme
+  :is(
+    .detail-facts,
+    .detail-stat,
+    .app-facts,
+    .app-metadata,
+    .requirement-box
+  ) {
+  background: #ffffff04;
+  color: #b5a9c2;
+}
+.cinema-theme
+  :is(
+    .detail-facts strong,
+    .detail-stat strong,
+    .app-facts strong,
+    .requirement-box strong
+  ) {
+  color: #eee1f5;
+}
+.cinema-theme .faq-item button {
+  color: #e5daec;
+  background: transparent;
+}
+.cinema-theme .summary-total {
+  border-color: #ffffff21;
+}
+.cinema-theme .account-panel {
+  backdrop-filter: blur(16px);
+}
+.cinema-theme .account-panel a {
+  color: #e0bcd5;
+}
+.cinema-theme .account-panel .button-primary {
+  color: #211629;
+}
+.cinema-theme .account-order {
+  background: #ffffff04;
+}
+.cinema-theme .installer-heading h1 {
+  font-weight: 600;
+  color: #f4edf8;
+}
+.cinema-theme .installer-heading h1 span {
+  color: #cba7c2;
+}
+.cinema-theme .personal-installer {
+  --installer-ink: #eee7f5;
+  --installer-muted: #a69bb4;
+}
+.cinema-theme
+  :is(
+    .installer-heading p,
+    .installer-card-heading p,
+    .installer-info > p,
+    .installer-signature p,
+    .installer-fineprint
+  ) {
+  color: #a59ab3;
+}
+.cinema-theme .installer-stepper li {
+  border-color: #ffffff10;
+  color: #8b809c;
+}
+.cinema-theme .installer-stepper li > span {
+  background: #ffffff08;
+}
+.cinema-theme .installer-stepper li.active {
+  color: #e0bed7;
+  border-color: #bc83ab;
+}
+.cinema-theme .installer-stepper li.active > span {
+  background: #8b52782e;
+}
+.cinema-theme :is(.installer-soft-icon, .installer-file-symbol) {
+  background: #312235;
+  color: #e2bad4;
+  border-color: #ffffff16;
+  box-shadow: none;
+}
+.cinema-theme .installer-dropzone {
+  background: #ffffff03;
+  border-color: #735b80;
+}
+.cinema-theme .installer-dropzone:hover {
+  background: #c997be09;
+  border-color: #bc94b6;
+}
+.cinema-theme .installer-dropzone strong,
+.cinema-theme .installer-uploaded strong {
+  color: #eae0f2;
+}
+.cinema-theme .installer-choose {
+  color: #e4d1eb;
+  background: #ffffff0a;
+}
+.cinema-theme .installer-consent,
+.cinema-theme .installer-consent a {
+  color: #b7a4c4;
+}
+.cinema-theme .installer-consent input {
+  accent-color: #d4aacd;
+}
+.cinema-theme :is(.installer-uploaded, .installer-feedback) {
+  background: #c499c008;
+  border-color: #ffffff18;
+  color: #c3aece;
+}
+.cinema-theme .installer-delete {
+  background: #ffffff09;
+  color: #b6a4c4;
+}
+.cinema-theme .installer-delete:hover {
+  background: #b5476b22;
+  color: #efb4c8;
+}
+.cinema-theme .installer-info dd {
+  color: #dccde5;
+}
+.cinema-theme .installer-info dl > div {
+  border-color: #ffffff10;
+}
+.cinema-theme .installer-signature h3 {
+  color: #d8c6e2;
+}
+.cinema-theme .installer-illustration {
+  opacity: 0.7;
+  filter: hue-rotate(35deg) saturate(0.55);
+}
+.cinema-theme .installer-signin h3 {
+  color: #e2d3eb;
+}
+.cinema-theme .legal-card-action,
+.cinema-theme .legal-contents a,
+.cinema-theme .legal-related a {
+  color: #dabbd3;
+}
+.cinema-theme .legal-article h2,
+.cinema-theme .legal-document-card h2 {
+  color: #ece2f3;
+  font-weight: 600;
+}
+.cinema-theme
+  :is(
+    .legal-article p,
+    .legal-article li,
+    .legal-document-card p,
+    .legal-status-note p,
+    .legal-draft-label,
+    .legal-updated
+  ) {
+  color: #ada0b9;
+}
+.cinema-theme .legal-hero-mark {
+  background: radial-gradient(circle, #4a2d4b, #18131f);
+}
+.cinema-theme .legal-status-note strong {
+  color: #d9c2e3;
+}
+.cinema-theme .legal-contents {
+  background: #17121ce8;
+}
+.cinema-theme .legal-related {
+  border-color: #ffffff14;
+}
+.cinema-theme .site-footer {
+  color: #b2a3c0;
+  border-top-color: #ffffff12;
+  max-width: 1180px;
+  padding-top: 44px;
+}
+.cinema-theme
+  :is(
+    .site-footer p,
+    .footer-disclaimer,
+    .footer-documents a,
+    .site-footer > a
+  ) {
+  color: #a097ad;
+}
+.cinema-theme .footer-documents {
+  border-color: #ffffff10;
+}
+.cinema-theme .footer-documents a:hover {
+  color: #efd6ec;
+}
+.cinema-theme .mobile-nav {
+  background: #111019ed;
+  border-color: #ffffff16;
+  box-shadow: 0 -12px 40px #00000040;
+  backdrop-filter: blur(24px);
+}
+.cinema-theme .mobile-nav a {
+  color: #8c819c;
+}
+.cinema-theme .mobile-nav a.active {
+  color: #f2d1e8;
+}
+.cinema-theme .mobile-nav a.active > svg {
+  fill: #e1aac51c;
+}
+.cinema-theme .toast {
+  background: #201527ed;
+  border: 1px solid #87617d;
+  color: #f5eafa;
+  box-shadow: 0 15px 55px #00000050;
+}
+.cinema-theme .toast a {
+  color: #f0cfeb;
+}
+.cinema-theme .install-shell {
+  background: transparent;
+}
+.cinema-theme .install-brand {
+  color: #f2eaf8;
+}
+.cinema-theme .install-brand span {
+  color: #c99ebc;
+}
+.cinema-theme .install-top-note,
+.cinema-theme .install-card p {
+  color: #a99db7;
+}
+.cinema-theme .install-card {
+  backdrop-filter: blur(18px);
+}
+.cinema-theme .install-card h1 {
+  color: #f4eaf9;
+  font-weight: 650;
+}
+.cinema-theme
+  :is(
+    .install-trial,
+    .install-meta,
+    .install-facts,
+    .install-access,
+    .install-notice,
+    .install-warning,
+    .install-step-number
+  ) {
+  background: #ffffff07;
+  border-color: #ffffff17;
+  color: #c8b3d4;
+}
+.cinema-theme
+  :is(.install-meta strong, .install-facts strong, .install-card strong) {
+  color: #eee0f6;
+}
+.cinema-theme .install-button:not([aria-disabled="true"]) {
+  background: #f1e7f8;
+  color: #23152e;
+  box-shadow: 0 8px 32px #c79bbc15;
+  border-color: transparent;
+}
+.cinema-theme .install-button[aria-disabled="true"] {
+  background: #2a2433;
+  color: #8c7c9b;
+  border-color: #ffffff10;
+}
+.cinema-theme :is(.install-retry, .install-recovery-account, .install-back) {
+  color: #d4acd1;
+}
+.cinema-theme :is(.install-status, .install-message) {
+  color: #bc9bc9;
+}
+.cinema-theme .install-steps li::before {
+  background: #302239;
+  color: #e2bad7;
+}
+.cinema-theme .install-notice {
+  color: #c3a9c7;
+}
+.cinema-theme .install-review {
+  color: #f3e7fb;
+}
+.cinema-theme .install-review select {
+  background: #17121e;
+  color: #d8c6e3;
+  border-color: #ffffff20;
+}
+.cinema-route-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.34;
+  background: radial-gradient(ellipse at 75% 30%, #371c36, transparent 65%);
+}
+.cinema-route-backdrop > .cinematic-scene {
+  position: absolute;
+  width: min(105vw, 1300px);
+  height: 100svh;
+  right: -25%;
+  top: 0;
+  opacity: 0.55;
+}
+.cinema-backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #090910 15%, #09091088 55%, #09091011);
+}
+.motion-toggle {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 45;
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 15px;
+  border: 1px solid #ffffff20;
+  border-radius: 50px;
+  background: #1a1424d9;
+  backdrop-filter: blur(20px);
+  color: #d4bfdc;
+  font-size: 10px;
+  box-shadow: 0 8px 35px #00000025;
+  transition:
+    background-color 200ms,
+    border-color 200ms;
+}
+.motion-toggle:hover {
+  background: #3a2846;
+  border-color: #ffffff40;
+}
+body[data-motion-paused="true"] *,
+body[data-motion-paused="true"] *::before,
+body[data-motion-paused="true"] *::after {
+  animation-play-state: paused !important;
+}
+body[data-motion-paused="true"] :is(.catalog-card, .legal-document-card):hover {
+  transform: none;
+}
+@media (max-width: 1000px) {
+  .cinema-theme .desktop-nav {
+    gap: 18px;
+  }
+  .cinema-theme .header-inner {
+    gap: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .cinema-theme .header-inner {
+    height: 66px;
+    padding-inline: 20px;
+  }
+  .cinema-theme .main-container {
+    padding: 30px 16px 75px;
+  }
+  .cinema-theme .main-container:has(> .cinematic-home) {
+    padding: 0;
+  }
+  .cinema-theme .page-title {
+    font-size: clamp(33px, 9.5vw, 45px);
+  }
+  .cinema-theme .page-heading {
+    padding-top: 8px;
+    padding-bottom: 27px;
+  }
+  .cinema-theme .page-lead {
+    font-size: 14px;
+  }
+  .cinema-theme .site-footer {
+    margin-inline: 20px;
+    padding-bottom: 112px;
+  }
+  .cinema-theme .catalog-card {
+    border-radius: 21px;
+  }
+  .cinema-theme .mobile-nav a span {
+    font-size: 9px;
+  }
+  .cinema-theme .account-panel {
+    padding: 24px 20px;
+  }
+  .cinema-theme .installer-heading h1 {
+    font-size: 32px;
+  }
+  .cinema-theme .install-card {
+    border-radius: 26px;
+    padding-inline: 23px;
+  }
+  .cinema-route-backdrop > .cinematic-scene {
+    right: -42%;
+    opacity: 0.45;
+    width: 150vw;
+  }
+  .motion-toggle {
+    right: 14px;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    width: 42px;
+    min-height: 42px;
+    padding: 10px;
+  }
+  .motion-toggle span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema-theme *,
+  .cinema-theme *::before,
+  .cinema-theme *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+  .cinema-theme :is(.catalog-card, .legal-document-card):hover {
+    transform: none;
+  }
+}
+
+.cinema-theme .category-pills button {
+  background: #ffffff06;
+  color: #b7a9c5;
+  border-color: #ffffff13;
+}
+.cinema-theme .category-pills button.active {
+  background: #e8d5eb;
+  color: #241a2c;
+  border-color: #e8d5eb;
+}
+.cinema-theme .product-heading h1,
+.cinema-theme .detail-section h2,
+.cinema-theme .process-row span {
+  color: #eee3f6;
+}
+.cinema-theme .product-heading p,
+.cinema-theme .detail-section p,
+.cinema-theme .build-details dt {
+  color: #b3a5bf;
+}
+.cinema-theme .build-details dd {
+  color: #dfcfe9;
+}
+.cinema-theme .build-details,
+.cinema-theme .build-details dl > div,
+.cinema-theme .process-row {
+  border-color: #ffffff15;
+}
+.cinema-theme .build-details dl > div,
+.cinema-theme .process-row b {
+  background: #ffffff06;
+}
+.cinema-theme .process-row b {
+  color: #d3b5da;
+}
+.cinema-theme .small-label,
+.cinema-theme .purchase-price-note {
+  color: #a998b8;
+}
+@keyframes cinema-page-enter {
+  from {
+    opacity: 0.7;
+    translate: 0 15px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.cinema-theme:not([data-cinema-route="home"]) .main-container {
+  animation: cinema-page-enter 600ms var(--motion-ease) both;
+}
+
+.cinema-theme .trial-banner-badge {
+  background: #e8d5eb;
+  color: #281c30;
+  border-color: #ffffff25;
+}
+.cinema-theme .install-shell .install-details {
+  background: #ffffff06;
+  border-color: #ffffff16;
+}
+.cinema-theme .install-shell .install-details dt {
+  color: #a899b7;
+}
+.cinema-theme .install-shell .install-details dd {
+  color: #eee0f6;
+}
+.cinema-theme .install-shell .install-details > div + div {
+  border-color: #ffffff12;
+}
+.cinema-theme .install-shell .install-link-status {
+  background: #ffffff05;
+  color: #beaccd;
+  border-color: #ffffff18;
+}
+.cinema-theme .install-shell .install-link-status[data-state="ready"] {
+  background: #4b745b18;
+  color: #bad1c1;
+  border-color: #79b58d32;
+}
+.cinema-theme .install-shell .install-link-status[data-state="expired"] {
+  background: #916d3a18;
+  color: #d3bb94;
+  border-color: #ad895b32;
+}
+.cinema-theme .install-shell .install-link-status[data-state="invalid"] {
+  background: #ad54701a;
+  color: #dcb0bf;
+  border-color: #ad547032;
+}
+.cinema-theme
+  .install-shell
+  .install-button:not([aria-disabled="true"]):not(:disabled) {
+  background: #f0e8f8;
+  border-color: #ffffff55;
+  color: #261731;
+  border-radius: 999px;
+}
+.cinema-theme .install-shell .install-steps li {
+  color: #b7a7c7;
+}
+.cinematic-scene-phone .cinematic-poster-phone-wrap {
+  width: min(80%, 560px);
+}
+@media (max-width: 760px) {
+  .cinematic-scene-phone .cinematic-poster-phone-wrap {
+    width: min(72%, 330px);
+  }
+}

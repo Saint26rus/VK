@@ -1,0 +1,38 @@
+name: Validate store
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Check formatting and show proposed changes on failure
+        run: |
+          if ! npm run format:check; then
+            npm run format
+            git diff -- src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts
+            exit 1
+          fi
+      - run: npm run manifests:check
+      - run: npm run test:ipa-import
+      - run: npm run build
+      - run: npm run test:db
+      - run: npm run test:install-security
+      - run: npm run test:private-db
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: 'true'

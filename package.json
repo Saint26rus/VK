@@ -1,0 +1,48 @@
+{
+  "name": "applo-store",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:db": "node supabase/tests/rls-smoke.mjs",
+    "test:install-security": "node scripts/test-install-security.mjs && npm run test:buyer-auth && npm run test:login-recovery && npm run test:personal-installer",
+    "test:login-recovery": "node scripts/test-account-return.mjs && node scripts/test-owner-install-status.mjs",
+    "test:buyer-auth": "node scripts/test-buyer-auth.mjs",
+    "test:private-db": "node supabase/tests/private-delivery-smoke.mjs && node supabase/tests/trial-delivery-smoke.mjs && node supabase/tests/drive-reader-smoke.mjs && node supabase/tests/owner-package-smoke.mjs && node supabase/tests/large-package-smoke.mjs && node supabase/tests/owner-per-app-smoke.mjs && node supabase/tests/owner-authorized-sources-smoke.mjs",
+    "test:ipa-import": "python3 scripts/test-ipa-metadata.py && node scripts/test-ipa-import.mjs",
+    "ipa:import": "node scripts/import-ipa-metadata.mjs",
+    "manifests:generate": "node scripts/generate-manifests.mjs",
+    "manifests:check": "node scripts/generate-manifests.mjs --check",
+    "owner-test:mint": "node scripts/mint-owner-install-link.mjs",
+    "capture": "node scripts/capture.mjs",
+    "format": "prettier --write src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts",
+    "format:check": "prettier --check src tests scripts public/tools public/install-assets playwright.config.ts next.config.ts",
+    "test:personal-installer": "node scripts/test-personal-ipa-metadata.mjs && node scripts/test-personal-installer.mjs",
+    "test:cinema-3d": "TAPLI_TEST_WEBGL=true playwright test tests/cinematic.spec.ts --project=desktop --grep \"actual WebGL renders\" --workers=1"
+  },
+  "dependencies": {
+    "gsap": "3.15.1",
+    "lucide-react": "1.88.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "0.187.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

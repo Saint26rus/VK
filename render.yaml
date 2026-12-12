@@ -1,0 +1,15 @@
+# Demo only: no live checkout, Supabase connection, or paid resources.
+services:
+  - type: web
+    name: applo-store-demo
+    runtime: node
+    repo: https://github.com/Saint26rus/VK
+    branch: codex/applo-store
+    plan: free
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24.22.3'

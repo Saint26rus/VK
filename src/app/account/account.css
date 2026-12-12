@@ -1,0 +1,113 @@
+.tapli-account {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+.account-panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(20px, 5vw, 36px);
+  margin-top: 24px;
+  display: grid;
+  gap: 18px;
+}
+.account-panel form,
+.account-panel label {
+  display: grid;
+  gap: 12px;
+}
+.account-panel input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 48px;
+  padding: 12px;
+  font-size: 16px;
+}
+.account-panel button {
+  background: var(--blue);
+  color: white;
+  padding: 14px;
+  border-radius: 12px;
+  font-weight: 750;
+}
+.account-panel a {
+  color: var(--blue);
+}
+.account-order {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.account-panel input[type="checkbox"] {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  padding: 0;
+}
+.account-panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .tapli-account {
+    padding: 0;
+  }
+}
+
+/* Match account cards to the catalog's visual hierarchy. */
+.tapli-account {
+  max-width: 720px;
+  padding-block: 12px 32px;
+}
+.account-panel {
+  border-radius: 26px;
+  box-shadow: 0 10px 32px #263c6a09;
+  gap: 20px;
+}
+.account-panel h1 {
+  font-size: clamp(27px, 6vw, 38px);
+  line-height: 1.2;
+}
+.account-panel h2 {
+  font-size: 21px;
+}
+.account-panel input {
+  background: #f8faff;
+  border-radius: 14px;
+}
+.account-panel button {
+  min-height: 48px;
+  border-radius: 14px;
+}
+.account-order {
+  background: #f7f9fd;
+  border-radius: 18px;
+  padding: 17px;
+  gap: 10px;
+  min-width: 0;
+}
+.account-order strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.account-order > span {
+  color: #596781;
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .account-panel {
+    margin-top: 0;
+    padding: 20px;
+  }
+}
+
+.account-card .account-legal-links {
+  font-size: 12px;
+  line-height: 1.8;
+  margin-top: 20px;
+}
