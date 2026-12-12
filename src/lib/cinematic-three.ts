@@ -916,7 +916,9 @@ export function mountCinematicScene(
       previousComposition = 0;
       sceneProgress();
       if (paused()) {
-        pointerX = pointerY = smoothX = smoothY = 0;
+        // Keep the eased pose when pausing. On resume the pointer influence
+        // decays from that pose rather than snapping to an immediate zero.
+        pointerX = pointerY = 0;
         renderStatic();
       } else if (!disposed && !lost && visible && !document.hidden) {
         previousTime = 0;
