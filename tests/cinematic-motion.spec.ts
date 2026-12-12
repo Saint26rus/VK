@@ -60,6 +60,42 @@ test("the photographic scene moves while visible, pauses offscreen and follows t
     .click();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(photo).toHaveCSS("animation-play-state", "running");
+  if (page.viewportSize()!.width < 761) {
+    // Sample extrema after normal playback checks: script playback controls
+    // override the CSS play-state, so they must not affect the pause scenario.
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(photo).toHaveCSS("animation-play-state", "running");
+    const poses = await photo.evaluate((element) => {
+      const animation = element
+        .getAnimations()
+        .find(
+          (item) =>
+            (item as CSSAnimation).animationName ===
+            "cinema-poster-phone-drift",
+        )!;
+      const header = document
+        .querySelector(".site-header")!
+        .getBoundingClientRect();
+      const copy = document
+        .querySelector(".cinema-intro .cinema-kicker")!
+        .getBoundingClientRect();
+      const samples = [0, 0.5].map((phase) => {
+        animation.pause();
+        animation.currentTime =
+          Number(animation.effect!.getTiming().duration) * phase;
+        const bounds = element.getBoundingClientRect();
+        return {
+          top: bounds.top - header.bottom,
+          bottom: copy.top - bounds.bottom,
+        };
+      });
+      return samples;
+    });
+    for (const pose of poses) {
+      expect(pose.top).toBeGreaterThan(4);
+      expect(pose.bottom).toBeGreaterThan(8);
+    }
+  }
 });
 
 test("original catalog imagery has scroll depth while its purchase controls stay aligned", async ({

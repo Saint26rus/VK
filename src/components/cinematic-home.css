@@ -646,16 +646,21 @@
   }
   .cinematic-home .cinema-chapter .cinema-chapter-stage,
   .cinematic-home .cinema-chapter.hero .hero-art {
+    --mobile-stage-height: clamp(270px, 42svh, 420px);
     position: relative;
     inset: auto;
     width: calc(100% + 44px);
-    height: clamp(270px, 42svh, 420px);
+    height: var(--mobile-stage-height);
     min-height: 270px;
     margin: 0 -22px 10px;
     transform: translate3d(0, calc(var(--chapter-progress, 0) * -20px), 0);
     flex-shrink: 0;
     overflow: hidden;
     order: 0;
+  }
+  .cinematic-home .cinema-intro .cinematic-poster-phone-wrap {
+    width: min(72%, calc((var(--mobile-stage-height) - 56px) * 0.82476));
+    top: 10px;
   }
   .cinematic-home .cinema-chapter .cinema-chapter-copy,
   .cinematic-home .cinema-chapter.hero .hero-copy {
