@@ -145,7 +145,7 @@ test("all three local studio renders fit their frame and do not intercept the in
     await expect(scene).toHaveCSS("pointer-events", "none");
     await expect(scene.locator("canvas")).toHaveCount(0);
     const photo = scene.locator(".cinematic-poster-photo");
-    const path = `/artwork/cinema/${file}-realistic.webp`;
+    const path = `/artwork/cinema/${file}-popular.svg`;
     await expect(photo).toHaveAttribute("src", path);
     await expect
       .poll(() =>
@@ -154,7 +154,7 @@ test("all three local studio renders fit their frame and do not intercept the in
       .toBe(836);
     const response = await request.get(path);
     expect(response.ok()).toBe(true);
-    expect(response.headers()["content-type"]).toContain("image/webp");
+    expect(response.headers()["content-type"]).toContain("image/svg+xml");
     const frame = await scene.boundingBox();
     const painted = await photo.boundingBox();
     expect(frame).not.toBeNull();

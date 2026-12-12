@@ -13,7 +13,7 @@ export const cinematicAppIcons = [
 ];
 
 export const cinematicPhotoPosters = {
-  phone: "/artwork/cinema/phone-realistic.webp",
-  orbit: "/artwork/cinema/orbit-realistic.webp",
-  installer: "/artwork/cinema/installer-realistic.webp",
+  phone: "/artwork/cinema/phone-popular.svg",
+  orbit: "/artwork/cinema/orbit-popular.svg",
+  installer: "/artwork/cinema/installer-popular.svg",
 } as const;
