@@ -287,6 +287,8 @@ test("an already open installation page disables its button when the test link e
 test("each of the 44 installation buttons accepts its own valid synthetic signed manifest", async ({
   page,
 }) => {
+  // This case navigates to 44 complete pages, including their decorative scenes.
+  test.setTimeout(180000);
   const privateKey = await fixtureKey(page);
   await page.route("**/api/install/sessions*", (route) =>
     route.fulfill({ json: { enabled: false } }),
