@@ -148,7 +148,9 @@ test("all three local studio renders fit their frame and do not intercept the in
     const path = `/artwork/cinema/${file}-realistic.webp`;
     await expect(photo).toHaveAttribute("src", path);
     await expect
-      .poll(() => photo.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .poll(() =>
+        photo.evaluate((img) => (img as HTMLImageElement).naturalWidth),
+      )
       .toBe(836);
     const response = await request.get(path);
     expect(response.ok()).toBe(true);

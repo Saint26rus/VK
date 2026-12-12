@@ -337,13 +337,8 @@ body[data-motion-paused="true"] .cinematic-poster-phone-wrap {
   height: 100%;
   min-height: 0;
   object-fit: contain;
-  mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 4%,
-      #000 96%,
-      transparent
-    ),
+  mask-image:
+    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
     linear-gradient(to bottom, transparent, #000 4%, #000 90%, transparent);
   mask-composite: intersect;
 }
