@@ -6,6 +6,7 @@ import { ArrowDownToLine, ArrowLeft, ShieldCheck } from "lucide-react";
 import { verifyOwnerTestLink } from "@/lib/owner-test-link";
 import type { CatalogApp } from "@/lib/catalog";
 import { appArtworkStyle } from "@/lib/app-artwork";
+import MotionToggle from "./motion-toggle";
 
 type InstallLink = {
   appId: string;
@@ -560,7 +561,8 @@ export default function InstallLanding({
         </section>
       </main>
       <footer className="install-footer">
-        Тапли · Нужные приложения — под рукой
+        <span>Тапли · Нужные приложения — под рукой</span>
+        <MotionToggle />
       </footer>
     </div>
   );

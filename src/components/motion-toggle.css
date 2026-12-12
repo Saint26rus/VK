@@ -1,0 +1,76 @@
+.motion-setting {
+  display: flex;
+  flex-basis: 100%;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding-top: 20px;
+  border-top: 1px solid #ffffff15;
+  text-align: left;
+}
+
+.motion-setting-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.motion-setting-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.motion-setting-heading strong {
+  color: #decfe6;
+  font-weight: 600;
+}
+
+.motion-setting-status,
+.motion-setting-description {
+  color: #aaa0b5;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.motion-setting-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 15px;
+  border: 1px solid #ffffff25;
+  border-radius: 12px;
+  background: #ffffff06;
+  color: #e4d7e8;
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.motion-setting-action:hover {
+  background: #ffffff0f;
+  border-color: #ffffff40;
+}
+
+.motion-setting-action:focus-visible {
+  outline: 2px solid #d5b9da;
+  outline-offset: 4px;
+}
+
+.motion-setting-action svg {
+  flex-shrink: 0;
+}
+
+.install-footer .motion-setting {
+  max-width: 560px;
+  margin: 20px auto 0;
+}

@@ -7,7 +7,7 @@
 .cinematic-home {
   --cinema-white: #f5f2f6;
   --cinema-muted: #a4a0af;
-  --cinema-rose: #dfa2b9;
+  --cinema-rose: #b6718c;
   background: #080910;
   color: var(--cinema-white);
   overflow: clip;

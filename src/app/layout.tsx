@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./trial.css";
 import "./cinematic-theme.css";
-import MotionToggle from "@/components/motion-toggle";
+import { MotionPreferenceSync } from "@/components/motion-toggle";
 import CinematicBackdrop from "@/components/cinematic-backdrop";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default function RootLayout({
     <html lang="ru">
       <body className="cinema-theme">
         <CinematicBackdrop />
-        <MotionToggle />
+        <MotionPreferenceSync />
         {children}
       </body>
     </html>

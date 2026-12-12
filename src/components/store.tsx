@@ -44,6 +44,7 @@ import {
   type Category,
 } from "@/lib/catalog";
 import HelpContent from "./help";
+import MotionToggle from "./motion-toggle";
 import CinematicHome from "./cinematic-home";
 import { useStoreMotion } from "./use-store-motion";
 import { appArtworkStyle } from "@/lib/app-artwork";
@@ -826,6 +827,7 @@ export default function Store({
           их правообладателям. Размещение в каталоге не означает партнёрства с
           разработчиками.
         </div>
+        <MotionToggle />
       </footer>
       <nav className="mobile-nav" aria-label="Мобильная навигация">
         {nav.map((item) => (
