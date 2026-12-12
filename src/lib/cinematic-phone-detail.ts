@@ -70,30 +70,22 @@ export function addPhoneDetails(device: THREE.Group): void {
     roughness: 0.3,
     envMapIntensity: 0.65,
   });
-  const opticalInterior = new THREE.MeshStandardMaterial({
-    color: 0x101b20,
-    metalness: 0.28,
-    roughness: 0.26,
-    envMapIntensity: 0.25,
-  });
-  const apertureMaterial = new THREE.MeshStandardMaterial({
-    color: 0x030507,
-    metalness: 0.05,
-    roughness: 0.48,
-  });
+  const opticalInterior = new THREE.MeshBasicMaterial({ color: 0x050b10 });
+  const apertureMaterial = new THREE.MeshBasicMaterial({ color: 0x010204 });
   // A shallow convex cover reveals recessed optics while taking real softbox
   // highlights. Alpha blending avoids the extra full-scene transmission pass.
   const opticalGlass = new THREE.MeshPhysicalMaterial({
-    color: 0x54726e,
+    color: 0x18272b,
     metalness: 0,
     roughness: 0.08,
     clearcoat: 0.8,
     clearcoatRoughness: 0.055,
     ior: 1.52,
     specularIntensity: 0.8,
+    specularColor: 0x9ec2c2,
     envMapIntensity: 0.7,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.18,
     depthWrite: false,
   });
   const insulation = new THREE.MeshStandardMaterial({
@@ -102,12 +94,18 @@ export function addPhoneDetails(device: THREE.Group): void {
     metalness: 0,
   });
 
+  const optics = new THREE.Group();
+  // Compress protrusion around the rear glass rather than enlarging the body.
+  optics.scale.z = 0.76;
+  optics.position.z = -0.132 * (1 - 0.76);
+  hardware.add(optics);
+
   const plate = new THREE.Mesh(
     roundedSolid(1.23, 1.35, 0.075, 0.235),
     cameraPlate,
   );
   plate.position.set(0.37, 1.36, -0.188);
-  hardware.add(plate);
+  optics.add(plate);
 
   const footGeometry = new THREE.CylinderGeometry(0.254, 0.261, 0.035, 32);
   const barrelGeometry = new THREE.CylinderGeometry(0.237, 0.248, 0.065, 32);
@@ -134,36 +132,36 @@ export function addPhoneDetails(device: THREE.Group): void {
     const foot = new THREE.Mesh(footGeometry, edgeMetal);
     foot.rotation.x = Math.PI / 2;
     foot.position.set(x, y, -0.235);
-    hardware.add(foot);
+    optics.add(foot);
 
     const housing = new THREE.Mesh(barrelGeometry, barrel);
     housing.rotation.x = Math.PI / 2;
     housing.position.set(x, y, -0.275);
-    hardware.add(housing);
+    optics.add(housing);
 
     const rim = new THREE.Mesh(rimGeometry, satinMetal);
     rim.position.set(x, y, -0.309);
-    hardware.add(rim);
+    optics.add(rim);
 
     const recess = new THREE.Mesh(recessGeometry, opticalInterior);
     recess.rotation.y = Math.PI;
     recess.position.set(x, y, -0.31);
-    hardware.add(recess);
+    optics.add(recess);
 
     const iris = new THREE.Mesh(irisGeometry, edgeMetal);
     iris.position.set(x, y, -0.312);
-    hardware.add(iris);
+    optics.add(iris);
 
     const aperture = new THREE.Mesh(apertureGeometry, apertureMaterial);
     aperture.rotation.y = Math.PI;
     aperture.position.set(x, y, -0.313);
-    hardware.add(aperture);
+    optics.add(aperture);
 
     const cover = new THREE.Mesh(coverGeometry, opticalGlass);
     // SphereGeometry's pole points along +Y. Turn it toward the back (-Z).
     cover.rotation.x = -Math.PI / 2;
     cover.position.set(x, y, -0.315);
-    hardware.add(cover);
+    optics.add(cover);
   }
 
   const flashTrim = new THREE.Mesh(
@@ -171,7 +169,7 @@ export function addPhoneDetails(device: THREE.Group): void {
     satinMetal,
   );
   flashTrim.position.set(0.08, 1.83, -0.239);
-  hardware.add(flashTrim);
+  optics.add(flashTrim);
   const flash = new THREE.Mesh(
     new THREE.CircleGeometry(0.071, 24),
     new THREE.MeshPhysicalMaterial({
@@ -185,21 +183,21 @@ export function addPhoneDetails(device: THREE.Group): void {
   );
   flash.rotation.y = Math.PI;
   flash.position.set(0.08, 1.83, -0.24);
-  hardware.add(flash);
+  optics.add(flash);
   const sensor = new THREE.Mesh(
     new THREE.CircleGeometry(0.072, 24),
     opticalInterior,
   );
   sensor.rotation.y = Math.PI;
   sensor.position.set(0.07, 0.91, -0.237);
-  hardware.add(sensor);
+  optics.add(sensor);
   const microphone = new THREE.Mesh(
     new THREE.CircleGeometry(0.018, 12),
     darkPolymer,
   );
   microphone.rotation.y = Math.PI;
   microphone.position.set(0.08, 1.59, -0.239);
-  hardware.add(microphone);
+  optics.add(microphone);
 
   const buttonGeometry = roundedSolid(0.075, 0.59, 0.029, 0.031);
   for (const [x, y, scale] of [

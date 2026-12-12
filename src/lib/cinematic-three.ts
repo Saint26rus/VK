@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { addPhoneDetails } from "./cinematic-phone-detail";
 import { cinematicAppIcons } from "./cinematic-assets";
 import type { CinematicSceneVariant } from "@/components/cinematic-scene";
 
@@ -174,7 +175,9 @@ export function mountCinematicScene(
       events.fallback();
       return () => {};
     }
+    let studioTarget: THREE.WebGLRenderTarget | undefined;
     emergencyCleanup = () => {
+      studioTarget?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
@@ -182,27 +185,98 @@ export function mountCinematicScene(
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 0.96;
     canvas.setAttribute("aria-hidden", "true");
     host.appendChild(canvas);
 
     const scene = new THREE.Scene();
+    // Bake a local studio once: broad softboxes create real reflections on metal and glass.
+    const studio = new THREE.Scene();
+    studio.background = new THREE.Color(0x07080b);
+    const lightboxes: THREE.Mesh[] = [];
+    function softbox(
+      width: number,
+      height: number,
+      x: number,
+      y: number,
+      z: number,
+      rx: number,
+      ry: number,
+      intensity: number,
+    ) {
+      const panel = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, height),
+        new THREE.MeshBasicMaterial({
+          color: new THREE.Color(intensity, intensity * 0.97, intensity * 0.95),
+          side: THREE.DoubleSide,
+          toneMapped: false,
+        }),
+      );
+      panel.position.set(x, y, z);
+      panel.rotation.set(rx, ry, 0);
+      studio.add(panel);
+      lightboxes.push(panel);
+    }
+    softbox(3.2, 6, -3.8, 2.4, 4.5, -0.15, -0.6, 4.5);
+    softbox(1.0, 5.2, 4.3, 0.6, 2.2, 0, 0.9, 3.8);
+    softbox(5.5, 3, 0, 3.5, -4.5, 0, Math.PI, 3.0);
+    softbox(3, 3.5, 0, 5, 0, Math.PI / 2, 0, 2.8);
+    softbox(0.45, 1.4, 3.1, -0.7, 6, 0, 0.35, 2.6);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    try {
+      studioTarget = pmrem.fromScene(studio, 0.025);
+      scene.environment = studioTarget.texture;
+      scene.environmentIntensity = 0.9;
+    } finally {
+      for (const panel of lightboxes) {
+        panel.geometry.dispose();
+        (panel.material as THREE.Material).dispose();
+      }
+      pmrem.dispose();
+    }
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
     camera.position.set(0, 0.05, 9.2);
     const stage = new THREE.Group();
     scene.add(stage);
-    const hemisphere = new THREE.HemisphereLight(0xdacdf3, 0x311a2c, 2.6);
+    const hemisphere = new THREE.HemisphereLight(0xe4e7ef, 0x151219, 0.45);
     scene.add(hemisphere);
-    const key = new THREE.DirectionalLight(0xffdbdf, 5.2);
+    const key = new THREE.DirectionalLight(0xfff0e5, 2.1);
     key.position.set(-4, 5, 6);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    key.castShadow = true;
+    key.shadow.mapSize.setScalar(
+      window.matchMedia("(max-width: 760px)").matches ? 512 : 1024,
+    );
+    key.shadow.camera.left = -4;
+    key.shadow.camera.right = 4;
+    key.shadow.camera.top = 4;
+    key.shadow.camera.bottom = -4;
+    key.shadow.camera.near = 0.5;
+    key.shadow.camera.far = 18;
+    key.shadow.normalBias = 0.025;
+    key.shadow.bias = -0.00015;
+    key.shadow.radius = 2;
     scene.add(key);
-    const edge = new THREE.DirectionalLight(0xbab4ff, 5.5);
+    const edge = new THREE.DirectionalLight(0xd5e0f5, 1.7);
     edge.position.set(4, 2, -3);
     scene.add(edge);
-    const frontLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    const frontLight = new THREE.DirectionalLight(0xffffff, 0.45);
     frontLight.position.set(1, -3, 5);
     scene.add(frontLight);
     const textures = new Set<THREE.Texture>();
+    const finish = canvasTexture(128, 128);
+    const finishPixels = finish.context.createImageData(128, 128);
+    for (let index = 0; index < 128 * 128; index++) {
+      const value = 220 + (((index * 1103515245 + 12345) >>> 16) % 24);
+      finishPixels.data.set([value, value, value, 255], index * 4);
+    }
+    finish.context.putImageData(finishPixels, 0, 0);
+    finish.texture.colorSpace = THREE.NoColorSpace;
+    finish.texture.wrapS = finish.texture.wrapT = THREE.RepeatWrapping;
+    finish.texture.repeat.set(5, 10);
+    finish.texture.needsUpdate = true;
+    textures.add(finish.texture);
     let invalidation = 0,
       announced = false;
     function invalidate() {
@@ -236,20 +310,21 @@ export function mountCinematicScene(
       [];
     let fileObject: THREE.Group | undefined;
 
-    const burgundy = new THREE.MeshStandardMaterial({
-      color: 0x86445c,
-      metalness: 0.7,
-      roughness: 0.27,
+    const burgundy = new THREE.MeshPhysicalMaterial({
+      color: 0x512c3a,
+      metalness: 0.82,
+      roughness: 0.29,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.3,
+      envMapIntensity: 1.1,
     });
-    const darkMetal = new THREE.MeshStandardMaterial({
-      color: 0x26151f,
-      metalness: 0.75,
-      roughness: 0.24,
-    });
-    const glass = new THREE.MeshStandardMaterial({
-      color: 0x090b14,
-      metalness: 0.38,
-      roughness: 0.12,
+    const glass = new THREE.MeshPhysicalMaterial({
+      color: 0x080a10,
+      metalness: 0.02,
+      roughness: 0.1,
+      clearcoat: 1,
+      clearcoatRoughness: 0.04,
+      ior: 1.5,
     });
 
     function phone(back = false) {
@@ -258,10 +333,14 @@ export function mountCinematicScene(
       device.add(body);
       const backPanel = new THREE.Mesh(
         surface(2.13, 4.56, 0.34),
-        new THREE.MeshStandardMaterial({
-          color: 0x5d2b41,
-          metalness: 0.3,
-          roughness: 0.4,
+        new THREE.MeshPhysicalMaterial({
+          color: 0x482431,
+          metalness: 0.06,
+          roughness: 0.44,
+          roughnessMap: finish.texture,
+          clearcoat: 0.32,
+          clearcoatRoughness: 0.34,
+          envMapIntensity: 0.85,
         }),
       );
       backPanel.position.z = -0.132;
@@ -271,12 +350,13 @@ export function mountCinematicScene(
       rim.position.z = 0.135;
       device.add(rim);
 
-      const screen = canvasTexture(512, 1024);
+      const screen = canvasTexture(768, 1536);
       textures.add(screen.texture);
       const loaded: (HTMLImageElement | null)[] = new Array(8).fill(null);
       function paintScreen() {
         if (disposed) return;
         const c = screen.context;
+        c.setTransform(1.5, 0, 0, 1.5, 0, 0);
         const background = c.createLinearGradient(0, 0, 512, 1024);
         background.addColorStop(0, "#1c1126");
         background.addColorStop(0.55, "#482038");
@@ -358,67 +438,24 @@ export function mountCinematicScene(
       );
       display.position.z = 0.142;
       device.add(display);
-      // Buttons have actual depth, catching the moving rim light.
-      [
-        [-1.153, 0.95, 0.4],
-        [-1.153, 0.27, 0.7],
-        [1.153, 0.48, 0.85],
-      ].forEach(([x, y, h]) => {
-        const button = new THREE.Mesh(
-          new THREE.BoxGeometry(0.035, h, 0.09),
-          darkMetal,
-        );
-        button.position.set(x, y, 0);
-        device.add(button);
-      });
-      const bump = new THREE.Mesh(solid(1.23, 1.35, 0.1, 0.24), burgundy);
-      bump.position.set(0.37, 1.36, -0.2);
-      device.add(bump);
-      [
-        [0.7, 1.73],
-        [0.08, 1.34],
-        [0.7, 0.99],
-      ].forEach(([x, y]) => {
-        const ring = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.267, 0.267, 0.1, 32),
-          darkMetal,
-        );
-        ring.rotation.x = Math.PI / 2;
-        ring.position.set(x, y, -0.3);
-        device.add(ring);
-        const lens = new THREE.Mesh(
-          new THREE.CircleGeometry(0.211, 32),
-          new THREE.MeshStandardMaterial({
-            color: 0x070b12,
-            roughness: 0.14,
-            metalness: 0.6,
-          }),
-        );
-        lens.position.set(x, y, -0.36);
-        lens.rotation.y = Math.PI;
-        device.add(lens);
-        const pupil = new THREE.Mesh(
-          new THREE.CircleGeometry(0.073, 24),
-          new THREE.MeshBasicMaterial({ color: 0x13263e }),
-        );
-        pupil.position.set(x, y, -0.362);
-        pupil.rotation.y = Math.PI;
-        device.add(pupil);
-        const highlight = new THREE.Mesh(
-          new THREE.CircleGeometry(0.028, 12),
-          new THREE.MeshBasicMaterial({ color: 0x9ca5c5 }),
-        );
-        highlight.position.set(x + 0.07, y + 0.07, -0.364);
-        highlight.rotation.y = Math.PI;
-        device.add(highlight);
-      });
-      const flash = new THREE.Mesh(
-        new THREE.CircleGeometry(0.075, 24),
-        new THREE.MeshBasicMaterial({ color: 0xe9d9c8 }),
+      const screenGlass = new THREE.Mesh(
+        surface(1.99, 4.4, 0.27),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x14141a,
+          metalness: 0,
+          roughness: 0.075,
+          clearcoat: 1,
+          clearcoatRoughness: 0.045,
+          ior: 1.5,
+          transparent: true,
+          opacity: 0.075,
+          depthWrite: false,
+          envMapIntensity: 0.75,
+        }),
       );
-      flash.position.set(0.07, 1.8, -0.26);
-      flash.rotation.y = Math.PI;
-      device.add(flash);
+      screenGlass.position.z = 0.146;
+      device.add(screenGlass);
+      addPhoneDetails(device);
       paintScreen();
       void Promise.all(cinematicAppIcons.map(image)).then((pictures) => {
         if (!disposed) {
@@ -440,11 +477,13 @@ export function mountCinematicScene(
     function iconCard(index: number, size = 0.82) {
       const group = new THREE.Group();
       const body = new THREE.Mesh(
-        solid(size, size, 0.12, size * 0.22),
-        new THREE.MeshStandardMaterial({
-          color: 0x4b435e,
-          roughness: 0.25,
-          metalness: 0.5,
+        solid(size, size, 0.055, size * 0.22),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x54525e,
+          roughness: 0.26,
+          metalness: 0.65,
+          clearcoat: 0.65,
+          clearcoatRoughness: 0.18,
         }),
       );
       group.add(body);
@@ -454,9 +493,16 @@ export function mountCinematicScene(
       icon.texture.needsUpdate = true;
       const face = new THREE.Mesh(
         surface(size, size, size * 0.22),
-        new THREE.MeshBasicMaterial({ map: icon.texture, toneMapped: false }),
+        new THREE.MeshPhysicalMaterial({
+          map: icon.texture,
+          roughness: 0.28,
+          metalness: 0,
+          clearcoat: 0.7,
+          clearcoatRoughness: 0.15,
+          envMapIntensity: 0.55,
+        }),
       );
-      face.position.z = 0.1;
+      face.position.z = 0.067;
       group.add(face);
       void image(cinematicAppIcons[index % 8]).then((picture) => {
         if (!disposed) {
@@ -480,11 +526,13 @@ export function mountCinematicScene(
     function createFile() {
       const group = new THREE.Group();
       const card = new THREE.Mesh(
-        solid(1.9, 2.55, 0.19, 0.24),
-        new THREE.MeshStandardMaterial({
-          color: 0x6a6e9a,
-          metalness: 0.45,
-          roughness: 0.21,
+        solid(1.9, 2.55, 0.11, 0.2),
+        new THREE.MeshPhysicalMaterial({
+          color: 0x555a64,
+          metalness: 0.72,
+          roughness: 0.25,
+          clearcoat: 0.65,
+          clearcoatRoughness: 0.15,
         }),
       );
       group.add(card);
@@ -492,8 +540,8 @@ export function mountCinematicScene(
       textures.add(face.texture);
       const c = face.context;
       const gradient = c.createLinearGradient(0, 0, 384, 512);
-      gradient.addColorStop(0, "#73759b");
-      gradient.addColorStop(1, "#33344d");
+      gradient.addColorStop(0, "#434954");
+      gradient.addColorStop(1, "#20242c");
       c.fillStyle = gradient;
       c.fillRect(0, 0, 384, 512);
       c.strokeStyle = "#e4e6ff";
@@ -522,9 +570,16 @@ export function mountCinematicScene(
       face.texture.needsUpdate = true;
       const cover = new THREE.Mesh(
         surface(1.82, 2.46, 0.22),
-        new THREE.MeshBasicMaterial({ map: face.texture, toneMapped: false }),
+        new THREE.MeshPhysicalMaterial({
+          map: face.texture,
+          roughness: 0.3,
+          metalness: 0.12,
+          clearcoat: 0.8,
+          clearcoatRoughness: 0.16,
+          envMapIntensity: 0.7,
+        }),
       );
-      cover.position.z = 0.14;
+      cover.position.z = 0.095;
       group.add(cover);
       group.rotation.set(0.05, -0.27, -0.16);
       return group;
@@ -623,6 +678,18 @@ export function mountCinematicScene(
       stage.add(arc);
     }
 
+    stage.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        const materials = Array.isArray(object.material)
+          ? object.material
+          : [object.material];
+        object.castShadow = materials.every(
+          (material) => !material.transparent,
+        );
+        object.receiveShadow = true;
+      }
+    });
+
     function sceneProgress() {
       if (paused()) {
         progress = 0;
@@ -671,7 +738,7 @@ export function mountCinematicScene(
         group.position.x = Math.cos(orbit) * 2.15;
         group.position.y =
           Math.sin(orbit) * 2.12 +
-          (still ? 0 : Math.sin(t * 0.65 + phase) * 0.07);
+          (still ? 0 : Math.sin(t * 0.65 + phase) * 0.027);
         group.rotation.y = Math.cos(orbit) * 0.25 + p * 0.2;
         group.rotation.z =
           Math.sin(orbit) * 0.13 +
@@ -679,7 +746,7 @@ export function mountCinematicScene(
       }
       if (fileObject) {
         fileObject.rotation.y = -0.27 + p * 0.55;
-        fileObject.position.y = -0.12 + (still ? 0 : Math.sin(t * 0.7) * 0.07);
+        fileObject.position.y = -0.12 + (still ? 0 : Math.sin(t * 0.7) * 0.03);
       }
       try {
         renderer.render(scene, camera);
@@ -822,6 +889,9 @@ export function mountCinematicScene(
       geometries.forEach((geometry) => geometry.dispose());
       materials.forEach((material) => material.dispose());
       textures.forEach((texture) => texture.dispose());
+      scene.environment = null;
+      key.shadow.dispose();
+      studioTarget?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
