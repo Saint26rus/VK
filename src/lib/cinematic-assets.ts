@@ -15,9 +15,9 @@ export const cinematicAppIcons = [
 
 export const cinematicDockIcons = [
   originalIcons["yandex-pay"],
-  originalIcons.rutube,
-  originalIcons["vk-original"],
-  originalIcons.max,
+  originalIcons.whatsapp,
+  originalIcons.firefox,
+  originalIcons.discord,
 ];
 
 export const cinematicPhotoPosters = {

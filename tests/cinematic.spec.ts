@@ -1,4 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  cinematicAppIcons,
+  cinematicDockIcons,
+} from "../src/lib/cinematic-assets";
 
 const homeScenes = [
   ["intro", "phone"],
@@ -259,6 +263,28 @@ test("actual WebGL renders all three home scenes and the catalog orbit", async (
   // Retain frames only in this test so we can sample the drawing buffer
   // after presentation without changing the renderer delivered to users.
   await page.addInitScript(() => {
+    // Capture the first handset texture only, even when the next scene preloads.
+    const drawnIcons: string[] = [];
+    Object.assign(window, { drawnIcons });
+    let screen: HTMLCanvasElement | undefined;
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (
+      image,
+      ...args: number[]
+    ) {
+      Reflect.apply(draw, this, [image, ...args]);
+      const { canvas } = this;
+      if (
+        canvas.width !== 768 ||
+        canvas.height !== 1662 ||
+        !(image instanceof HTMLImageElement)
+      )
+        return;
+      const path = new URL(image.src).pathname;
+      if (!path.startsWith("/artwork/app-icons/")) return;
+      screen ??= canvas;
+      if (canvas === screen) drawnIcons.push(path);
+    };
     const original = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
       configurable: true,
@@ -287,6 +313,12 @@ test("actual WebGL renders all three home scenes and the catalog orbit", async (
       );
       const canvas = await checkScene(scene);
       if (chapter === "intro") {
+        const drawn = await page.evaluate(
+          () => Reflect.get(window, "drawnIcons") as string[],
+        );
+        expect(drawn.slice(0, 8)).toEqual(cinematicAppIcons);
+        expect(drawn.slice(8)).toEqual(cinematicDockIcons);
+        expect(new Set(drawn).size).toBe(12);
         const first = await sampleFrame(canvas);
         try {
           await page.emulateMedia({ reducedMotion: "no-preference" });

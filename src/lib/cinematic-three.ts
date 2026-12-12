@@ -15,23 +15,33 @@ import {
 import type { CinematicSceneVariant } from "@/components/cinematic-scene";
 
 type SceneEvents = { ready: () => void; fallback: () => void };
-// Decode the same nine local originals and material atlas once for all three chapters.
-let art: Promise<HTMLImageElement[]> | undefined;
+type CinematicArt = {
+  apps: HTMLImageElement[];
+  dock: HTMLImageElement[];
+  plate: HTMLImageElement;
+};
+
+async function decodeImage(source: string) {
+  const img = new Image();
+  img.src = source;
+  await img.decode();
+  return img;
+}
+
+// Keep the dock independent of the app grid and share both across chapters.
+let art: Promise<CinematicArt> | undefined;
 export function prepareCinematicArt() {
   if (!art) {
-    art = Promise.all(
-      [...cinematicAppIcons, cinematicDockIcons[0], cinematicPlate].map(
-        async (source) => {
-          const img = new Image();
-          img.src = source;
-          await img.decode();
-          return img;
-        },
-      ),
-    ).catch((error) => {
-      art = undefined;
-      throw error;
-    });
+    art = Promise.all([
+      Promise.all(cinematicAppIcons.map(decodeImage)),
+      Promise.all(cinematicDockIcons.map(decodeImage)),
+      decodeImage(cinematicPlate),
+    ])
+      .then(([apps, dock, plate]) => ({ apps, dock, plate }))
+      .catch((error) => {
+        art = undefined;
+        throw error;
+      });
   }
   return art;
 }
@@ -118,7 +128,7 @@ function drawIcon(
   context.restore();
 }
 
-function drawScreen(c: CanvasRenderingContext2D, artwork: HTMLImageElement[]) {
+function drawScreen(c: CanvasRenderingContext2D, artwork: CinematicArt) {
   // 512 x 1108 logical coordinates include the black cover-glass border.
   c.setTransform(1.5, 0, 0, 1.5, 0, 0);
   c.fillStyle = "#faf9f7";
@@ -152,10 +162,10 @@ function drawScreen(c: CanvasRenderingContext2D, artwork: HTMLImageElement[]) {
   ];
   c.textAlign = "center";
   c.font = "500 17px Arial,sans-serif";
-  for (let i = 0; i < 8; i++) {
+  for (const [i, icon] of artwork.apps.entries()) {
     const x = 48 + (i % 4) * 112,
       y = 302 + Math.floor(i / 4) * 139;
-    drawIcon(c, artwork[i], x, y, 80);
+    drawIcon(c, icon, x, y, 80);
     c.save();
     c.shadowColor = "#000b";
     c.shadowBlur = 6;
@@ -167,9 +177,8 @@ function drawScreen(c: CanvasRenderingContext2D, artwork: HTMLImageElement[]) {
   c.fill();
   c.strokeStyle = "#ffffff22";
   c.stroke();
-  cinematicDockIcons.forEach((source, slot) => {
-    const index = cinematicAppIcons.indexOf(source);
-    drawIcon(c, artwork[index < 0 ? 8 : index], 57 + slot * 106, 927, 80);
+  artwork.dock.forEach((icon, slot) => {
+    drawIcon(c, icon, 57 + slot * 106, 927, 80);
   });
   c.fillStyle = "#ffffffec";
   roundedPath(c, 175, 1066, 162, 6, 3);
@@ -187,7 +196,7 @@ function drawScreen(c: CanvasRenderingContext2D, artwork: HTMLImageElement[]) {
 export function mountCinematicScene(
   host: HTMLDivElement,
   variant: CinematicSceneVariant,
-  artwork: HTMLImageElement[],
+  artwork: CinematicArt,
   events: SceneEvents,
 ): () => void {
   let emergencyCleanup = () => {};
@@ -268,7 +277,7 @@ export function mountCinematicScene(
     let fileObject: THREE.Group | undefined;
     let checkObject: THREE.Group | undefined;
 
-    const plate = new THREE.Texture(artwork[cinematicAppIcons.length + 1]);
+    const plate = new THREE.Texture(artwork.plate);
     plate.anisotropy = 4;
     plate.needsUpdate = true;
     textures.add(plate);
@@ -306,7 +315,7 @@ export function mountCinematicScene(
         brushed(clock, tint),
       );
       group.add(body);
-      const texture = new THREE.Texture(artwork[index]);
+      const texture = new THREE.Texture(artwork.apps[index]);
       texture.anisotropy = 2;
       texture.needsUpdate = true;
       textures.add(texture);
