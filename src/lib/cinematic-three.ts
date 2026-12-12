@@ -8,7 +8,7 @@ const images = new Map<string, Promise<HTMLImageElement | null>>();
 const labels = [
   "MAX",
   "ВКонтакте",
-  "СберБанк",
+  "Финансы",
   "Instagram",
   "TikTok",
   "Roblox",
@@ -48,14 +48,20 @@ function roundedShape(width: number, height: number, radius: number) {
   return shape;
 }
 
-function solid(width: number, height: number, depth: number, radius: number) {
+function solid(
+  width: number,
+  height: number,
+  depth: number,
+  radius: number,
+  edgeWidth = 0.035,
+) {
   const geometry = new THREE.ExtrudeGeometry(
     roundedShape(width, height, radius),
     {
       depth,
       steps: 1,
       bevelEnabled: true,
-      bevelSize: 0.035,
+      bevelSize: edgeWidth,
       bevelThickness: 0.035,
       bevelSegments: 3,
       curveSegments: 10,
@@ -217,8 +223,8 @@ export function mountCinematicScene(
       studio.add(panel);
       lightboxes.push(panel);
     }
-    softbox(3.2, 6, -3.8, 2.4, 4.5, -0.15, -0.6, 4.5);
-    softbox(1.0, 5.2, 4.3, 0.6, 2.2, 0, 0.9, 3.8);
+    softbox(4.2, 5.5, -4.4, 3.4, 3.8, -0.15, -0.6, 4.0);
+    softbox(0.7, 5.5, 4.8, 0.2, 3.3, 0, 0.9, 3.4);
     softbox(5.5, 3, 0, 3.5, -4.5, 0, Math.PI, 3.0);
     softbox(3, 3.5, 0, 5, 0, Math.PI / 2, 0, 2.8);
     softbox(0.45, 1.4, 3.1, -0.7, 6, 0, 0.35, 2.6);
@@ -226,7 +232,7 @@ export function mountCinematicScene(
     try {
       studioTarget = pmrem.fromScene(studio, 0.025);
       scene.environment = studioTarget.texture;
-      scene.environmentIntensity = 0.9;
+      scene.environmentIntensity = 0.82;
     } finally {
       for (const panel of lightboxes) {
         panel.geometry.dispose();
@@ -238,7 +244,7 @@ export function mountCinematicScene(
     camera.position.set(0, 0.05, 9.2);
     const stage = new THREE.Group();
     scene.add(stage);
-    const hemisphere = new THREE.HemisphereLight(0xe4e7ef, 0x151219, 0.45);
+    const hemisphere = new THREE.HemisphereLight(0xe4e7ef, 0x151219, 0.32);
     scene.add(hemisphere);
     const key = new THREE.DirectionalLight(0xfff0e5, 2.1);
     key.position.set(-4, 5, 6);
@@ -258,7 +264,7 @@ export function mountCinematicScene(
     key.shadow.bias = -0.00015;
     key.shadow.radius = 2;
     scene.add(key);
-    const edge = new THREE.DirectionalLight(0xd5e0f5, 1.7);
+    const edge = new THREE.DirectionalLight(0xd5e0f5, 1.35);
     edge.position.set(4, 2, -3);
     scene.add(edge);
     const frontLight = new THREE.DirectionalLight(0xffffff, 0.45);
@@ -297,7 +303,10 @@ export function mountCinematicScene(
     let pointerX = 0,
       pointerY = 0,
       smoothX = 0,
-      smoothY = 0;
+      smoothY = 0,
+      smoothProgress = 0,
+      animationTime = 0,
+      previousComposition = 0;
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointerQuery = window.matchMedia(
       "(hover: hover) and (pointer: fine)",
@@ -308,33 +317,41 @@ export function mountCinematicScene(
     const phoneObjects: THREE.Group[] = [];
     const orbitObjects: { group: THREE.Group; angle: number; phase: number }[] =
       [];
+    const orbitRings: THREE.Mesh[] = [];
+    const transferPoints: THREE.Mesh[] = [];
     let fileObject: THREE.Group | undefined;
+    let checkObject: THREE.Group | undefined;
 
     const burgundy = new THREE.MeshPhysicalMaterial({
-      color: 0x512c3a,
+      color: 0x3e2230,
       metalness: 0.82,
-      roughness: 0.29,
-      clearcoat: 0.28,
+      roughness: 0.31,
+      roughnessMap: finish.texture,
+      clearcoat: 0.2,
       clearcoatRoughness: 0.3,
-      envMapIntensity: 1.1,
+      envMapIntensity: 0.85,
     });
     const glass = new THREE.MeshPhysicalMaterial({
       color: 0x080a10,
       metalness: 0.02,
-      roughness: 0.1,
-      clearcoat: 1,
-      clearcoatRoughness: 0.04,
+      roughness: 0.16,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.12,
       ior: 1.5,
+      envMapIntensity: 0.5,
     });
 
     function phone(back = false) {
       const device = new THREE.Group();
-      const body = new THREE.Mesh(solid(2.22, 4.65, 0.19, 0.37), burgundy);
+      const body = new THREE.Mesh(
+        solid(2.22, 4.65, 0.19, 0.37, 0.02),
+        burgundy,
+      );
       device.add(body);
       const backPanel = new THREE.Mesh(
         surface(2.13, 4.56, 0.34),
         new THREE.MeshPhysicalMaterial({
-          color: 0x482431,
+          color: 0x452633,
           metalness: 0.06,
           roughness: 0.44,
           roughnessMap: finish.texture,
@@ -433,13 +450,13 @@ export function mountCinematicScene(
         invalidate();
       }
       const display = new THREE.Mesh(
-        surface(1.99, 4.4, 0.27),
+        surface(2.03, 4.44, 0.29),
         new THREE.MeshBasicMaterial({ map: screen.texture, toneMapped: false }),
       );
       display.position.z = 0.142;
       device.add(display);
       const screenGlass = new THREE.Mesh(
-        surface(1.99, 4.4, 0.27),
+        surface(2.03, 4.44, 0.29),
         new THREE.MeshPhysicalMaterial({
           color: 0x14141a,
           metalness: 0,
@@ -487,26 +504,26 @@ export function mountCinematicScene(
         }),
       );
       group.add(body);
-      const icon = canvasTexture(160, 160);
+      const icon = canvasTexture(256, 256);
       textures.add(icon.texture);
-      drawIcon(icon.context, null, 0, 0, 160, index);
+      drawIcon(icon.context, null, 0, 0, 256, index);
       icon.texture.needsUpdate = true;
       const face = new THREE.Mesh(
         surface(size, size, size * 0.22),
         new THREE.MeshPhysicalMaterial({
           map: icon.texture,
-          roughness: 0.28,
+          roughness: 0.34,
           metalness: 0,
-          clearcoat: 0.7,
-          clearcoatRoughness: 0.15,
-          envMapIntensity: 0.55,
+          clearcoat: 0.22,
+          clearcoatRoughness: 0.25,
+          envMapIntensity: 0.23,
         }),
       );
       face.position.z = 0.067;
       group.add(face);
       void image(cinematicAppIcons[index % 8]).then((picture) => {
         if (!disposed) {
-          drawIcon(icon.context, picture, 0, 0, 160, index);
+          drawIcon(icon.context, picture, 0, 0, 256, index);
           icon.texture.needsUpdate = true;
           invalidate();
         }
@@ -614,9 +631,12 @@ export function mountCinematicScene(
         stage.add(group);
         orbitObjects.push({ group, angle, phase: index * 0.7 });
       }
-      stage.add(ring(2.35, 0xbeb0e5, 0.15));
+      const inner = ring(2.35, 0xbeb0e5, 0.15);
+      orbitRings.push(inner);
+      stage.add(inner);
       const outer = ring(2.65, 0x8e72cd, 0.08);
       outer.rotation.z = -0.3;
+      orbitRings.push(outer);
       stage.add(outer);
     } else {
       const device = phone();
@@ -664,19 +684,51 @@ export function mountCinematicScene(
       checkSurface.position.z = 0.09;
       check.add(checkSurface);
       check.position.set(0.73, -0.48, 0.6);
+      checkObject = check;
       stage.add(check);
       [-0.18, 0.07, 0.32].forEach((x, index) => {
         const point = new THREE.Mesh(
           new THREE.SphereGeometry(0.035 + index * 0.007, 10, 8),
-          new THREE.MeshBasicMaterial({ color: 0xb0a5ed }),
+          new THREE.MeshBasicMaterial({
+            color: 0xb0a5ed,
+            transparent: true,
+            opacity: 0.6,
+          }),
         );
         point.position.set(x, 0.12, 0.75);
+        transferPoints.push(point);
         stage.add(point);
       });
       const arc = ring(2.55, 0x827ac8, 0.14);
       arc.rotation.z = -0.4;
+      orbitRings.push(arc);
       stage.add(arc);
     }
+
+    // A soft floor shadow gives the floating product a physical position. It is
+    // a single local alpha texture, not an extra render target or blur pass.
+    const shadow = canvasTexture(128, 128);
+    textures.add(shadow.texture);
+    const falloff = shadow.context.createRadialGradient(64, 64, 5, 64, 64, 62);
+    falloff.addColorStop(0, "#000000b3");
+    falloff.addColorStop(0.38, "#00000073");
+    falloff.addColorStop(1, "#00000000");
+    shadow.context.fillStyle = falloff;
+    shadow.context.fillRect(0, 0, 128, 128);
+    shadow.texture.needsUpdate = true;
+    const shadowMaterial = new THREE.MeshBasicMaterial({
+      map: shadow.texture,
+      transparent: true,
+      opacity: 0.4,
+      depthWrite: false,
+    });
+    const contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(variant === "orbit" ? 6.4 : 5.6, 3.2),
+      shadowMaterial,
+    );
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.position.set(0, -2.63, -0.12);
+    scene.add(contactShadow);
 
     stage.traverse((object) => {
       if (object instanceof THREE.Mesh) {
@@ -718,35 +770,115 @@ export function mountCinematicScene(
     }
 
     function compose(time: number, still: boolean) {
-      const t = still ? 0 : time * 0.001;
-      const p = still ? 0 : progress;
-      smoothX += ((still ? 0 : pointerX) - smoothX) * 0.055;
-      smoothY += ((still ? 0 : pointerY) - smoothY) * 0.055;
-      stage.rotation.y = p * 0.47 + smoothX * 0.16;
-      stage.rotation.x = smoothY * 0.09 + p * 0.08;
-      stage.rotation.z = p * -0.08;
-      stage.position.y = still ? 0 : Math.sin(t * 0.6) * 0.06 + p * 0.22;
-      if (phoneObjects.length > 1) {
-        phoneObjects[0].rotation.y = Math.PI + 0.24 + p * -0.24;
-        phoneObjects[1].rotation.y = -0.25 + p * 0.3;
-        phoneObjects[0].position.x = -0.76 - p * 0.18;
-        phoneObjects[1].position.x = 0.66 + p * 0.09;
-      }
-      for (const { group, angle, phase } of orbitObjects) {
-        const orbit =
-          angle + (still ? 0 : Math.sin(t * 0.15) * 0.06 + p * 0.22);
-        group.position.x = Math.cos(orbit) * 2.15;
-        group.position.y =
-          Math.sin(orbit) * 2.12 +
-          (still ? 0 : Math.sin(t * 0.65 + phase) * 0.027);
-        group.rotation.y = Math.cos(orbit) * 0.25 + p * 0.2;
-        group.rotation.z =
-          Math.sin(orbit) * 0.13 +
-          (still ? 0 : Math.sin(t * 0.4 + phase) * 0.035);
-      }
-      if (fileObject) {
-        fileObject.rotation.y = -0.27 + p * 0.55;
-        fileObject.position.y = -0.12 + (still ? 0 : Math.sin(t * 0.7) * 0.03);
+      if (!still || !announced) {
+        // Advance only while visible/active. Returning to the page never jumps
+        // to an unrelated wall-clock phase; pause also keeps the current pose.
+        const delta = previousComposition
+          ? Math.min((time - previousComposition) / 1000, 0.065)
+          : 1 / 60;
+        previousComposition = time;
+        if (!still) animationTime += delta;
+        const t = animationTime;
+        const motion = still ? 0 : 1;
+        const ease = 1 - Math.exp(-delta * 5.5);
+        smoothX += ((still ? 0 : pointerX) - smoothX) * ease;
+        smoothY += ((still ? 0 : pointerY) - smoothY) * ease;
+        smoothProgress += ((still ? 0 : progress) - smoothProgress) * ease;
+        const p = still ? 0 : smoothProgress;
+        const drift = Math.sin(t * 0.31) * motion;
+        stage.rotation.y = p * 0.5 + smoothX * 0.18 + drift * 0.025;
+        stage.rotation.x = smoothY * 0.11 + p * 0.07;
+        stage.rotation.z = p * -0.065 + Math.sin(t * 0.27) * motion * 0.012;
+        stage.position.y = Math.sin(t * 0.58) * motion * 0.09 + p * 0.17;
+        stage.position.z = Math.sin(t * 0.35) * motion * 0.06;
+        if (phoneObjects.length > 1) {
+          const [back, front] = phoneObjects;
+          back.rotation.set(
+            -0.05 + Math.sin(t * 0.43 + 0.8) * motion * 0.04,
+            Math.PI +
+              0.24 -
+              p * 0.24 +
+              Math.sin(t * 0.3 + 0.8) * motion * 0.075,
+            0.12 + Math.sin(t * 0.39 + 1.3) * motion * 0.035,
+          );
+          front.rotation.set(
+            -0.05 + Math.sin(t * 0.4 + 0.4) * motion * 0.04,
+            -0.25 + p * 0.34 + Math.sin(t * 0.32) * motion * 0.09,
+            -0.09 + Math.sin(t * 0.38 + 0.7) * motion * 0.035,
+          );
+          back.position.set(
+            -0.76 - p * 0.14 + drift * 0.025,
+            0.12 + Math.cos(t * 0.55 + 1) * motion * 0.07,
+            -0.44 + Math.sin(t * 0.41 + 0.5) * motion * 0.045,
+          );
+          front.position.set(
+            0.66 + p * 0.07 + Math.cos(t * 0.34) * motion * 0.035,
+            -0.05 + Math.sin(t * 0.52) * motion * 0.1,
+            0.28 + Math.cos(t * 0.38) * motion * 0.06,
+          );
+        } else if (phoneObjects[0]) {
+          const device = phoneObjects[0];
+          const installer = variant === "installer";
+          device.rotation.x = -0.05 + Math.sin(t * 0.42) * motion * 0.035;
+          device.rotation.y =
+            (installer ? 0.14 : -0.25) + p * 0.2 + drift * 0.08;
+          device.rotation.z =
+            (installer ? 0.09 : -0.05) + Math.sin(t * 0.38) * motion * 0.04;
+          device.position.y =
+            (installer ? 0.05 : 0) + Math.sin(t * 0.55 + 0.6) * motion * 0.065;
+        }
+        for (const { group, angle, phase } of orbitObjects) {
+          // A slow complete orbit is visibly alive, with independent depth and
+          // ceramic-card pitch rather than all icons wobbling as one flat sheet.
+          const orbit = angle + t * 0.085 * motion + p * 0.3;
+          group.position.set(
+            Math.cos(orbit) *
+              (2.1 + Math.sin(t * 0.51 + phase) * motion * 0.055),
+            Math.sin(orbit) * 1.98 +
+              Math.sin(t * 0.65 + phase) * motion * 0.045,
+            Math.sin(orbit * 2 + phase) * 0.3 +
+              Math.sin(t * 0.4 + phase) * motion * 0.05,
+          );
+          group.rotation.set(
+            -0.07 + Math.sin(t * 0.43 + phase) * motion * 0.075,
+            Math.cos(orbit) * 0.25 + p * 0.12,
+            Math.sin(orbit) * 0.13 + Math.sin(t * 0.4 + phase) * motion * 0.06,
+          );
+        }
+        orbitRings.forEach((orbitRing, index) => {
+          orbitRing.rotation.x =
+            -0.52 + Math.sin(t * 0.24 + index) * motion * 0.08;
+          orbitRing.rotation.z = -index * 0.3 + drift * 0.1;
+        });
+        if (fileObject) {
+          fileObject.rotation.set(
+            0.05 + Math.sin(t * 0.48 + 0.3) * motion * 0.045,
+            -0.27 + p * 0.44 + Math.sin(t * 0.39 + 0.7) * motion * 0.11,
+            -0.16 + Math.sin(t * 0.52) * motion * 0.045,
+          );
+          fileObject.position.set(
+            -1.04 + Math.sin(t * 0.38) * motion * 0.065,
+            -0.12 + Math.sin(t * 0.7) * motion * 0.1,
+            0.53 + Math.cos(t * 0.4) * motion * 0.085,
+          );
+        }
+        if (checkObject) {
+          checkObject.position.y =
+            -0.48 + Math.sin(t * 0.63 + 1) * motion * 0.065;
+          checkObject.rotation.y = Math.sin(t * 0.39 + 0.4) * motion * 0.13;
+          checkObject.rotation.z = Math.sin(t * 0.47) * motion * 0.045;
+        }
+        transferPoints.forEach((point, index) => {
+          const phase = ((t * 0.38 + index / 3) % 1) * motion;
+          point.position.x = still ? -0.18 + index * 0.25 : -0.26 + phase * 0.8;
+          point.position.y = 0.12 + Math.sin(phase * Math.PI) * motion * 0.065;
+          point.scale.setScalar(1 + Math.sin(phase * Math.PI) * motion * 0.25);
+          (point.material as THREE.MeshBasicMaterial).opacity = still
+            ? 0.6
+            : Math.sin(phase * Math.PI) * 0.72;
+        });
+        contactShadow.scale.setScalar(1 + Math.max(0, stage.position.y) * 0.17);
+        shadowMaterial.opacity = 0.4 - Math.max(0, stage.position.y) * 0.18;
       }
       try {
         renderer.render(scene, camera);
@@ -781,6 +913,7 @@ export function mountCinematicScene(
         cancelAnimationFrame(frame);
         frame = 0;
       }
+      previousComposition = 0;
       sceneProgress();
       if (paused()) {
         pointerX = pointerY = smoothX = smoothY = 0;
