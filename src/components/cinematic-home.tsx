@@ -108,7 +108,7 @@ export default function CinematicHome() {
         <div className="cinema-chapter-inner">
           <div className="cinema-chapter-stage" aria-hidden="true">
             <span className="cinema-count-backdrop">{apps.length}</span>
-            <CinematicScene variant="orbit" />
+            <CinematicScene variant="orbit" photographic />
           </div>
           <div className="cinema-chapter-copy" data-reveal>
             <p className="cinema-kicker">ТВОЙ ПОВСЕДНЕВНЫЙ НАБОР</p>
@@ -156,7 +156,7 @@ export default function CinematicHome() {
         />
         <div className="cinema-chapter-inner">
           <div className="cinema-chapter-stage" aria-hidden="true">
-            <CinematicScene variant="installer" />
+            <CinematicScene variant="installer" photographic />
           </div>
           <div className="cinema-chapter-copy" data-reveal>
             <p className="cinema-kicker">ТВОЙ ФАЙЛ. ТВОЙ ВЫБОР.</p>

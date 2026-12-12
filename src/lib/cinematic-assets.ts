@@ -11,3 +11,9 @@ export const cinematicAppIcons = [
   originalIcons.claude,
   originalIcons.firefox,
 ];
+
+export const cinematicPhotoPosters = {
+  phone: "/artwork/cinema/phone-realistic.webp",
+  orbit: "/artwork/cinema/orbit-realistic.webp",
+  installer: "/artwork/cinema/installer-realistic.webp",
+} as const;

@@ -113,7 +113,8 @@ test("a local poster preserves the scene and navigation when WebGL is unavailabl
     '[data-cinema-chapter="discover"] .cinematic-scene',
   );
   await orbit.scrollIntoViewIfNeeded();
-  await expect(orbit).toHaveAttribute("data-scene-state", "fallback");
+  await expect(orbit).toHaveAttribute("data-scene-state", "photographic");
+  await expect(orbit.locator("canvas")).toHaveCount(0);
   await page
     .getByRole("link", { name: "Найти приложение", exact: true })
     .click();
@@ -124,33 +125,36 @@ test("a local poster preserves the scene and navigation when WebGL is unavailabl
   expect(errors).toEqual([]);
 });
 
-test("3D decoration fits its frame and does not intercept the interface", async ({
+test("all three local studio renders fit their frame and do not intercept the interface", async ({
   page,
+  request,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const scene = page
-    .locator('[data-cinema-chapter="discover"] .cinematic-scene')
-    .first();
-  await scene.scrollIntoViewIfNeeded();
-  await expect(scene).toHaveAttribute(
-    "data-scene-state",
-    /^(ready|fallback)$/,
-    { timeout: 15000 },
-  );
-  await expect(scene).toHaveAttribute("aria-hidden", "true");
-  await expect(scene).toHaveCSS("pointer-events", "none");
-  if ((await scene.getAttribute("data-scene-state")) === "ready") {
-    const canvas = scene.locator("canvas");
-    await expect(canvas).toBeVisible();
-    const dimensions = await canvas.evaluate((element) => ({
-      width: (element as HTMLCanvasElement).width,
-      height: (element as HTMLCanvasElement).height,
-    }));
-    expect(dimensions.width).toBeGreaterThan(10);
-    expect(dimensions.height).toBeGreaterThan(10);
+  for (const [chapter, file] of [
+    ["intro", "phone"],
+    ["discover", "orbit"],
+    ["install", "installer"],
+  ]) {
+    const scene = page.locator(
+      `[data-cinema-chapter="${chapter}"] .cinematic-scene`,
+    );
+    await scene.scrollIntoViewIfNeeded();
+    await expect(scene).toHaveAttribute("data-scene-state", "photographic");
+    await expect(scene).toHaveAttribute("aria-hidden", "true");
+    await expect(scene).toHaveCSS("pointer-events", "none");
+    await expect(scene.locator("canvas")).toHaveCount(0);
+    const photo = scene.locator(".cinematic-poster-photo");
+    const path = `/artwork/cinema/${file}-realistic.webp`;
+    await expect(photo).toHaveAttribute("src", path);
+    await expect
+      .poll(() => photo.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBe(836);
+    const response = await request.get(path);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain("image/webp");
     const frame = await scene.boundingBox();
-    const painted = await canvas.boundingBox();
+    const painted = await photo.boundingBox();
     expect(frame).not.toBeNull();
     expect(painted).not.toBeNull();
     expect(painted!.width).toBeLessThanOrEqual(frame!.width + 1);
@@ -175,10 +179,14 @@ test("actual WebGL renders a nonempty app orbit", async ({
   // A single real frame exercises the renderer without continuously saturating
   // the software GPU used by headless CI. DOM motion is tested separately.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const chapter = page.locator('[data-cinema-chapter="discover"]');
-  await chapter.scrollIntoViewIfNeeded();
-  const scene = chapter.locator(".cinematic-scene");
+  await page.goto("/catalog", { waitUntil: "networkidle" });
+  // The animated orbit remains the catalog backdrop. Isolate its canvas for
+  // the renderer pixel test, independently of the decorative page tint.
+  await page.addStyleTag({
+    content:
+      ".cinema-route-backdrop{opacity:1;z-index:10}.cinema-route-backdrop>.cinematic-scene{opacity:1;right:0;width:100vw}.cinema-backdrop-vignette{display:none}",
+  });
+  const scene = page.locator(".cinema-route-backdrop .cinematic-scene");
   try {
     await expect(scene).toHaveAttribute("data-scene-state", "ready", {
       timeout: 45000,
@@ -228,7 +236,7 @@ test("actual WebGL renders a nonempty app orbit", async ({
     expect(pixels.bright).toBeGreaterThan(100);
     expect(pixels.colored).toBeGreaterThan(500);
     await expect(
-      page.getByRole("link", { name: "Найти приложение", exact: true }),
+      page.getByRole("textbox", { name: "Найти приложение", exact: true }),
     ).toBeEnabled();
     expect(errors).toEqual([]);
   } finally {

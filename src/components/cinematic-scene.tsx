@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   cinematicAppIcons,
   cinematicPhonePoster,
+  cinematicPhotoPosters,
 } from "@/lib/cinematic-assets";
 import "./cinematic-scene.css";
 
@@ -98,7 +99,20 @@ export default function CinematicScene({
     >
       <div className="cinematic-scene-light" />
       <div className="cinematic-scene-poster">
-        {variant === "phone" ? (
+        {photographic ? (
+          <div className="cinematic-poster-phone-wrap cinematic-poster-photo-wrap">
+            <img
+              className="cinematic-poster-photo"
+              src={cinematicPhotoPosters[variant]}
+              alt=""
+              width={836}
+              height={1000}
+              decoding="async"
+              loading={variant === "phone" ? "eager" : "lazy"}
+              fetchPriority={variant === "phone" ? "high" : "auto"}
+            />
+          </div>
+        ) : variant === "phone" ? (
           <div className="cinematic-poster-phone-wrap">
             {/* The studio product illustration is also the no-WebGL fallback. */}
             <img

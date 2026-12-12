@@ -319,3 +319,31 @@ body[data-motion-paused="true"] .cinematic-scene-poster {
 body[data-motion-paused="true"] .cinematic-poster-phone-wrap {
   translate: none;
 }
+
+/* The three home scenes use locally stored studio renders, not duplicate icon overlays.
+   Keep the same compositor-driven motion and reserve space inside the stage. */
+.cinematic-home .cinematic-scene .cinematic-poster-photo-wrap {
+  width: auto;
+  height: min(84%, 690px);
+  max-width: 90%;
+  aspect-ratio: 836 / 1000;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.cinematic-poster-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 4%,
+      #000 96%,
+      transparent
+    ),
+    linear-gradient(to bottom, transparent, #000 4%, #000 90%, transparent);
+  mask-composite: intersect;
+}
