@@ -172,7 +172,7 @@
   padding: 0;
   z-index: 1;
   transform-origin: 50% 50%;
-  transform: translate3d(0, calc(var(--chapter-progress, 0) * -30px), 0);
+  transform: translate3d(0, calc(var(--chapter-progress, 0) * -48px), 0);
   opacity: 1;
   overflow: visible;
   pointer-events: none;
@@ -209,7 +209,12 @@
   top: 3%;
   opacity: 0.7;
   background: radial-gradient(ellipse at center, #73374d32, transparent 67%);
-  transform: translate3d(0, calc(var(--chapter-progress, 0) * 55px), 0);
+  transform: translate3d(
+      calc(var(--pointer-x, 0) * 16px),
+      calc(var(--chapter-progress, 0) * 74px + var(--pointer-y, 0) * 12px),
+      0
+    )
+    scale(calc(1 + var(--chapter-progress, 0) * 0.06));
 }
 .cinematic-home .cinema-ambient-lilac {
   background: radial-gradient(ellipse at center, #53467930, transparent 67%);
@@ -460,6 +465,17 @@
   box-shadow: 0 11px 22px #00000038;
   border: 1px solid #ffffff0e;
   transform: translateZ(15px);
+  position: relative;
+  overflow: hidden;
+}
+.cinematic-home .cinema-app-artwork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, #ffffff1c, transparent 46%, #0000000c);
+  box-shadow: inset 0 1px 1px #ffffff38;
 }
 .cinematic-home .cinema-featured-app > p {
   font-size: 10px;
@@ -631,7 +647,7 @@
     height: clamp(270px, 42svh, 420px);
     min-height: 270px;
     margin: 0 -22px 10px;
-    transform: translate3d(0, calc(var(--chapter-progress, 0) * -12px), 0);
+    transform: translate3d(0, calc(var(--chapter-progress, 0) * -20px), 0);
     flex-shrink: 0;
     overflow: hidden;
     order: 0;

@@ -58,45 +58,79 @@ export function useStoreMotion(
       let observer: MutationObserver | undefined;
       let frame = 0;
       let target: HTMLElement | null = null;
-      let px = 0;
-      let py = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+      let displayedX = 0;
+      let displayedY = 0;
       const paint = () => {
         frame = 0;
         if (!target) return;
-        target.style.setProperty("--pointer-x", px.toFixed(3));
-        target.style.setProperty("--pointer-y", py.toFixed(3));
+        displayedX += (pointerX - displayedX) * 0.16;
+        displayedY += (pointerY - displayedY) * 0.16;
+        const settled =
+          Math.abs(pointerX - displayedX) + Math.abs(pointerY - displayedY) <
+          0.001;
+        if (settled) {
+          displayedX = pointerX;
+          displayedY = pointerY;
+        }
+        target.style.setProperty("--pointer-x", displayedX.toFixed(3));
+        target.style.setProperty("--pointer-y", displayedY.toFixed(3));
+        if (!settled) frame = requestAnimationFrame(paint);
       };
       const pointer = (event: PointerEvent) => {
         if (!fine.matches || event.pointerType === "touch") return;
         const next = (event.target as Element).closest<HTMLElement>(
-          "[data-cinema-chapter], .catalog-card, .legal-document-card, .cinema-app-card, .hero",
+          "[data-cinema-chapter], .catalog-card, .legal-document-card, .cinema-featured-app, .product-art, .order-line, .hero",
         );
         if (target && target !== next) {
           target.style.setProperty("--pointer-x", "0");
           target.style.setProperty("--pointer-y", "0");
+          displayedX = 0;
+          displayedY = 0;
         }
         target = next;
         if (!target) return;
         const rect = target.getBoundingClientRect();
-        px = Math.max(
+        if (!rect.width || !rect.height) return;
+        pointerX = Math.max(
           -1,
           Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1),
         );
-        py = Math.max(
+        pointerY = Math.max(
           -1,
           Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1),
         );
         if (!frame) frame = requestAnimationFrame(paint);
       };
       const leave = () => {
+        pointerX = 0;
+        pointerY = 0;
+        if (target && !frame) frame = requestAnimationFrame(paint);
+      };
+      const resetPointer = () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
         if (target) {
           target.style.setProperty("--pointer-x", "0");
           target.style.setProperty("--pointer-y", "0");
         }
         target = null;
+        pointerX = pointerY = displayedX = displayedY = 0;
+      };
+      const visibility = () => {
+        if (document.hidden) resetPointer();
       };
       scene!.addEventListener("pointermove", pointer, { passive: true });
       scene!.addEventListener("pointerleave", leave);
+      window.addEventListener("blur", leave);
+      document.addEventListener("visibilitychange", visibility);
+      const imageTriggers = new Map<HTMLElement, { kill(): void }>();
+      const resetImage = (image: HTMLElement) => {
+        image.classList.remove("motion-image");
+        image.style.removeProperty("--image-scroll-y");
+        image.style.removeProperty("--image-scroll-turn");
+      };
       void Promise.all([import("gsap"), import("gsap/ScrollTrigger")])
         .then(([module, plugin]) => {
           if (!active || revision !== generation) return;
@@ -104,6 +138,7 @@ export function useStoreMotion(
           const ScrollTrigger = plugin.ScrollTrigger;
           gsap.registerPlugin(ScrollTrigger);
           const registered = new WeakSet<Element>();
+          const registeredImages = new WeakSet<Element>();
           const ownedTriggers = new Map<Element, { kill(): void }>();
           context = gsap.context(() => {
             for (const chapter of chapters) {
@@ -172,12 +207,52 @@ export function useStoreMotion(
                   });
                   ownedTriggers.set(element, entrance);
                 });
+                scene!
+                  .querySelectorAll<HTMLElement>(
+                    ".app-icon-artwork, .cinema-app-artwork",
+                  )
+                  .forEach((image, index) => {
+                    if (registeredImages.has(image)) return;
+                    registeredImages.add(image);
+                    image.classList.add("motion-image");
+                    const trigger =
+                      image.closest(
+                        ".catalog-card, .cinema-featured-app, .product-art, .product-heading, .order-line, .app-row",
+                      ) ?? image;
+                    const travel = image.offsetWidth > 100 ? 22 : 12;
+                    const direction = index % 2 ? -1 : 1;
+                    const depth = ScrollTrigger.create({
+                      trigger,
+                      start: "top bottom",
+                      end: "bottom top",
+                      onUpdate: (self) => {
+                        // Only the artwork moves. Titles, prices and hit areas
+                        // keep their position during browsing and checkout.
+                        image.style.setProperty(
+                          "--image-scroll-y",
+                          `${((0.5 - self.progress) * travel).toFixed(2)}px`,
+                        );
+                        image.style.setProperty(
+                          "--image-scroll-turn",
+                          `${((self.progress - 0.5) * direction * 3).toFixed(2)}deg`,
+                        );
+                      },
+                    });
+                    imageTriggers.set(image, depth);
+                  });
               });
             for (const [element, trigger] of ownedTriggers) {
               if (!element.isConnected) {
                 trigger.kill();
                 gsap.killTweensOf(element);
                 ownedTriggers.delete(element);
+              }
+            }
+            for (const [image, trigger] of imageTriggers) {
+              if (!image.isConnected) {
+                trigger.kill();
+                resetImage(image);
+                imageTriggers.delete(image);
               }
             }
             ScrollTrigger.refresh();
@@ -196,16 +271,22 @@ export function useStoreMotion(
           observer.observe(scene!, { childList: true, subtree: true });
         })
         .catch(() => {
-          reveal();
-          scene!.classList.remove("motion-ready");
+          if (!active || revision !== generation) return;
+          dispose?.();
         });
       dispose = () => {
         observer?.disconnect();
         context?.revert();
-        cancelAnimationFrame(frame);
+        resetPointer();
+        for (const [image, trigger] of imageTriggers) {
+          trigger.kill();
+          resetImage(image);
+        }
+        imageTriggers.clear();
         scene!.removeEventListener("pointermove", pointer);
         scene!.removeEventListener("pointerleave", leave);
-        leave();
+        window.removeEventListener("blur", leave);
+        document.removeEventListener("visibilitychange", visibility);
         reset();
         reveal();
         scene!.classList.remove("motion-ready");
