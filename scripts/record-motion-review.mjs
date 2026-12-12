@@ -25,7 +25,7 @@ try {
   const page = await context.newPage();
   await page.goto(base, { waitUntil: "networkidle" });
   await page
-    .locator('.hero .cinematic-scene[data-scene-state="photographic"]')
+    .locator('.hero .cinematic-scene[data-scene-state="fallback"]')
     .waitFor();
   await page.mouse.move(900, 260);
   await page.waitForTimeout(1400);

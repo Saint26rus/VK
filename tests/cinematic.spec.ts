@@ -1,4 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+const homeScenes = [
+  ["intro", "phone"],
+  ["discover", "orbit"],
+  ["install", "installer"],
+] as const;
 
 async function chapterProgress(page: Page) {
   return page.locator('[data-cinema-chapter="intro"]').evaluate((element) => {
@@ -77,9 +83,7 @@ test("cinematic chapters respond to native scrolling and can be paused", async (
   await expect(page.getByRole("main")).toHaveClass(/motion-ready/);
 });
 
-test("a local poster preserves the scene and navigation when WebGL is unavailable", async ({
-  page,
-}) => {
+async function disableWebGL(page: Page) {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
@@ -91,12 +95,19 @@ test("a local poster preserves the scene and navigation when WebGL is unavailabl
       },
     });
   });
+}
+
+test("a local poster preserves the scene and navigation when WebGL is unavailable", async ({
+  page,
+}) => {
+  await disableWebGL(page);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const scene = page.locator(".hero .cinematic-scene").first();
-  await expect(scene).toHaveAttribute("data-scene-state", "photographic", {
+  await expect(scene).toHaveAttribute("data-presentation", "webgl");
+  await expect(scene).toHaveAttribute("data-scene-state", "fallback", {
     timeout: 15000,
   });
   const poster = scene.locator(".cinematic-scene-poster");
@@ -113,7 +124,7 @@ test("a local poster preserves the scene and navigation when WebGL is unavailabl
     '[data-cinema-chapter="discover"] .cinematic-scene',
   );
   await orbit.scrollIntoViewIfNeeded();
-  await expect(orbit).toHaveAttribute("data-scene-state", "photographic");
+  await expect(orbit).toHaveAttribute("data-scene-state", "fallback");
   await expect(orbit.locator("canvas")).toHaveCount(0);
   await page
     .getByRole("link", { name: "Найти приложение", exact: true })
@@ -125,22 +136,30 @@ test("a local poster preserves the scene and navigation when WebGL is unavailabl
   expect(errors).toEqual([]);
 });
 
-test("all three local studio renders fit their frame and do not intercept the interface", async ({
+test("all three fallback renders fit their frame and respect reduced motion", async ({
   page,
   request,
 }) => {
+  await disableWebGL(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  for (const [chapter, file] of [
-    ["intro", "phone"],
-    ["discover", "orbit"],
-    ["install", "installer"],
-  ]) {
+  for (const [chapter, file] of homeScenes) {
     const scene = page.locator(
       `[data-cinema-chapter="${chapter}"] .cinematic-scene`,
     );
     await scene.scrollIntoViewIfNeeded();
-    await expect(scene).toHaveAttribute("data-scene-state", "photographic");
+    await expect(scene).toHaveAttribute("data-presentation", "webgl");
+    await expect(scene).toHaveAttribute("data-scene-state", "fallback", {
+      timeout: 15000,
+    });
+    await expect(scene.locator(".cinematic-poster-photo-wrap")).toHaveCSS(
+      "animation-name",
+      "none",
+    );
+    await expect(scene.locator(".cinematic-scene-poster")).toHaveCSS(
+      "opacity",
+      "1",
+    );
     await expect(scene).toHaveAttribute("aria-hidden", "true");
     await expect(scene).toHaveCSS("pointer-events", "none");
     await expect(scene.locator("canvas")).toHaveCount(0);
@@ -167,7 +186,66 @@ test("all three local studio renders fit their frame and do not intercept the in
   ).toBeEnabled();
 });
 
-test("actual WebGL renders a nonempty app orbit", async ({
+// Read just the WebGL canvas. A bright poster behind a blank canvas must
+// never count as a successful render, nor can CSS motion change this hash.
+async function sampleFrame(canvas: Locator) {
+  return canvas.evaluate((element) => {
+    const sample = document.createElement("canvas");
+    sample.width = sample.height = 192;
+    const context = sample.getContext("2d", { willReadFrequently: true })!;
+    context.drawImage(element as HTMLCanvasElement, 0, 0, 192, 192);
+    const rgba = context.getImageData(0, 0, 192, 192).data;
+    let bright = 0;
+    let colored = 0;
+    let hash = 0;
+    for (let i = 0; i < rgba.length; i += 4) {
+      if (rgba[i + 3] < 128) continue;
+      const r = rgba[i],
+        g = rgba[i + 1],
+        b = rgba[i + 2];
+      if (Math.max(r, g, b) > 160) bright++;
+      if (Math.max(r, g, b) - Math.min(r, g, b) > 35) colored++;
+      hash = Math.imul(hash ^ i ^ (r << 16) ^ (g << 8) ^ b, 16777619);
+    }
+    return { bright, colored, hash };
+  });
+}
+
+async function checkScene(scene: Locator) {
+  await expect(scene).toHaveAttribute("data-presentation", "webgl");
+  await expect(scene).toHaveAttribute("data-scene-state", "ready", {
+    timeout: 45000,
+  });
+  await expect(scene).toHaveAttribute("aria-hidden", "true");
+  await expect(scene).toHaveCSS("pointer-events", "none");
+  await expect(scene.locator(".cinematic-scene-poster")).toHaveCSS(
+    "opacity",
+    "0",
+  );
+  const canvas = scene.locator("canvas");
+  await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveCSS("opacity", "1");
+  const frame = await scene.boundingBox();
+  const painted = await canvas.boundingBox();
+  expect(frame).not.toBeNull();
+  expect(painted).not.toBeNull();
+  expect(painted!.width).toBeGreaterThan(10);
+  expect(painted!.height).toBeGreaterThan(10);
+  expect(painted!.width).toBeLessThanOrEqual(frame!.width + 1);
+  expect(painted!.height).toBeLessThanOrEqual(frame!.height + 1);
+  await expect
+    .poll(
+      async () => {
+        const pixels = await sampleFrame(canvas);
+        return pixels.bright > 30 && pixels.colored > 150;
+      },
+      { timeout: 20000 },
+    )
+    .toBe(true);
+  return canvas;
+}
+
+test("actual WebGL renders all three home scenes and the catalog orbit", async ({
   page,
 }, testInfo) => {
   test.skip(
@@ -175,80 +253,71 @@ test("actual WebGL renders a nonempty app orbit", async ({
       testInfo.project.name !== "desktop",
     "Run the isolated desktop renderer with TAPLI_TEST_WEBGL=true",
   );
-  test.setTimeout(90000);
+  test.setTimeout(180000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  // A single real frame exercises the renderer without continuously saturating
-  // the software GPU used by headless CI. DOM motion is tested separately.
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/catalog", { waitUntil: "networkidle" });
-  // The animated orbit remains the catalog backdrop. Isolate its canvas for
-  // the renderer pixel test, independently of the decorative page tint.
-  await page.addStyleTag({
-    content:
-      ".cinema-route-backdrop{opacity:1;z-index:10}.cinema-route-backdrop>.cinematic-scene{opacity:1;right:0;width:100vw}.cinema-backdrop-vignette{display:none}",
+  // Retain frames only in this test so we can sample the drawing buffer
+  // after presentation without changing the renderer delivered to users.
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      configurable: true,
+      value(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+        if (type === "webgl2") {
+          args[0] = {
+            ...(args[0] as WebGLContextAttributes),
+            preserveDrawingBuffer: true,
+          };
+        }
+        return Reflect.apply(original, this, [type, ...args]);
+      },
+    });
   });
-  const scene = page.locator(".cinema-route-backdrop .cinematic-scene");
-  try {
-    await expect(scene).toHaveAttribute("data-scene-state", "ready", {
-      timeout: 45000,
-    });
-    await expect(scene).toHaveAttribute("aria-hidden", "true");
-    await expect(scene).toHaveCSS("pointer-events", "none");
-    const canvas = scene.locator("canvas");
-    await expect(canvas).toBeVisible();
-    const dimensions = await canvas.evaluate((element) => ({
-      width: (element as HTMLCanvasElement).width,
-      height: (element as HTMLCanvasElement).height,
-    }));
-    expect(dimensions.width).toBeGreaterThan(10);
-    expect(dimensions.height).toBeGreaterThan(10);
-    const frame = await scene.boundingBox();
-    const painted = await canvas.boundingBox();
-    expect(frame).not.toBeNull();
-    expect(painted).not.toBeNull();
-    expect(painted!.width).toBeLessThanOrEqual(frame!.width + 1);
-    expect(painted!.height).toBeLessThanOrEqual(frame!.height + 1);
-
-    // Read the displayed pixels from a screenshot: the WebGL drawing buffer can
-    // legitimately be cleared after presentation when preserveDrawingBuffer=false.
-    const png = await canvas.screenshot({ timeout: 45000 });
-    const pixels = await page.evaluate(async (base64) => {
-      const picture = new Image();
-      picture.src = "data:image/png;base64," + base64;
-      await picture.decode();
-      const sample = document.createElement("canvas");
-      sample.width = picture.width;
-      sample.height = picture.height;
-      const context = sample.getContext("2d")!;
-      context.drawImage(picture, 0, 0);
-      const rgba = context.getImageData(0, 0, sample.width, sample.height).data;
-      let bright = 0;
-      let colored = 0;
-      for (let index = 0; index < rgba.length; index += 16) {
-        const red = rgba[index];
-        const green = rgba[index + 1];
-        const blue = rgba[index + 2];
-        if (Math.max(red, green, blue) > 160) bright++;
-        if (Math.max(red, green, blue) - Math.min(red, green, blue) > 35)
-          colored++;
+  // Only animate the visible hero briefly to keep the software GPU responsive.
+  await page.setViewportSize({ width: 1120, height: 760 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "networkidle" });
+  for (const [chapter] of homeScenes) {
+    await test.step(chapter, async () => {
+      const scene = page.locator(
+        `[data-cinema-chapter="${chapter}"] .cinematic-scene`,
+      );
+      await scene.evaluate((el) =>
+        el.scrollIntoView({ behavior: "instant", block: "center" }),
+      );
+      const canvas = await checkScene(scene);
+      if (chapter === "intro") {
+        const first = await sampleFrame(canvas);
+        try {
+          await page.emulateMedia({ reducedMotion: "no-preference" });
+          await expect
+            .poll(
+              async () => {
+                const next = await sampleFrame(canvas);
+                return (
+                  next.bright > 30 &&
+                  next.colored > 150 &&
+                  next.hash !== first.hash
+                );
+              },
+              { timeout: 20000 },
+            )
+            .toBe(true);
+        } finally {
+          await page.emulateMedia({ reducedMotion: "reduce" });
+        }
       }
-      return { bright, colored };
-    }, png.toString("base64"));
-    expect(pixels.bright).toBeGreaterThan(100);
-    expect(pixels.colored).toBeGreaterThan(500);
-    await expect(
-      page.getByRole("textbox", { name: "Найти приложение", exact: true }),
-    ).toBeEnabled();
-    expect(errors).toEqual([]);
-  } finally {
-    // Stop all page animation before tearing down the software GPU context.
-    const pause = page.getByRole("button", {
-      name: "Остановить анимацию",
-      exact: true,
     });
-    if (await pause.isVisible()) await pause.click({ timeout: 15000 });
   }
+  await expect(
+    page.getByRole("link", { name: "Найти приложение", exact: true }),
+  ).toBeEnabled();
+  await page.goto("/catalog", { waitUntil: "networkidle" });
+  await checkScene(page.locator(".cinema-route-backdrop .cinematic-scene"));
+  await expect(
+    page.getByRole("textbox", { name: "Найти приложение", exact: true }),
+  ).toBeEnabled();
+  expect(errors).toEqual([]);
 });
 
 test("the cinematic theme reaches every service page without mobile overflow", async ({

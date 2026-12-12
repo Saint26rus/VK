@@ -13,7 +13,7 @@
   height: 100%;
   z-index: 2;
   opacity: 0;
-  transition: opacity 800ms ease;
+  transition: opacity 450ms ease;
 }
 .cinematic-scene[data-scene-state="ready"] > canvas {
   opacity: 1;
@@ -40,7 +40,7 @@
   display: grid;
   place-items: center;
   opacity: 1;
-  transition: opacity 800ms ease;
+  transition: opacity 450ms ease;
 }
 .cinematic-scene[data-scene-state="ready"] .cinematic-scene-poster {
   opacity: 0;
@@ -320,8 +320,7 @@ body[data-motion-paused="true"] .cinematic-poster-phone-wrap {
   translate: none;
 }
 
-/* The three home scenes use locally stored studio renders, not duplicate icon overlays.
-   Keep the same compositor-driven motion and reserve space inside the stage. */
+/* The original home renders remain visible while WebGL loads or is unavailable. */
 .cinematic-home .cinematic-scene .cinematic-poster-photo-wrap {
   width: auto;
   height: min(84%, 690px);

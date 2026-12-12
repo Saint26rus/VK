@@ -5,11 +5,18 @@ export const cinematicAppIcons = [
   originalIcons.max,
   originalIcons["vk-original"],
   originalIcons["sber-finance-online"],
-  originalIcons.instagram,
-  originalIcons.tiktok,
-  originalIcons.roblox,
-  originalIcons.claude,
-  originalIcons.firefox,
+  originalIcons["avito-ios"],
+  originalIcons.rutube,
+  originalIcons["mail-ru"],
+  originalIcons["vk-music"],
+  originalIcons["vk-video"],
+];
+
+export const cinematicDockIcons = [
+  originalIcons["yandex-pay"],
+  originalIcons.rutube,
+  originalIcons["vk-original"],
+  originalIcons.max,
 ];
 
 export const cinematicPhotoPosters = {

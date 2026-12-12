@@ -14,16 +14,14 @@ export type CinematicSceneVariant = "phone" | "orbit" | "installer";
 export default function CinematicScene({
   variant = "phone",
   className = "",
-  photographic = false,
+  studio = false,
 }: {
   variant?: CinematicSceneVariant;
   className?: string;
-  photographic?: boolean;
+  studio?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<
-    "poster" | "ready" | "fallback" | "photographic"
-  >(photographic ? "photographic" : "poster");
+  const [state, setState] = useState<"poster" | "ready" | "fallback">("poster");
 
   useEffect(() => {
     const element = host.current;
@@ -51,10 +49,6 @@ export default function CinematicScene({
   useEffect(() => {
     const element = host.current;
     if (!element) return;
-    if (photographic) {
-      setState("photographic");
-      return;
-    }
     let disposed = false;
     let started = false;
     let release: (() => void) | undefined;
@@ -63,9 +57,11 @@ export default function CinematicScene({
       if (started || disposed) return;
       started = true;
       void import("@/lib/cinematic-three")
-        .then(({ mountCinematicScene }) => {
+        .then(async ({ mountCinematicScene, prepareCinematicArt }) => {
           if (disposed) return;
-          release = mountCinematicScene(element, variant, {
+          const artwork = await prepareCinematicArt();
+          if (disposed) return;
+          release = mountCinematicScene(element, variant, artwork, {
             ready: () => !disposed && setState("ready"),
             fallback: () => !disposed && setState("fallback"),
           });
@@ -87,19 +83,19 @@ export default function CinematicScene({
       observer.disconnect();
       release?.();
     };
-  }, [variant, photographic]);
+  }, [variant, studio]);
 
   return (
     <div
       ref={host}
       className={`cinematic-scene cinematic-scene-${variant} ${className}`}
       data-scene-state={state}
-      data-presentation={photographic ? "photographic" : "webgl"}
+      data-presentation="webgl"
       aria-hidden="true"
     >
       <div className="cinematic-scene-light" />
       <div className="cinematic-scene-poster">
-        {photographic ? (
+        {studio ? (
           <div className="cinematic-poster-phone-wrap cinematic-poster-photo-wrap">
             <img
               className="cinematic-poster-photo"
@@ -122,7 +118,7 @@ export default function CinematicScene({
               width={1140}
               height={1380}
               decoding="async"
-              fetchPriority={photographic ? "high" : "auto"}
+              fetchPriority="auto"
             />
             <div className="cinematic-poster-apps">
               {cinematicAppIcons.map((icon) => (

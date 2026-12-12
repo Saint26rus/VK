@@ -1,13 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-test("the photographic scene moves while visible, pauses offscreen and follows the motion setting", async ({
+test("the fallback artwork moves only while visible and follows the motion setting", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const scene = page.locator(".hero .cinematic-scene");
-  const photo = scene.locator(".cinematic-poster-phone-wrap");
-  await expect(scene).toHaveAttribute("data-scene-state", "photographic");
+  const photo = scene.locator(".cinematic-poster-photo-wrap");
+  await expect(scene).toHaveAttribute("data-presentation", "webgl");
+  await expect(scene).toHaveAttribute("data-scene-state", "fallback", {
+    timeout: 15000,
+  });
   await expect(scene.locator("canvas")).toHaveCount(0);
   await expect(scene).toHaveAttribute("data-motion-visible", "true");
   await expect(photo).toHaveCSS("animation-play-state", "running");

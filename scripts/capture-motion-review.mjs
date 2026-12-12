@@ -31,25 +31,23 @@ try {
     await page.evaluate(() => document.fonts.ready);
     if (real3D) {
       for (const [chapter, number, name] of [
-        ["intro", 40, "phone"],
-        ["discover", 41, "orbit"],
-        ["install", 42, "installer"],
+        ["intro", 45, "phone"],
+        ["discover", 46, "orbit"],
+        ["install", 47, "installer"],
       ]) {
         const section = page.locator(`[data-cinema-chapter="${chapter}"]`);
         if (chapter !== "intro") await section.scrollIntoViewIfNeeded();
         await section
-          .locator(
-            '.cinematic-scene:is([data-scene-state="ready"], [data-scene-state="photographic"])',
-          )
+          .locator('.cinematic-scene[data-scene-state="ready"]')
           .waitFor({ timeout: 60000 });
         await page.screenshot({
-          path: `${directory}/${number}-studio-${name}-${view}.png`,
+          path: `${directory}/${number}-webgl-${name}-${view}.png`,
           timeout: 60000,
         });
       }
     } else {
       await page
-        .locator('.hero .cinematic-scene[data-scene-state="photographic"]')
+        .locator('.hero .cinematic-scene[data-scene-state="fallback"]')
         .waitFor();
       await page.screenshot({
         path: `${directory}/43-studio-photo-${view}.png`,

@@ -51,7 +51,7 @@ export default function CinematicHome() {
         />
         <div className="cinema-chapter-inner">
           <div className="cinema-chapter-stage hero-art" aria-hidden="true">
-            <CinematicScene variant="phone" photographic />
+            <CinematicScene variant="phone" studio />
             <span className="cinema-stage-orbit cinema-stage-orbit-one" />
             <span className="cinema-stage-orbit cinema-stage-orbit-two" />
           </div>
@@ -108,7 +108,7 @@ export default function CinematicHome() {
         <div className="cinema-chapter-inner">
           <div className="cinema-chapter-stage" aria-hidden="true">
             <span className="cinema-count-backdrop">{apps.length}</span>
-            <CinematicScene variant="orbit" photographic />
+            <CinematicScene variant="orbit" studio />
           </div>
           <div className="cinema-chapter-copy" data-reveal>
             <p className="cinema-kicker">ТВОЙ ПОВСЕДНЕВНЫЙ НАБОР</p>
@@ -118,8 +118,7 @@ export default function CinematicHome() {
               <span>тебе нужно.</span>
             </h2>
             <p className="cinema-lead">
-              Для общения. Для дела.
-              <br />И для всего остального.
+              Для общения. Для дела. <br />И для всего остального.
             </p>
             <div
               className="cinema-category-links"
@@ -156,7 +155,7 @@ export default function CinematicHome() {
         />
         <div className="cinema-chapter-inner">
           <div className="cinema-chapter-stage" aria-hidden="true">
-            <CinematicScene variant="installer" photographic />
+            <CinematicScene variant="installer" studio />
           </div>
           <div className="cinema-chapter-copy" data-reveal>
             <p className="cinema-kicker">ТВОЙ ФАЙЛ. ТВОЙ ВЫБОР.</p>
