@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 import {
   ArrowRight,
   CheckCheck,
@@ -66,7 +67,7 @@ const questions = [
   {
     question: "Что делать, если возникла проблема?",
     answer:
-      "Проверьте статус заказа в личном кабинете. Действующая служба поддержки пока не подключена. Перед началом продаж здесь появится контакт для обращения с номером заказа.",
+      "Проверьте статус заказа в личном кабинете. Если вопрос остался, напишите в техподдержку по адресу ниже. Укажите номер заказа, если он уже есть.",
   },
 ];
 
@@ -142,14 +143,17 @@ export default function HelpContent() {
       <aside className="help-callout">
         <LifeBuoy size={30} strokeWidth={1.6} aria-hidden="true" />
         <div>
-          <h2>Продолжим с того же места</h2>
-          <p>Откройте личный кабинет или найдите приложение в каталоге.</p>
+          <h2>Техподдержка Tapli</h2>
+          <p>
+            Укажите приложение, модель iPhone, версию iOS и текст ошибки. Не
+            присылайте пароли, коды подтверждения и ссылки на установку.
+          </p>
         </div>
-        <Link className="button button-primary" href="/account">
-          Мои приложения <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-        <Link className="text-link" href="/catalog">
-          В каталог
+        <a className="button button-primary" href={SUPPORT_MAILTO}>
+          {SUPPORT_EMAIL} <ArrowRight size={17} aria-hidden="true" />
+        </a>
+        <Link className="text-link" href="/account">
+          Мои приложения
         </Link>
       </aside>
     </>
