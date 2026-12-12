@@ -32,7 +32,9 @@ try {
       const section = page.locator(`[data-cinema-chapter="${chapter}"]`);
       if (chapter !== "intro") await section.scrollIntoViewIfNeeded();
       await section
-        .locator('.cinematic-scene[data-scene-state="ready"]')
+        .locator(
+          '.cinematic-scene:is([data-scene-state="ready"], [data-scene-state="photographic"])',
+        )
         .waitFor({ timeout: 60000 });
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({

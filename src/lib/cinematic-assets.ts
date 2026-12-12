@@ -1,11 +1,13 @@
-export const cinematicPhonePoster = "/artwork/cinema/phone-burgundy.webp";
+import originalIcons from "./approved-app-artwork.json";
+
+export const cinematicPhonePoster = "/artwork/cinema/phone-studio.webp";
 export const cinematicAppIcons = [
-  "/artwork/cinema/app-0.webp",
-  "/artwork/cinema/app-1.svg",
-  "/artwork/cinema/app-2.svg",
-  "/artwork/cinema/app-3.webp",
-  "/artwork/cinema/app-4.webp",
-  "/artwork/cinema/app-5.webp",
-  "/artwork/cinema/app-6.webp",
-  "/artwork/cinema/app-7.webp",
+  originalIcons.max,
+  originalIcons["vk-original"],
+  originalIcons["sber-finance-online"],
+  originalIcons.instagram,
+  originalIcons.tiktok,
+  originalIcons.roblox,
+  originalIcons.claude,
+  originalIcons.firefox,
 ];

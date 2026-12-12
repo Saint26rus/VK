@@ -220,6 +220,28 @@ body.cinema-theme {
   box-shadow: 0 12px 30px #00000030;
   transition: transform 500ms var(--motion-ease);
 }
+.cinema-theme .app-icon-artwork {
+  position: relative;
+  isolation: isolate;
+}
+.cinema-theme .catalog-card .app-icon-artwork::after,
+.cinema-theme .product-heading .app-icon-artwork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    #ffffff2a,
+    transparent 38%,
+    transparent 76%,
+    #0000000c
+  );
+  box-shadow:
+    inset 0 1px 1px #ffffff38,
+    inset 0 -1px 1px #00000018;
+}
 .cinema-theme
   :is(
     .catalog-card h2,
@@ -744,7 +766,7 @@ body.cinema-theme {
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  opacity: 0.34;
+  opacity: 0.47;
   background: radial-gradient(ellipse at 75% 30%, #371c36, transparent 65%);
 }
 .cinema-route-backdrop > .cinematic-scene {
@@ -753,12 +775,12 @@ body.cinema-theme {
   height: 100svh;
   right: -25%;
   top: 0;
-  opacity: 0.55;
+  opacity: 0.62;
 }
 .cinema-backdrop-vignette {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #090910 15%, #09091088 55%, #09091011);
+  background: linear-gradient(90deg, #090910 15%, #090910b8 50%, #09091020);
 }
 body[data-motion-paused="true"] *,
 body[data-motion-paused="true"] *::before,
@@ -819,7 +841,7 @@ body[data-motion-paused="true"] :is(.catalog-card, .legal-document-card):hover {
   }
   .cinema-route-backdrop > .cinematic-scene {
     right: -42%;
-    opacity: 0.45;
+    opacity: 0.52;
     width: 150vw;
   }
 }

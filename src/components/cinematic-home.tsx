@@ -51,7 +51,7 @@ export default function CinematicHome() {
         />
         <div className="cinema-chapter-inner">
           <div className="cinema-chapter-stage hero-art" aria-hidden="true">
-            <CinematicScene variant="phone" />
+            <CinematicScene variant="phone" photographic />
             <span className="cinema-stage-orbit cinema-stage-orbit-one" />
             <span className="cinema-stage-orbit cinema-stage-orbit-two" />
           </div>

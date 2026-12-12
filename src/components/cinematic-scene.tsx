@@ -13,16 +13,47 @@ export type CinematicSceneVariant = "phone" | "orbit" | "installer";
 export default function CinematicScene({
   variant = "phone",
   className = "",
+  photographic = false,
 }: {
   variant?: CinematicSceneVariant;
   className?: string;
+  photographic?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<"poster" | "ready" | "fallback">("poster");
+  const [state, setState] = useState<
+    "poster" | "ready" | "fallback" | "photographic"
+  >(photographic ? "photographic" : "poster");
 
   useEffect(() => {
     const element = host.current;
     if (!element) return;
+    let intersecting = false;
+    const syncVisibility = () => {
+      element.dataset.motionVisible = String(intersecting && !document.hidden);
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        intersecting = entries.some((entry) => entry.isIntersecting);
+        syncVisibility();
+      },
+      { threshold: 0.01 },
+    );
+    observer.observe(element);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
+      delete element.dataset.motionVisible;
+    };
+  }, []);
+
+  useEffect(() => {
+    const element = host.current;
+    if (!element) return;
+    if (photographic) {
+      setState("photographic");
+      return;
+    }
     let disposed = false;
     let started = false;
     let release: (() => void) | undefined;
@@ -55,25 +86,29 @@ export default function CinematicScene({
       observer.disconnect();
       release?.();
     };
-  }, [variant]);
+  }, [variant, photographic]);
 
   return (
     <div
       ref={host}
       className={`cinematic-scene cinematic-scene-${variant} ${className}`}
       data-scene-state={state}
+      data-presentation={photographic ? "photographic" : "webgl"}
       aria-hidden="true"
     >
       <div className="cinematic-scene-light" />
       <div className="cinematic-scene-poster">
         {variant === "phone" ? (
           <div className="cinematic-poster-phone-wrap">
-            {/* This original photo is also the no-WebGL fallback. */}
+            {/* The studio product illustration is also the no-WebGL fallback. */}
             <img
               className="cinematic-poster-phone"
               src={cinematicPhonePoster}
               alt=""
+              width={1140}
+              height={1380}
               decoding="async"
+              fetchPriority={photographic ? "high" : "auto"}
             />
             <div className="cinematic-poster-apps">
               {cinematicAppIcons.map((icon) => (

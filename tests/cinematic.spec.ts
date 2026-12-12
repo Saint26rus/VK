@@ -96,7 +96,7 @@ test("a local poster preserves the scene and navigation when WebGL is unavailabl
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const scene = page.locator(".hero .cinematic-scene").first();
-  await expect(scene).toHaveAttribute("data-scene-state", "fallback", {
+  await expect(scene).toHaveAttribute("data-scene-state", "photographic", {
     timeout: 15000,
   });
   const poster = scene.locator(".cinematic-scene-poster");
@@ -109,6 +109,11 @@ test("a local poster preserves the scene and navigation when WebGL is unavailabl
     )
     .toBeGreaterThan(0);
   await expect(image).toHaveAttribute("src", /^\/artwork\//);
+  const orbit = page.locator(
+    '[data-cinema-chapter="discover"] .cinematic-scene',
+  );
+  await orbit.scrollIntoViewIfNeeded();
+  await expect(orbit).toHaveAttribute("data-scene-state", "fallback");
   await page
     .getByRole("link", { name: "Найти приложение", exact: true })
     .click();
@@ -124,7 +129,10 @@ test("3D decoration fits its frame and does not intercept the interface", async 
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const scene = page.locator(".hero .cinematic-scene").first();
+  const scene = page
+    .locator('[data-cinema-chapter="discover"] .cinematic-scene')
+    .first();
+  await scene.scrollIntoViewIfNeeded();
   await expect(scene).toHaveAttribute(
     "data-scene-state",
     /^(ready|fallback)$/,
@@ -153,7 +161,7 @@ test("3D decoration fits its frame and does not intercept the interface", async 
   ).toBeEnabled();
 });
 
-test("actual WebGL renders a nonempty phone scene", async ({
+test("actual WebGL renders a nonempty app orbit", async ({
   page,
 }, testInfo) => {
   test.skip(
@@ -168,7 +176,9 @@ test("actual WebGL renders a nonempty phone scene", async ({
   // the software GPU used by headless CI. DOM motion is tested separately.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
-  const scene = page.locator(".hero .cinematic-scene").first();
+  const chapter = page.locator('[data-cinema-chapter="discover"]');
+  await chapter.scrollIntoViewIfNeeded();
+  const scene = chapter.locator(".cinematic-scene");
   try {
     await expect(scene).toHaveAttribute("data-scene-state", "ready", {
       timeout: 45000,

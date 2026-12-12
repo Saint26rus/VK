@@ -72,20 +72,30 @@ export function addPhoneDetails(device: THREE.Group): void {
   });
   const opticalInterior = new THREE.MeshBasicMaterial({ color: 0x050b10 });
   const apertureMaterial = new THREE.MeshBasicMaterial({ color: 0x010204 });
+  const coatedLens = new THREE.MeshPhysicalMaterial({
+    color: 0x11232a,
+    metalness: 0.08,
+    roughness: 0.12,
+    clearcoat: 1,
+    clearcoatRoughness: 0.055,
+    ior: 1.54,
+    specularColor: 0x789aa6,
+    envMapIntensity: 0.8,
+  });
   // A shallow convex cover reveals recessed optics while taking real softbox
   // highlights. Alpha blending avoids the extra full-scene transmission pass.
   const opticalGlass = new THREE.MeshPhysicalMaterial({
-    color: 0x18272b,
+    color: 0x22343a,
     metalness: 0,
-    roughness: 0.08,
-    clearcoat: 0.8,
+    roughness: 0.055,
+    clearcoat: 0.95,
     clearcoatRoughness: 0.055,
     ior: 1.52,
     specularIntensity: 0.8,
     specularColor: 0x9ec2c2,
-    envMapIntensity: 0.7,
+    envMapIntensity: 1,
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.26,
     depthWrite: false,
   });
   const insulation = new THREE.MeshStandardMaterial({
@@ -113,6 +123,7 @@ export function addPhoneDetails(device: THREE.Group): void {
   const recessGeometry = new THREE.CircleGeometry(0.218, 40);
   const irisGeometry = new THREE.TorusGeometry(0.145, 0.008, 5, 40);
   const apertureGeometry = new THREE.CircleGeometry(0.088, 32);
+  const innerLensGeometry = new THREE.CircleGeometry(0.14, 32);
   const coverGeometry = new THREE.SphereGeometry(
     0.218,
     32,
@@ -151,6 +162,11 @@ export function addPhoneDetails(device: THREE.Group): void {
     const iris = new THREE.Mesh(irisGeometry, edgeMetal);
     iris.position.set(x, y, -0.312);
     optics.add(iris);
+
+    const innerLens = new THREE.Mesh(innerLensGeometry, coatedLens);
+    innerLens.rotation.y = Math.PI;
+    innerLens.position.set(x, y, -0.3125);
+    optics.add(innerLens);
 
     const aperture = new THREE.Mesh(apertureGeometry, apertureMaterial);
     aperture.rotation.y = Math.PI;
@@ -201,9 +217,10 @@ export function addPhoneDetails(device: THREE.Group): void {
 
   const buttonGeometry = roundedSolid(0.075, 0.59, 0.029, 0.031);
   for (const [x, y, scale] of [
-    [-1.158, 0.93, 0.56],
-    [-1.158, 0.29, 0.92],
-    [1.158, 0.5, 1.12],
+    [-1.158, 1.32, 0.46],
+    [-1.158, 0.59, 0.8],
+    [-1.158, -0.05, 0.8],
+    [1.158, 0.6, 1.05],
   ]) {
     const button = new THREE.Mesh(buttonGeometry, satinMetal);
     button.rotation.y = Math.PI / 2;
@@ -211,6 +228,13 @@ export function addPhoneDetails(device: THREE.Group): void {
     button.position.set(x, y, 0);
     hardware.add(button);
   }
+
+  const earpiece = new THREE.Mesh(
+    roundedSolid(0.42, 0.014, 0.006, 0.007),
+    darkPolymer,
+  );
+  earpiece.position.set(0, 2.218, 0.148);
+  hardware.add(earpiece);
 
   const antennaGeometry = new THREE.BoxGeometry(0.028, 0.025, 0.155);
   for (const x of [-1.139, 1.139]) {
@@ -235,6 +259,14 @@ export function addPhoneDetails(device: THREE.Group): void {
   tongue.rotation.x = Math.PI / 2;
   tongue.position.set(0, -2.367, 0);
   hardware.add(tongue);
+
+  const screwGeometry = new THREE.CircleGeometry(0.013, 10);
+  for (const x of [-0.31, 0.31]) {
+    const screw = new THREE.Mesh(screwGeometry, darkPolymer);
+    screw.rotation.x = Math.PI / 2;
+    screw.position.set(x, -2.367, 0);
+    hardware.add(screw);
+  }
 
   const grilleGeometry = new THREE.CircleGeometry(0.017, 10);
   for (const side of [-1, 1]) {

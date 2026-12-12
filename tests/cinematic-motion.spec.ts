@@ -1,0 +1,140 @@
+import { expect, test } from "@playwright/test";
+
+test("the photographic scene moves while visible, pauses offscreen and follows the motion setting", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const scene = page.locator(".hero .cinematic-scene");
+  const photo = scene.locator(".cinematic-poster-phone-wrap");
+  await expect(scene).toHaveAttribute("data-scene-state", "photographic");
+  await expect(scene.locator("canvas")).toHaveCount(0);
+  await expect(scene).toHaveAttribute("data-motion-visible", "true");
+  await expect(photo).toHaveCSS("animation-play-state", "running");
+  const first = await photo.evaluate(
+    (element) => getComputedStyle(element).transform,
+  );
+  if (page.viewportSize()!.width > 1000) {
+    const initialDepth = await photo.evaluate(
+      (element) => getComputedStyle(element).translate,
+    );
+    await page.mouse.move(1100, 250);
+    await expect
+      .poll(() =>
+        photo.evaluate((element) => getComputedStyle(element).translate),
+      )
+      .not.toBe(initialDepth);
+  }
+  await expect
+    .poll(() =>
+      photo.evaluate((element) => getComputedStyle(element).transform),
+    )
+    .not.toBe(first);
+  const heading = page.getByRole("heading", { level: 1 });
+  const before = await heading.boundingBox();
+  await page.waitForTimeout(300);
+  const after = await heading.boundingBox();
+  expect(Math.abs(after!.x - before!.x)).toBeLessThan(0.5);
+  expect(Math.abs(after!.y - before!.y)).toBeLessThan(0.5);
+
+  await page
+    .locator('[data-cinema-chapter="install"]')
+    .scrollIntoViewIfNeeded();
+  await expect(scene).toHaveAttribute("data-motion-visible", "false");
+  await expect(photo).toHaveCSS("animation-play-state", "paused");
+  await page
+    .getByRole("button", { name: "Остановить анимацию", exact: true })
+    .click();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(scene).toHaveAttribute("data-motion-visible", "true");
+  await expect(photo).toHaveCSS("animation-play-state", "paused");
+  const paused = await photo.evaluate(
+    (element) => getComputedStyle(element).transform,
+  );
+  await page.waitForTimeout(300);
+  expect(
+    await photo.evaluate((element) => getComputedStyle(element).transform),
+  ).toBe(paused);
+  await page
+    .getByRole("button", { name: "Включить анимацию", exact: true })
+    .click();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(photo).toHaveCSS("animation-play-state", "running");
+});
+
+test("original catalog imagery has scroll depth while its purchase controls stay aligned", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/catalog");
+  const card = page.locator(".catalog-card").first();
+  await card.scrollIntoViewIfNeeded();
+  const icon = card.locator(".app-icon-artwork");
+  await expect(icon).toHaveClass(/motion-image/);
+  await expect
+    .poll(() => card.evaluate((element) => element.style.transform))
+    .toBe("");
+  const placement = () =>
+    card.evaluate((element) => {
+      const root = element.getBoundingClientRect();
+      const button = element
+        .querySelector(".price-button")!
+        .getBoundingClientRect();
+      const icon = element.querySelector(".app-icon-artwork")!;
+      return {
+        x: button.x - root.x,
+        y: button.y - root.y,
+        image: getComputedStyle(icon).translate,
+      };
+    });
+  const before = await placement();
+  await page.evaluate(() => window.scrollBy({ top: 150, behavior: "instant" }));
+  await expect
+    .poll(async () => (await placement()).image)
+    .not.toBe(before.image);
+  const after = await placement();
+  expect(Math.abs(after.x - before.x)).toBeLessThan(0.5);
+  expect(Math.abs(after.y - before.y)).toBeLessThan(0.5);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(icon).not.toHaveClass(/motion-image/);
+  expect(
+    await icon.evaluate((element) => getComputedStyle(element).translate),
+  ).toBe("none");
+});
+
+test("functional tabs retain a moving decorative scene and respect system reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const path of [
+    "/catalog",
+    "/account",
+    "/installer",
+    "/help",
+    "/install/max",
+  ]) {
+    await page.goto(path);
+    const scene = page.locator(".cinema-route-backdrop .cinematic-scene");
+    await expect(scene).toHaveAttribute("data-motion-visible", "true");
+    const light = scene.locator(".cinematic-scene-light");
+    await expect(light).toHaveCSS("animation-play-state", "running");
+    const initial = await light.evaluate(
+      (element) => getComputedStyle(element).transform,
+    );
+    await expect
+      .poll(() =>
+        light.evaluate((element) => getComputedStyle(element).transform),
+      )
+      .not.toBe(initial);
+    await expect(scene).toHaveCSS("pointer-events", "none");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(
+    page.locator(".cinema-route-backdrop .cinematic-scene-light"),
+  ).toHaveCSS("animation-name", "none");
+});
