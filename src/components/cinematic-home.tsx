@@ -52,8 +52,6 @@ export default function CinematicHome() {
         <div className="cinema-chapter-inner">
           <div className="cinema-chapter-stage hero-art" aria-hidden="true">
             <CinematicScene variant="phone" studio />
-            <span className="cinema-stage-orbit cinema-stage-orbit-one" />
-            <span className="cinema-stage-orbit cinema-stage-orbit-two" />
           </div>
           <div className="cinema-chapter-copy hero-copy">
             <p className="cinema-kicker">
@@ -107,7 +105,6 @@ export default function CinematicHome() {
         />
         <div className="cinema-chapter-inner">
           <div className="cinema-chapter-stage" aria-hidden="true">
-            <span className="cinema-count-backdrop">{apps.length}</span>
             <CinematicScene variant="orbit" studio />
           </div>
           <div className="cinema-chapter-copy" data-reveal>

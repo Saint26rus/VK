@@ -49,22 +49,23 @@ export function machinedShell(
   return geo;
 }
 
-// Colours here are authored directly in display space. Analytic studio panels
-// are evaluated from the actual view reflection, not a screen-space overlay.
+// The colour plate is a square 1254 px studio texture. Object-space mapping
+// keeps its registration across the separate shelf, collars, glass and frame.
 const vertexShader = `
   varying vec2 vUv;
-  varying vec3 vNormal, vEye, vPos;
+  varying vec3 vNormal, vEye, vPos, vLocalNormal;
   void main(){
     vUv=uv;
     vec4 p=modelViewMatrix*vec4(position,1.);
     vEye=-p.xyz;
     vNormal=normalMatrix*normal;
+    vLocalNormal=normal;
     vPos=position;
     gl_Position=projectionMatrix*p;
   }`;
-export const common = `
+const common = `
   varying vec2 vUv;
-  varying vec3 vNormal,vEye,vPos;
+  varying vec3 vNormal,vEye,vPos,vLocalNormal;
   uniform float clock;
   float spot(float d,float width){float x=d/width;return exp(-x*x);}
   float strip(float v,float width,float blur){return 1.-smoothstep(width,width+blur,abs(v));}
@@ -76,120 +77,142 @@ export const common = `
   vec3 reflected(){
     return reflect(-normalize(vEye),normalize(vNormal));
   }
-  vec3 panels(vec3 r){
-    float angle=atan(r.x,r.z);
-    float q=angle-r.y*.57+vPos.y*.09;
-    float key=q+.85+.44*sin(clock*.81);
-    float fill=q-1.22-.38*cos(clock*.69);
-    float crown=r.y+.14*r.x-.84;
-    vec3 a=vec3(1.,.84,.85)*(strip(key,.108,.118)*.79+spot(key,.59)*.38);
-    vec3 b=vec3(.83,.82,1.)*(strip(fill,.042,.088)*.81+spot(fill,.27)*.42);
-    vec3 c=vec3(1.,.9,.86)*(.82*strip(crown,.032,.06)+.32*spot(crown,.27));
-    vec3 d=vec3(1.,.31,.53)*(.8*spot(abs(angle)-2.46,.21)+.53*spot(r.y+.82,.1));
-    return a+b+c+d;
+  // Two diffused strip lights, separated by black flags. The large falloff
+  // widths avoid a chain of aliasing highlights along the rounded bevel.
+  vec3 softboxes(vec3 r){
+    float u=atan(r.x,r.z)+.18*r.y+.11*vPos.y;
+    float key=u+1.23+.32*sin(clock*.47);
+    float edge=u-1.71-.21*sin(clock*.42);
+    float broad=spot(key,.48)*(.34+.5*smoothstep(-1.6,1.9,vPos.y));
+    float bounce=spot(r.y-.88,.17)*.37+spot(r.y+.85,.19)*.055;
+    return vec3(1.,.945,.907)*(broad+bounce)+
+       vec3(.92,.93,1.)*spot(edge,.24)*.39;
+  }
+  vec3 rail(vec3 r,vec3 base){
+    float y=vPos.y;
+    float k=spot(y+1.8*sin(clock*.51)+.45*vPos.x,.85);
+    return base*(.37+k*.39+.16*y)+
+        softboxes(r)*mix(base,vec3(.88,.82,.8),.54)
+        +vec3(.09,.076,.068)*k;
   }
 `;
 
-export function studioFinish(
-  clock: THREE.IUniform<number>,
-  surface: "metal" | "satin" | "glass" | "tile",
-  tint = new THREE.Vector3(0.37, 0.09, 0.16),
+type Clock = THREE.IUniform<number>;
+type Finish = "front" | "back" | "shelf" | "lens" | "collar";
+
+export function handsetFinish(
+  clock: Clock,
+  plate: THREE.Texture,
+  finish: Finish,
+  icons?: THREE.Texture,
 ) {
-  const material = new THREE.ShaderMaterial({
-    uniforms: { clock, tint: { value: tint } },
+  return new THREE.ShaderMaterial({
     vertexShader,
+    uniforms: {
+      clock,
+      plate: { value: plate },
+      icons: { value: icons ?? null },
+    },
+    toneMapped: false,
+    defines: { [finish.toUpperCase() + "_FINISH"]: 1 },
+    fragmentShader:
+      common +
+      `
+      uniform sampler2D plate, icons;
+      void main(){
+        vec3 r=reflected();
+        float front=normalize(vLocalNormal).z;
+        vec2 face=vPos.xy/vec2(2.26,4.69)+.5;
+        vec3 edge=rail(r,vec3(.288,.134,.15));
+        vec3 col;
+        #if defined(FRONT_FINISH)
+          vec2 uv0=vec2(640.,36.)+face*vec2(551.,1194.);
+          col=texture2D(plate,uv0/1254.).rgb;
+          vec4 ui=texture2D(icons,face);
+          col=mix(col,ui.rgb*.975,ui.a);
+          vec2 p=face-.5;
+          float span=p.x+.68*p.y+.64*r.x+.32*sin(clock*.5);
+          float panel=.072*strip(span+.53,.23,.041)+.041*spot(span+.28,.08);
+          float rim=.11*spot(p.x-.41+.45*r.x,.12)*smoothstep(.0,.48,p.y);
+          col+=vec3(.91,.954,1.)*((.5+p.y)*panel+rim);
+          col=mix(edge,col,smoothstep(.03,.78,front));
+        #else
+          vec2 pix=vec2(61.,36.)+face*vec2(552.,1194.);
+          vec3 albedo=texture2D(plate,pix/1254.).rgb;
+          float pass=spot(r.x+.28*vPos.y+.32*sin(clock*.5)+.28,.6);
+          #if defined(LENS_FINISH)
+            // Coated lens cover. The internal barrel remains stationary while
+            // this narrow reflection follows the optical axis of each camera.
+            vec2 lens=vUv*2.-1.;
+            float shine=spot(lens.x-.37*lens.y+.29*r.x+.65,.27)*spot(lens.y-.45+.32*r.y,.42);
+            col=albedo*(.86+.25*pass)+vec3(.13,.154,.18)*shine;
+          #elif defined(COLLAR_FINISH)
+            col=mix(edge*.68,albedo*.93+.17*softboxes(r),smoothstep(.1,.94,front));
+          #else
+            float contact=smoothstep(.25,1.06,face.x+.035*vPos.y+.06*r.x);
+            col=albedo*(.82+.24*pass)*(1.-.38*contact);
+            col+=vec3(.042,.035,.032)*pass;
+            #if defined(SHELF_FINISH)
+              col=mix(edge*.57,col,smoothstep(.08,.84,front));
+            #else
+              col=mix(edge,col,smoothstep(.02,.85,front));
+            #endif
+          #endif
+        #endif
+        gl_FragColor=vec4(col,1.);
+      }
+    `,
+  });
+}
+
+// Brushed edges and a single neutral softbox on the ceramic tiles.
+export function brushed(clock: Clock, tint: THREE.Vector3, roughness = 0.45) {
+  return new THREE.ShaderMaterial({
+    vertexShader,
+    toneMapped: false,
+    uniforms: { clock, tint: { value: tint }, roughness: { value: roughness } },
     fragmentShader:
       common +
       `
       uniform vec3 tint;
+      uniform float roughness;
       void main(){
         vec3 r=reflected();
-        float facing=clamp(dot(normalize(vNormal),normalize(vEye)),0.,1.);
-        float grain=noise(vPos.xy*220.)-.5;
-        vec3 soft=panels(r);
-        vec3 outColor;
-        #if defined(SATIN)
-          // Brushed burgundy with soft, moving light from the upper left and
-          // occlusion from the second handset in front of this one.
-          float x=vUv.x, y=vUv.y;
-          float d=x*.83-y*.47-.13+.17*sin(clock*.82)+.24*r.x;
-          float l=spot(d,.45);
-          float occlusion=smoothstep(.43,.88,x+y*.09+.06*sin(clock*.94));
-          outColor=mix(vec3(.146,.038,.086),vec3(.345,.077,.156),l);
-          outColor+=vec3(.5,.28,.35)*(.21*spot(d+.14,.22)+.23*spot(x-.015,.07));
-          outColor+=soft*.041+grain*.016;
-          outColor*=1.-.56*occlusion;
-        #elif defined(GLASS)
-          outColor=vec3(.027,.019,.04)+soft*.061+pow(1.-facing,3.)*.25;
-        #else
-          float y=vPos.y;
-          float gleam=spot(y-1.9*sin(clock*.86)+vPos.x*.62,.58);
-          float edge=pow(1.-facing,2.);
-          outColor=tint*(.49+.26*sin(y*3.-clock)+.37*gleam);
-          outColor+=mix(tint,vec3(1.),.43)*soft*.69;
-          outColor+=vec3(.98,.68,.78)*(.19*gleam+edge*.14);
-          outColor+=grain*.016;
-        #endif
-        gl_FragColor=vec4(outColor,1.);
+        vec3 col=rail(r,tint)*(1.-roughness*.65);
+        col+=tint*.12+vec3((noise(vPos.xy*90.)-.5)*.009);
+        gl_FragColor=vec4(col,1.);
       }
     `,
-    defines: { [surface.toUpperCase()]: 1 },
-    toneMapped: false,
   });
-  return material;
 }
 
-/** Separate luminous OLED layer, liquid wallpaper and cover-glass reflection.
- * The art is the transparent app/status texture from the nine catalog icons. */
-export function oled(
-  clock: THREE.IUniform<number>,
-  art: THREE.Texture,
-  file = false,
-) {
+export function enamel(clock: Clock, art: THREE.Texture, file = false) {
   art.colorSpace = THREE.NoColorSpace;
   return new THREE.ShaderMaterial({
     uniforms: { clock, art: { value: art } },
     vertexShader,
     toneMapped: false,
-    defines: file ? { FILE: 1 } : {},
+    defines: file ? { FILE_SURFACE: 1 } : {},
     fragmentShader:
       common +
       `
       uniform sampler2D art;
       void main(){
-        vec2 uv0=vUv;
+        vec2 p=vUv-.5;
         vec3 r=reflected();
-        vec2 p=uv0-.5;
-        float t=clock*.65;
-        float w=sin(t+.8)*.04;
+        float beam=.45*r.x+p.x*.72+p.y*.47+.23*sin(clock*.63);
+        vec4 icon=texture2D(art,vUv);
         vec3 col;
-        #ifdef FILE
-          float beam=p.x*.72+p.y*.43+.34*sin(t*1.6)+r.x*.24;
-          col=mix(vec3(.08,.084,.144),vec3(.41,.44,.55),.3+beam*.48+.26*spot(beam-.2,.24));
-          col+=.19*panels(r)+vec3(.28,.22,.46)*spot(beam+.32,.1);
-          col+=vec3(.26,.26,.4)*pow(length(p)*1.45,3.);
-          col*=.84;
+        #ifdef FILE_SURFACE
+          float grain=noise(vec2(vPos.x*17.,vPos.y*770.))-.5;
+          col=mix(vec3(.067,.064,.08),vec3(.26,.26,.29),.39+beam*.34+.21*spot(beam-.2,.3));
+          col+=vec3(.14,.125,.11)*spot(beam+.28,.24)+grain*.031;
+          col=mix(col,icon.rgb*.88,icon.a);
         #else
-          // Overlapping arcs of rose-coloured light on smoked glass.
-          vec2 pos=vec2(p.x,p.y*2.);
-          float upper=length(pos-vec2(-.76-w,.61+w))-.99;
-          float fold=length(pos-vec2(.8+w,-.88)) - 1.14;
-          float lower=length(pos-vec2(.25,-1.34-w)) - .98;
-          col=vec3(.067,.029,.09);
-          col+=vec3(.27,.044,.155)*spot(upper+.23,.55);
-          col+=vec3(.38,.09,.19)*spot(upper+.047,.10)*(.62-p.x*.27);
-          col+=vec3(.31,.052,.17)*spot(fold+.35,.41);
-          col+=vec3(.44,.16,.28)*spot(fold,.046)*(.4+p.y*.7);
-          col+=vec3(.11,.062,.18)*spot(lower,.18);
-          col*=.62+.23*smoothstep(-.4,.15,p.y);
-          col+=vec3(.23,.059,.12)*spot(fold+.05,.014)*smoothstep(-.44,.16,p.x);
+          float light=.86+.11*r.y-.058*length(p);
+          col=icon.rgb*light+.026;
         #endif
-        vec4 icon=texture2D(art,uv0);
-        col=mix(col,icon.rgb,icon.a);
-        float box=p.x+.63*p.y+.4*r.x+.56*sin(t*.97);
-        col+=vec3(1.,.88,.94)*(.072*strip(box+.28,.19,.015)+.045*spot(box+.105,.047))*(.63+p.y*.45);
-        col+=vec3(.56,.64,1.)*.068*spot(box-.47,.045);
-        col+=.031*panels(r);
+        col+=.13*softboxes(r)+vec3(.077,.071,.061)*spot(beam+.44,.105);
         gl_FragColor=vec4(col,1.);
       }
     `,

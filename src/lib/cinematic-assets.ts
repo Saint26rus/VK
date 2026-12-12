@@ -1,5 +1,6 @@
 import originalIcons from "./approved-app-artwork.json";
 
+export const cinematicPlate = "/artwork/cinema/titanium.webp";
 export const cinematicPhonePoster = "/artwork/cinema/phone-studio.webp";
 export const cinematicAppIcons = [
   originalIcons.max,
@@ -20,7 +21,7 @@ export const cinematicDockIcons = [
 ];
 
 export const cinematicPhotoPosters = {
-  phone: "/artwork/cinema/phone-popular.svg",
-  orbit: "/artwork/cinema/orbit-popular.svg",
-  installer: "/artwork/cinema/installer-popular.svg",
+  phone: "/artwork/cinema/phone-titanium.webp",
+  orbit: "/artwork/cinema/orbit-titanium.webp",
+  installer: "/artwork/cinema/installer-titanium.webp",
 } as const;

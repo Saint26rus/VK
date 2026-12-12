@@ -101,8 +101,8 @@ export default function CinematicScene({
               className="cinematic-poster-photo"
               src={cinematicPhotoPosters[variant]}
               alt=""
-              width={836}
-              height={1000}
+              width={1024}
+              height={1024}
               decoding="async"
               loading={variant === "phone" ? "eager" : "lazy"}
               fetchPriority={variant === "phone" ? "high" : "auto"}

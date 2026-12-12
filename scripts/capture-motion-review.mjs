@@ -24,24 +24,36 @@ try {
     ["desktop", { width: 1440, height: 1000 }],
     ["mobile", { width: 390, height: 844 }],
   ]) {
-    const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
+    const page = await browser.newPage({
+      viewport,
+      reducedMotion: "reduce",
+      deviceScaleFactor: real3D && view === "mobile" ? 2 : 1,
+      isMobile: view === "mobile",
+      hasTouch: view === "mobile",
+    });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(base, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     if (real3D) {
       for (const [chapter, number, name] of [
-        ["intro", 45, "phone"],
-        ["discover", 46, "orbit"],
-        ["install", 47, "installer"],
+        ["intro", 48, "phone"],
+        ["discover", 49, "orbit"],
+        ["install", 50, "installer"],
       ]) {
         const section = page.locator(`[data-cinema-chapter="${chapter}"]`);
-        if (chapter !== "intro") await section.scrollIntoViewIfNeeded();
+        if (chapter !== "intro")
+          await section.evaluate((el) =>
+            window.scrollTo({
+              top: el.getBoundingClientRect().top + scrollY - 70,
+              behavior: "instant",
+            }),
+          );
         await section
           .locator('.cinematic-scene[data-scene-state="ready"]')
           .waitFor({ timeout: 60000 });
         await page.screenshot({
-          path: `${directory}/${number}-webgl-${name}-${view}.png`,
+          path: `${directory}/${number}-titanium-${name}-${view}.png`,
           timeout: 60000,
         });
       }

@@ -21,7 +21,7 @@
 .cinematic-scene-light {
   position: absolute;
   inset: 8% -10%;
-  background: radial-gradient(ellipse at 50% 50%, #74354f36, transparent 65%);
+  background: radial-gradient(ellipse at 50% 50%, #84605322, transparent 65%);
   filter: blur(35px);
   z-index: -1;
   transform-origin: 50% 60%;
@@ -29,10 +29,10 @@
   animation-play-state: paused;
 }
 .cinematic-scene-orbit .cinematic-scene-light {
-  background: radial-gradient(ellipse, #5c41b839, transparent 65%);
+  background: radial-gradient(ellipse, #7b798425, transparent 65%);
 }
 .cinematic-scene-installer .cinematic-scene-light {
-  background: radial-gradient(ellipse, #3468ad2e, transparent 65%);
+  background: radial-gradient(ellipse, #74768721, transparent 65%);
 }
 .cinematic-scene-poster {
   position: absolute;
@@ -320,24 +320,32 @@ body[data-motion-paused="true"] .cinematic-poster-phone-wrap {
   translate: none;
 }
 
-/* The original home renders remain visible while WebGL loads or is unavailable. */
+/* Still frames exported from the same studio camera with alpha. */
 .cinematic-home .cinematic-scene .cinematic-poster-photo-wrap {
-  width: auto;
-  height: min(84%, 690px);
-  max-width: 90%;
-  aspect-ratio: 836 / 1000;
-  display: grid;
-  place-items: center;
+  width: 100%;
+  height: 100%;
   min-height: 0;
 }
 .cinematic-poster-photo {
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 0;
+  position: absolute;
   object-fit: contain;
-  mask-image:
-    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
-    linear-gradient(to bottom, transparent, #000 4%, #000 90%, transparent);
-  mask-composite: intersect;
+}
+@media (max-width: 760px) {
+  /* Keep the moving subject inside the safe area. Let its transparent
+     margins extend to the canvas edges so the first frame matches. */
+  .cinematic-home .cinematic-scene .cinematic-poster-photo-wrap {
+    width: 84%;
+    height: 84%;
+  }
+  .cinematic-poster-photo {
+    width: calc(100% / 0.84);
+    height: calc(100% / 0.84);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: none;
+  }
 }

@@ -1,22 +1,33 @@
 import * as THREE from "three";
 import { addPhoneDetails } from "./cinematic-phone-detail";
-import { machinedShell, studioFinish, oled } from "./cinematic-studio";
-import { addStudioLights } from "./cinematic-light-trails";
-import { cinematicAppIcons, cinematicDockIcons } from "./cinematic-assets";
+import {
+  machinedShell,
+  brushed,
+  handsetFinish,
+  enamel,
+} from "./cinematic-studio";
+import { addStudioFloor } from "./cinematic-floor";
+import {
+  cinematicAppIcons,
+  cinematicDockIcons,
+  cinematicPlate,
+} from "./cinematic-assets";
 import type { CinematicSceneVariant } from "@/components/cinematic-scene";
 
 type SceneEvents = { ready: () => void; fallback: () => void };
-// Decode the same nine local originals once for all three chapters.
+// Decode the same nine local originals and material atlas once for all three chapters.
 let art: Promise<HTMLImageElement[]> | undefined;
 export function prepareCinematicArt() {
   if (!art) {
     art = Promise.all(
-      [...cinematicAppIcons, cinematicDockIcons[0]].map(async (source) => {
-        const img = new Image();
-        img.src = source;
-        await img.decode();
-        return img;
-      }),
+      [...cinematicAppIcons, cinematicDockIcons[0], cinematicPlate].map(
+        async (source) => {
+          const img = new Image();
+          img.src = source;
+          await img.decode();
+          return img;
+        },
+      ),
     ).catch((error) => {
       art = undefined;
       throw error;
@@ -108,64 +119,67 @@ function drawIcon(
 }
 
 function drawScreen(c: CanvasRenderingContext2D, artwork: HTMLImageElement[]) {
+  // 512 x 1108 logical coordinates include the black cover-glass border.
   c.setTransform(1.5, 0, 0, 1.5, 0, 0);
-  c.fillStyle = "#fff";
+  c.fillStyle = "#faf9f7";
   c.font = "600 23px Arial,sans-serif";
-  c.fillText("9:41", 42, 50);
-  c.fillStyle = "#06040b";
-  roundedPath(c, 188, 18, 136, 39, 22);
-  c.fill();
-  c.fillStyle = "#211e33";
-  c.beginPath();
-  c.arc(300, 37, 8, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = "#7779b0";
-  c.beginPath();
-  c.arc(302, 34, 2, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = "#fff";
-  [5, 9, 13, 17].forEach((value, i) =>
-    c.fillRect(361 + i * 7, 48 - value, 4.7, value),
+  c.fillText("9:41", 62, 62);
+  [6, 10, 14, 18].forEach((value, i) =>
+    c.fillRect(357 + i * 6, 60 - value, 4.2, value),
   );
-  c.strokeStyle = "#fff";
-  c.lineWidth = 3.5;
-  for (const r of [3, 9, 15]) {
+  c.strokeStyle = "#faf9f7";
+  c.lineWidth = 3.3;
+  for (const r of [2.4, 8, 14]) {
     c.beginPath();
-    c.arc(412, 48, r, -2.36, -0.79);
+    c.arc(401, 59, r, -2.36, -0.79);
     c.stroke();
   }
   c.lineWidth = 1.5;
-  roundedPath(c, 437, 32, 31, 16, 5);
+  roundedPath(c, 423, 44, 31, 16, 5);
   c.stroke();
-  roundedPath(c, 439.5, 34.5, 25, 11, 3);
+  roundedPath(c, 425.5, 46.5, 24, 11, 3);
   c.fill();
-  c.fillRect(470, 37, 2, 6);
+  c.fillRect(456, 49, 2, 6);
+  const labels = [
+    "MAX",
+    "ВКонтакте",
+    "Онлайн",
+    "Авито",
+    "RUTUBE",
+    "Почта",
+    "VK Музыка",
+    "VK Видео",
+  ];
+  c.textAlign = "center";
+  c.font = "500 17px Arial,sans-serif";
   for (let i = 0; i < 8; i++) {
-    drawIcon(
-      c,
-      artwork[i],
-      30 + (i % 4) * 119,
-      322 + Math.floor(i / 4) * 125,
-      95,
-    );
+    const x = 48 + (i % 4) * 112,
+      y = 302 + Math.floor(i / 4) * 139;
+    drawIcon(c, artwork[i], x, y, 80);
+    c.save();
+    c.shadowColor = "#000b";
+    c.shadowBlur = 6;
+    c.fillText(labels[i], x + 40, y + 103);
+    c.restore();
   }
-  c.fillStyle = "#97869c70";
-  roundedPath(c, 16, 830, 480, 134, 48);
+  c.fillStyle = "rgba(136,126,133,.4)";
+  roundedPath(c, 35, 908, 442, 119, 42);
   c.fill();
-  c.strokeStyle = "#ffffff39";
+  c.strokeStyle = "#ffffff22";
   c.stroke();
-  [8, 4, 1, 0].forEach((id, slot) =>
-    drawIcon(c, artwork[id], 36 + slot * 115, 850, 94),
-  );
-  c.fillStyle = "#ffffffed";
-  roundedPath(c, 170, 998, 172, 6, 4);
+  cinematicDockIcons.forEach((source, slot) => {
+    const index = cinematicAppIcons.indexOf(source);
+    drawIcon(c, artwork[index < 0 ? 8 : index], 57 + slot * 106, 927, 80);
+  });
+  c.fillStyle = "#ffffffec";
+  roundedPath(c, 175, 1066, 162, 6, 3);
   c.fill();
   c.beginPath();
-  c.arc(246, 777, 5, 0, Math.PI * 2);
+  c.arc(247, 860, 4.3, 0, Math.PI * 2);
   c.fill();
   c.fillStyle = "#ffffff66";
   c.beginPath();
-  c.arc(266, 777, 5, 0, Math.PI * 2);
+  c.arc(265, 860, 4.3, 0, Math.PI * 2);
   c.fill();
 }
 
@@ -223,7 +237,7 @@ export function mountCinematicScene(
     scene.add(stage);
     const textures = new Set<THREE.Texture>();
     let announced = false;
-    const animateLights = addStudioLights(scene, stage, variant, clock);
+    const updateFloor = addStudioFloor(scene, stage, variant, clock);
     let disposed = false,
       lost = false,
       frame = 0,
@@ -254,68 +268,53 @@ export function mountCinematicScene(
     let fileObject: THREE.Group | undefined;
     let checkObject: THREE.Group | undefined;
 
-    const burgundy = studioFinish(clock, "metal");
-    const glass = studioFinish(clock, "glass");
+    const plate = new THREE.Texture(artwork[cinematicAppIcons.length + 1]);
+    plate.anisotropy = 4;
+    plate.needsUpdate = true;
+    textures.add(plate);
 
     function phone(back = false) {
       const device = new THREE.Group();
-      const body = new THREE.Mesh(
-        machinedShell(2.26, 4.69, 0.26, 0.418, 0.058),
-        burgundy,
-      );
-      device.add(body);
+      device.name = "handset";
+      device.scale.x = 0.963;
+      const shell = machinedShell(2.26, 4.69, 0.26, 0.427, 0.036);
       if (back) {
-        const backPanel = new THREE.Mesh(
-          surface(2.143, 4.573, 0.361),
-          studioFinish(clock, "satin"),
-        );
-        backPanel.position.z = -0.132;
-        backPanel.rotation.y = Math.PI;
-        device.add(backPanel);
+        device.add(new THREE.Mesh(shell, handsetFinish(clock, plate, "back")));
       } else {
-        const rim = new THREE.Mesh(surface(2.151, 4.58, 0.363), glass);
-        rim.position.z = 0.133;
-        device.add(rim);
-        const screen = canvasTexture(768, 1536);
+        const screen = canvasTexture(768, 1662);
         textures.add(screen.texture);
+        screen.texture.colorSpace = THREE.NoColorSpace;
         drawScreen(screen.context, artwork);
-        const display = new THREE.Mesh(
-          surface(2.055, 4.49, 0.326),
-          oled(clock, screen.texture),
+        device.add(
+          new THREE.Mesh(
+            shell,
+            handsetFinish(clock, plate, "front", screen.texture),
+          ),
         );
-        display.position.z = 0.138;
-        device.add(display);
       }
-      addPhoneDetails(device, back, clock);
+      addPhoneDetails(device, back, clock, plate);
       phoneObjects.push(device);
       return device;
     }
 
     function iconCard(index: number, size: number) {
       const group = new THREE.Group();
-      const colors = [
-        0x5548ce, 0x125ae3, 0x98b4cd, 0xb6b9d1, 0x26263f, 0x114dd5, 0xc835c5,
-        0xb81b55,
-      ];
-      const color = new THREE.Color(colors[index]).convertLinearToSRGB();
-      const tint = new THREE.Vector3(color.r, color.g, color.b);
+      group.name = "tile";
+      const tint = new THREE.Vector3(0.26, 0.225, 0.245);
       const body = new THREE.Mesh(
-        machinedShell(size, size, 0.165, size * 0.251, 0.055),
-        studioFinish(clock, "tile", tint),
+        machinedShell(size, size, 0.115, size * 0.25, 0.026),
+        brushed(clock, tint),
       );
       group.add(body);
-      const face = new THREE.Mesh(
-        surface(size - 0.071, size - 0.071, size * 0.21),
-        new THREE.MeshBasicMaterial({
-          map: new THREE.Texture(artwork[index]),
-          toneMapped: false,
-        }),
-      );
-      const texture = face.material.map!;
-      texture.colorSpace = THREE.SRGBColorSpace;
+      const texture = new THREE.Texture(artwork[index]);
+      texture.anisotropy = 2;
       texture.needsUpdate = true;
       textures.add(texture);
-      face.position.z = 0.084;
+      const face = new THREE.Mesh(
+        surface(size - 0.041, size - 0.041, size * 0.22),
+        enamel(clock, texture),
+      );
+      face.position.z = 0.059;
       group.add(face);
       return group;
     }
@@ -324,7 +323,7 @@ export function mountCinematicScene(
       const group = new THREE.Group();
       const card = new THREE.Mesh(
         machinedShell(1.92, 2.565, 0.17, 0.285, 0.054),
-        studioFinish(clock, "tile", new THREE.Vector3(0.44, 0.48, 0.69)),
+        brushed(clock, new THREE.Vector3(0.38, 0.36, 0.38), 0.25),
       );
       group.add(card);
       const face = canvasTexture(384, 512);
@@ -356,7 +355,7 @@ export function mountCinematicScene(
       face.texture.needsUpdate = true;
       const cover = new THREE.Mesh(
         surface(1.82, 2.46, 0.235),
-        oled(clock, face.texture, true),
+        enamel(clock, face.texture, true),
       );
       cover.position.z = 0.087;
       group.add(cover);
@@ -374,13 +373,13 @@ export function mountCinematicScene(
       stage.add(front);
     } else if (variant === "orbit") {
       const center = phone();
-      center.scale.setScalar(0.705);
+      center.scale.multiplyScalar(0.735);
       center.rotation.z = -0.05;
       stage.add(center);
       const orbitIcons = [0, 1, 2, 6, 4, 5, 3];
       for (const [index, id] of orbitIcons.entries()) {
-        const group = iconCard(id, index % 3 === 0 ? 0.89 : 0.79);
-        const angle = ((index + 0.1) * Math.PI * 2) / orbitIcons.length;
+        const group = iconCard(id, index % 3 === 0 ? 0.825 : 0.754);
+        const angle = ((index - 0.25) * Math.PI * 2) / orbitIcons.length;
         group.position.set(
           Math.cos(angle) * 2.15,
           Math.sin(angle) * 2.12,
@@ -397,27 +396,28 @@ export function mountCinematicScene(
     } else {
       const device = phone();
       device.position.set(0.94, 0.05, -0.18);
-      device.scale.setScalar(0.83);
+      device.scale.multiplyScalar(0.879);
       device.rotation.y = 0.14;
       device.rotation.z = 0.09;
       stage.add(device);
       fileObject = createFile();
+      fileObject.name = "file";
       fileObject.position.set(-1.04, -0.12, 0.53);
       stage.add(fileObject);
       const check = new THREE.Group();
       check.add(
         new THREE.Mesh(
           machinedShell(0.72, 0.72, 0.155, 0.19, 0.05),
-          studioFinish(clock, "tile", new THREE.Vector3(0.38, 0.31, 0.86)),
+          brushed(clock, new THREE.Vector3(0.29, 0.29, 0.31)),
         ),
       );
       const checkFace = canvasTexture(128, 128);
       textures.add(checkFace.texture);
       const checkContext = checkFace.context;
-      const violet = checkContext.createLinearGradient(0, 0, 100, 128);
-      violet.addColorStop(0, "#b3b3ff");
-      violet.addColorStop(1, "#5755e5");
-      checkContext.fillStyle = violet;
+      const graphite = checkContext.createLinearGradient(0, 0, 100, 128);
+      graphite.addColorStop(0, "#696976");
+      graphite.addColorStop(1, "#23232d");
+      checkContext.fillStyle = graphite;
       checkContext.fillRect(0, 0, 128, 128);
       checkContext.strokeStyle = "#ffffff";
       checkContext.lineWidth = 9;
@@ -431,10 +431,7 @@ export function mountCinematicScene(
       checkFace.texture.needsUpdate = true;
       const checkSurface = new THREE.Mesh(
         surface(0.65, 0.65, 0.16),
-        new THREE.MeshBasicMaterial({
-          map: checkFace.texture,
-          toneMapped: false,
-        }),
+        enamel(clock, checkFace.texture),
       );
       checkSurface.position.z = 0.079;
       check.add(checkSurface);
@@ -445,7 +442,7 @@ export function mountCinematicScene(
         const point = new THREE.Mesh(
           new THREE.SphereGeometry(0.012 + index * 0.002, 10, 8),
           new THREE.MeshBasicMaterial({
-            color: 0xb0a5ed,
+            color: 0xf3ddd6,
             transparent: true,
             opacity: 0.6,
           }),
@@ -502,74 +499,75 @@ export function mountCinematicScene(
         // Orbit the two bodies around a common focus, with separate pivots.
         // Tight yaw limits keep the glossy front glass clear of the rear lenses.
         const { sin, cos } = Math;
-        const yaw = sin(t * 0.72);
         const turn = variant === "phone" ? p - 0.24 : p;
         clock.value = t + turn * 1.6;
-        animateLights(clock.value, turn);
+        // A dolly arc around the products gives real depth while keeping
+        // the glass faces readable. Both pivots follow the same camera beat.
+        const pan = sin(t * 0.57);
         stage.rotation.set(
-          0.105 * smoothY + 0.09 * turn + 0.037 * sin(t * 0.71),
-          turn * 0.46 + smoothX * 0.26 + 0.105 * yaw,
-          -0.076 * turn + 0.026 * sin(t * 0.79),
+          0.075 * smoothY + 0.055 * turn + 0.021 * sin(t * 0.71),
+          turn * 0.395 + smoothX * 0.215 + 0.128 * pan,
+          -0.038 * turn + 0.012 * sin(t * 0.61),
         );
         stage.position.set(
-          0.085 * smoothX,
-          0.025 + 0.075 * sin(t * 1.15) + 0.09 * turn,
-          0.105 * sin(t * 0.77),
+          0.058 * smoothX,
+          0.026 + 0.026 * sin(t * 0.83) + 0.051 * turn,
+          0.125 * sin(t * 0.61),
         );
-        camera.position.x = 0.38 * sin(t * 0.59) + 0.38 * smoothX;
-        camera.position.y = 0.095 * cos(t * 0.85) + 0.23 * smoothY;
+        camera.position.x = -0.44 * sin(t * 0.51) + 0.33 * smoothX;
+        camera.position.y = 0.23 + 0.127 * cos(t * 0.62) + 0.15 * smoothY;
         camera.lookAt(0, 0, 0);
         if (phoneObjects.length > 1) {
           const [back, front] = phoneObjects;
-          const spread = 0.125 * sin(t * 0.93 + 0.25) + turn * 0.14;
+          const spread = 0.083 * sin(t * 0.77 + 0.2) + turn * 0.073;
           back.rotation.set(
-            0.014 + 0.092 * sin(t * 0.81 + 0.84),
-            Math.PI + 0.23 + 0.21 * sin(t * 0.75 + 1.64) - turn * 0.37,
-            -0.096 + 0.091 * sin(t * 0.82),
+            0.053 + 0.044 * sin(t * 0.57 + 0.84),
+            0.345 + 0.135 * cos(t * 0.62) - turn * 0.225,
+            0.026 + 0.051 * sin(t * 0.56),
           );
           front.rotation.set(
-            -0.048 + 0.092 * sin(t * 0.88 + 0.35),
-            -0.184 + 0.225 * sin(t * 0.73 - 0.21) + turn * 0.28,
-            -0.109 + 0.085 * sin(t * 0.79 + 0.4),
+            -0.026 + 0.058 * sin(t * 0.61),
+            -0.216 + 0.155 * sin(t * 0.61 - 0.28) + turn * 0.22,
+            -0.079 + 0.047 * sin(t * 0.64 - 0.44),
           );
           back.position.set(
-            -0.86 - spread,
-            0.074 + 0.16 * cos(t * 1.03 + 0.81),
-            -0.61 + 0.115 * sin(t * 0.81),
+            -0.892 - spread,
+            -0.02 + 0.037 * cos(t * 0.87 + 0.34),
+            -0.503 + 0.065 * sin(t * 0.57),
           );
           front.position.set(
-            0.79 + spread,
-            -0.04 + 0.132 * sin(t * 1.1 - 0.43),
-            0.48 + 0.134 * cos(t * 0.87),
+            0.787 + spread,
+            0.007 + 0.059 * sin(t * 0.84 - 0.23),
+            0.423 + 0.072 * cos(t * 0.74),
           );
         } else {
           const device = phoneObjects[0];
           const install = variant === "installer";
           device.rotation.set(
-            -0.057 + 0.105 * sin(t * 0.88),
-            (install ? 0.21 : -0.16) +
-              turn * 0.22 +
-              0.235 * sin(t * 0.86 + 0.32),
-            (install ? 0.104 : -0.065) + 0.076 * sin(t * 0.96),
+            0.005 + 0.062 * sin(t * 0.71),
+            (install ? 0.232 : -0.224) +
+              turn * 0.14 +
+              0.164 * sin(t * 0.67 + 0.22),
+            (install ? 0.067 : -0.049) + 0.052 * sin(t * 0.67),
           );
-          device.position.y = 0.012 + 0.133 * sin(t * 1.02 + 0.83);
-          device.position.z = (install ? -0.24 : 0.015) + 0.16 * sin(t * 0.79);
+          device.position.y = 0.022 + 0.071 * sin(t * 0.83 + 0.83);
+          device.position.z = (install ? -0.24 : 0.015) + 0.11 * sin(t * 0.76);
         }
         for (const { group, angle, phase } of orbitObjects) {
           // A tilted, slightly eccentric orbit. The far side passes behind
           // the phone while the nearer icons catch the strip lights.
-          const a = angle + t * 0.31 + turn * 1.17;
+          const a = angle + t * 0.252 + turn * 1.12;
           const z = 1.38 * sin(a + 0.37) + 0.19 * sin(t * 0.92 + phase);
           group.position.set(
             cos(a) * (2.29 + 0.083 * sin(t + phase)),
-            sin(a) * (1.76 + 0.26 * cos(t * 0.57)) +
+            sin(a) * (1.87 + 0.26 * cos(t * 0.57)) +
               0.115 * sin(t * 1.12 + phase),
             z,
           );
           group.rotation.set(
-            -0.11 + 0.19 * sin(t * 0.91 + phase),
+            -0.11 + 0.118 * sin(t * 0.75 + phase),
             cos(a) * 0.47 - 0.23 * turn + 0.19 * sin(t * 0.88 + phase),
-            sin(a) * 0.19 + 0.106 * sin(t * 1.02 + phase),
+            sin(a) * 0.114 + 0.071 * sin(t * 1.02 + phase),
           );
         }
         if (fileObject && checkObject) {
@@ -578,11 +576,11 @@ export function mountCinematicScene(
           fileObject.rotation.set(
             0.07 + 0.106 * sin(t * 0.88 + 0.5),
             -0.29 + 0.27 * sin(t * 0.92 + 0.41) + turn * 0.31,
-            -0.174 + 0.107 * sin(t * 1.07),
+            -0.174 + 0.066 * sin(t * 0.81),
           );
           fileObject.position.set(
             -1.09 + 0.128 * sin(t * 0.8),
-            -0.147 + 0.205 * sin(t * 1.31),
+            -0.147 + 0.12 * sin(t * 1.08),
             0.52 + 0.096 * cos(t * 1.23),
           );
           checkObject.position.set(
@@ -595,7 +593,7 @@ export function mountCinematicScene(
             0.19 * sin(t * 1.17 + 0.73),
             0.122 * sin(t * 1.44),
           );
-          checkObject.scale.setScalar(1 + 0.22 * pulse);
+          checkObject.scale.setScalar(0.855 + 0.14 * pulse);
           transferPoints.forEach((point, i) => {
             const a = THREE.MathUtils.clamp((phase - 0.018 * i) / 0.52, 0, 1);
             point.position.lerpVectors(
@@ -610,6 +608,7 @@ export function mountCinematicScene(
               sin(a * Math.PI) * 0.94;
           });
         }
+        updateFloor();
       }
       try {
         renderer.render(scene, camera);
@@ -667,10 +666,7 @@ export function mountCinematicScene(
       height = rect.height;
       if (width < 2 || height < 2) return;
       renderer.setPixelRatio(
-        Math.min(
-          window.devicePixelRatio || 1,
-          mobileQuery.matches ? 1.5 : 1.75,
-        ),
+        Math.min(window.devicePixelRatio || 1, mobileQuery.matches ? 2 : 1.75),
       );
       renderer.setSize(width, height, false);
       camera.aspect = width / height;

@@ -188,22 +188,6 @@
     right: -5%;
   }
 }
-.cinematic-home .cinema-stage-orbit {
-  position: absolute;
-  width: 84%;
-  height: 82%;
-  border: 1px solid #efb6d309;
-  border-radius: 50%;
-  top: 10%;
-  left: 8%;
-  transform: rotateX(62deg) rotateZ(-24deg);
-  pointer-events: none;
-  z-index: -1;
-}
-.cinematic-home .cinema-stage-orbit-two {
-  transform: rotateX(68deg) rotateZ(35deg) scale(1.16);
-  border-color: #b59cda0b;
-}
 .cinematic-home .cinema-ambient {
   position: absolute;
   z-index: -1;
@@ -213,7 +197,7 @@
   right: -9%;
   top: 3%;
   opacity: 0.7;
-  background: radial-gradient(ellipse at center, #73374d32, transparent 67%);
+  background: radial-gradient(ellipse at center, #80554c28, transparent 67%);
   transform: translate3d(
       calc(var(--pointer-x, 0) * 16px),
       calc(var(--chapter-progress, 0) * 74px + var(--pointer-y, 0) * 12px),
@@ -222,12 +206,12 @@
     scale(calc(1 + var(--chapter-progress, 0) * 0.06));
 }
 .cinematic-home .cinema-ambient-lilac {
-  background: radial-gradient(ellipse at center, #53467930, transparent 67%);
+  background: radial-gradient(ellipse at center, #5c556227, transparent 67%);
   left: -9%;
   right: auto;
 }
 .cinematic-home .cinema-ambient-blue {
-  background: radial-gradient(ellipse at center, #3e4f822f, transparent 67%);
+  background: radial-gradient(ellipse at center, #5b566429, transparent 67%);
 }
 .cinematic-home .cinema-scroll-cue {
   position: absolute;
@@ -279,19 +263,6 @@
 .cinematic-home .cinema-discover .cinema-chapter-stage {
   inset: 4% auto 5% -3%;
   width: 58%;
-}
-.cinematic-home .cinema-count-backdrop {
-  position: absolute;
-  font-size: min(41vw, 580px);
-  line-height: 1;
-  letter-spacing: -0.12em;
-  font-weight: 800;
-  color: #ffffff02;
-  -webkit-text-stroke: 1px #e8d3f00d;
-  left: 15%;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
 }
 .cinematic-home .cinema-category-links {
   display: flex;
@@ -659,8 +630,7 @@
     order: 0;
   }
   .cinematic-home .cinema-intro .cinematic-poster-phone-wrap {
-    width: min(72%, calc((var(--mobile-stage-height) - 56px) * 0.82476));
-    top: 10px;
+    top: 6px;
   }
   .cinematic-home .cinema-chapter .cinema-chapter-copy,
   .cinematic-home .cinema-chapter.hero .hero-copy {
@@ -738,12 +708,6 @@
   .cinematic-home .cinema-chapter-number {
     display: none;
   }
-  .cinematic-home .cinema-stage-orbit {
-    width: 80%;
-    height: 85%;
-    left: 10%;
-    top: 5%;
-  }
   .cinematic-home .cinema-ambient {
     width: 130%;
     height: 65%;
@@ -762,10 +726,6 @@
     height: clamp(260px, 40svh, 360px);
     min-height: 260px;
     margin-bottom: 0;
-  }
-  .cinematic-home .cinema-count-backdrop {
-    font-size: 84vw;
-    left: 17%;
   }
   .cinematic-home .cinema-category-links {
     justify-content: center;

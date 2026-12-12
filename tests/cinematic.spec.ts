@@ -164,16 +164,16 @@ test("all three fallback renders fit their frame and respect reduced motion", as
     await expect(scene).toHaveCSS("pointer-events", "none");
     await expect(scene.locator("canvas")).toHaveCount(0);
     const photo = scene.locator(".cinematic-poster-photo");
-    const path = `/artwork/cinema/${file}-popular.svg`;
+    const path = `/artwork/cinema/${file}-titanium.webp`;
     await expect(photo).toHaveAttribute("src", path);
     await expect
       .poll(() =>
         photo.evaluate((img) => (img as HTMLImageElement).naturalWidth),
       )
-      .toBe(836);
+      .toBe(1024);
     const response = await request.get(path);
     expect(response.ok()).toBe(true);
-    expect(response.headers()["content-type"]).toContain("image/svg+xml");
+    expect(response.headers()["content-type"]).toContain("image/webp");
     const frame = await scene.boundingBox();
     const painted = await photo.boundingBox();
     expect(frame).not.toBeNull();
