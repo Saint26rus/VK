@@ -292,13 +292,70 @@ for (const changed of [
   assert.throws(() => createYooKassa({ ...settings, ...changed }));
   checks++;
 }
+const npd = createYooKassa({
+  ...settings,
+  fiscal: { kind: "npd_my_tax" },
+  fetcher: async (url, init) => {
+    calls.push({ url: String(url), init });
+    return response(String(url), init);
+  },
+});
+response = () => Response.json(payment());
+await npd.createPayment(order, idempotencyKey);
+assert.equal("receipt" in JSON.parse(calls.at(-1).init.body), false);
+await assert.rejects(() =>
+  npd.createPayment({ ...order, amountMinor: 44801 }, idempotencyKey),
+);
+checks += 2;
+response = (url) =>
+  url.includes("/refunds")
+    ? Response.json({
+        id: refundId,
+        payment_id: paymentId,
+        status: "succeeded",
+        amount: { value: "149.00", currency: "RUB" },
+      })
+    : Response.json(payment({ status: "succeeded", paid: true }));
+await npd.createRefund(
+  binding,
+  {
+    amountMinor: refundMinor,
+    customerEmail: order.customerEmail,
+    items: [order.items[0]],
+  },
+  "fixture-stable-refund-command-1",
+);
+assert.equal("receipt" in JSON.parse(calls.at(-1).init.body), false);
+assert.throws(() =>
+  createYooKassa({
+    ...settings,
+    fiscal: { ...settings.fiscal, kind: "npd_my_tax" },
+  }),
+);
+checks += 2;
 const readiness = yookassaReadiness({});
 assert.equal(readiness.enabled, false);
 assert.ok(readiness.missing.includes("TAPLI_YOOKASSA_SECRET_KEY"));
 const configured = Object.fromEntries(
   readiness.missing.map((name) => [name, "fixture"]),
 );
+assert.equal(yookassaReadiness(configured).providerConfigured, false);
+configured.TAPLI_YOOKASSA_RECEIPT_MODE = "npd_my_tax";
 assert.equal(yookassaReadiness(configured).providerConfigured, true);
+assert.equal(
+  yookassaReadiness({ ...configured, TAPLI_YOOKASSA_VAT_CODE: "1" })
+    .providerConfigured,
+  false,
+);
+const configured54 = {
+  ...configured,
+  TAPLI_YOOKASSA_RECEIPT_MODE: "yookassa_54fz",
+  TAPLI_YOOKASSA_TAX_SYSTEM_CODE: "2",
+  TAPLI_YOOKASSA_VAT_CODE: "1",
+  TAPLI_YOOKASSA_PAYMENT_MODE: "full_payment",
+};
+assert.equal(yookassaReadiness(configured54).providerConfigured, true);
+assert.equal(yookassaReadiness(configured54).enabled, false);
 assert.equal(yookassaReadiness(configured).enabled, false);
 assert.equal(yookassaReadiness(configured).pipelineConnected, false);
 checks++;
