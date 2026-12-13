@@ -26,8 +26,8 @@ body.cinema-theme {
   background: #111019;
   color: #a8a2b3;
   border-bottom: 1px solid #ffffff0a;
-  font-size: 10px;
-  letter-spacing: 0.03em;
+  font-size: 12px;
+  letter-spacing: 0.02em;
 }
 .cinema-theme .site-header {
   background: #0c0b13d9;
@@ -157,6 +157,11 @@ body.cinema-theme {
 }
 .cinema-theme :is(.text-link, .back-link, .legal-back-link) {
   color: #bd829d;
+}
+.cinema-theme :is(.back-link, .order-line small, .purchase-price > span),
+.cinema-theme .installer-info > .installer-fineprint {
+  font-size: 13px;
+  line-height: 1.55;
 }
 .cinema-theme
   :is(
@@ -442,8 +447,27 @@ body.cinema-theme {
 .cinema-theme .summary-total {
   border-color: #ffffff21;
 }
-.cinema-theme .checkout-explainer {
-  color: #b7a5b8;
+.cinema-theme .checkout-explainer,
+.cinema-theme .checkout-explainer p,
+.cinema-theme .summary-line,
+.cinema-theme .demo-footnote {
+  color: #bfb4cf;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.cinema-theme .trial-kicker {
+  color: #e4b7ce;
+  font-size: 11px;
+}
+.cinema-theme .checkout-grid .notice a,
+.cinema-theme .account-legal-links a,
+.cinema-theme .installer-consent a,
+.cinema-theme .legal-shell p a,
+.cinema-theme .legal-shell li a {
+  color: #edbdd5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 .cinema-theme .checkout-explainer h3 {
   color: #eee7f5;
@@ -454,11 +478,11 @@ body.cinema-theme {
   margin: 20px 0;
   padding: 16px 0;
   border-block: 1px solid #ffffff12;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.8;
 }
 .cinema-theme .checkout-summary .footer-documents a {
-  color: #bd829d;
+  color: #e3b8cf;
 }
 .cinema-theme .not-found-page {
   display: grid;
@@ -628,7 +652,6 @@ body.cinema-theme {
     .legal-article li,
     .legal-document-card p,
     .legal-status-note p,
-    .legal-draft-label,
     .legal-updated
   ) {
   color: #ada0b9;
@@ -642,14 +665,44 @@ body.cinema-theme {
 .cinema-theme .legal-contents {
   background: #17121ce8;
 }
-.cinema-theme .legal-related {
-  border-color: #ffffff14;
+.cinema-theme .legal-related a,
+.cinema-theme .legal-draft-label {
+  background: #261e2d;
+  border-color: #49384f;
+  color: #f5e6f4;
+}
+.cinema-theme .legal-related a,
+.cinema-theme .legal-contents a {
+  font-size: 14px;
+  min-height: 40px;
+}
+.cinema-theme .legal-related a:hover,
+.cinema-theme .legal-contents a:hover {
+  background: #392b40;
+  color: #fff;
+}
+.cinema-theme .legal-article section + section {
+  border-color: var(--line);
+}
+.cinema-theme[data-cinema-route="legal"] .cinema-route-backdrop {
+  opacity: 0.07;
+}
+.cinema-theme .legal-shell .legal-title-block .page-lead {
+  color: #c8bfd1;
 }
 .cinema-theme .site-footer {
   color: #b2a3c0;
   border-top-color: #ffffff12;
   max-width: 1180px;
   padding-top: 44px;
+}
+.cinema-theme .site-footer :is(p, div:nth-child(2) > span) {
+  font-size: 12px;
+}
+.cinema-theme .site-footer > a,
+.cinema-theme .footer-documents a {
+  font-size: 13px;
+  line-height: 1.5;
 }
 .cinema-theme
   :is(
@@ -822,12 +875,32 @@ body[data-motion-paused="true"] :is(.catalog-card, .legal-document-card):hover {
   .cinema-theme .site-footer {
     margin-inline: 20px;
     padding-bottom: 112px;
+    gap: 12px;
+  }
+  .cinema-theme .site-footer > div:first-child {
+    gap: 12px;
+  }
+  .cinema-theme .site-footer .footer-documents {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .cinema-theme .site-footer .footer-documents a {
+    min-height: 44px;
   }
   .cinema-theme .catalog-card {
     border-radius: 21px;
   }
   .cinema-theme .mobile-nav a span {
-    font-size: 9px;
+    font-size: clamp(10px, 2.85vw, 12px);
+  }
+  .cinema-theme .header-actions .cart-button {
+    font-size: 12px;
+  }
+  .cinema-theme .header-actions .account-nav-label {
+    font-size: 12px;
+  }
+  .cinema-theme .header-inner {
+    gap: 8px;
+    padding-inline: clamp(12px, 4.2vw, 20px);
   }
   .cinema-theme .account-panel {
     padding: 24px 20px;
@@ -886,15 +959,56 @@ body[data-motion-paused="true"] :is(.catalog-card, .legal-document-card):hover {
 .cinema-theme .process-row {
   border-color: #ffffff15;
 }
-.cinema-theme .build-details dl > div,
-.cinema-theme .process-row b {
+.cinema-theme .build-details dl > div {
   background: #ffffff06;
 }
+.cinema-theme .product-art-tag {
+  color: #403350;
+  font-size: 10px;
+}
+.cinema-theme .process-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(7px, 1vw, 14px);
+}
+.cinema-theme .process-row > div {
+  background: #27202e;
+  border-color: #493850;
+  padding: clamp(12px, 1.45vw, 20px) clamp(8px, 1vw, 16px);
+}
 .cinema-theme .process-row b {
-  color: #d3b5da;
+  color: #ecc0d4;
+}
+.cinema-theme .process-row span {
+  font-size: clamp(13px, 1.25vw, 16px);
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 410px) {
+  .cinema-theme .process-row {
+    grid-template-columns: 1fr;
+  }
+  .cinema-theme .process-row > div {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 11px 16px;
+  }
+  .cinema-theme .process-row b {
+    margin: 0;
+    font-size: 16px;
+    min-width: 24px;
+  }
+  .cinema-theme .process-row span {
+    font-size: 14px;
+  }
+}
+.cinema-theme .small-label {
+  font-size: 12px;
 }
 .cinema-theme .small-label,
-.cinema-theme .purchase-price-note {
+.cinema-theme .purchase-price > span {
   color: #a998b8;
 }
 @keyframes cinema-page-enter {

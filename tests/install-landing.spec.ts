@@ -116,7 +116,10 @@ test("each catalog app has its own installation page and a gated install button"
   await expect(
     page.getByRole("heading", { level: 1, name: app.name, exact: true }),
   ).toBeVisible();
-  await expect(page.locator("#install-button")).toHaveText("Установить");
+  await expect(page.locator("#install-button")).toHaveText(
+    "Установка недоступна",
+  );
+  await expect(page.locator(".install-steps")).toHaveCount(0);
   await expectDisabled(page);
   await expect(page.getByRole("main")).toContainText(/подпись/i);
   const missing = await request.get("/install/no-such-application");
@@ -145,6 +148,12 @@ test("a valid owner test link enables the iOS installer without sending its secr
   const button = page.locator("#install-button");
   await expect(button).toHaveAttribute("href", /^itms-services:\/\//);
   await expect(button).not.toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator(".install-steps li").first()).toContainText(
+    "Нажмите «Установить»",
+  );
+  await expect(page.getByRole("main")).not.toContainText(
+    "Подготовить установку",
+  );
   const href = await button.getAttribute("href");
   const installUrl = new URL(href!);
   expect(installUrl.protocol).toBe("itms-services:");

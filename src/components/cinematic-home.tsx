@@ -162,9 +162,7 @@ export default function CinematicHome() {
               <span>В приложение.</span>
             </h2>
             <p className="cinema-lead">
-              IPA уже есть? Подготовь
-              <br />
-              его установку на iPhone.
+              Войди в аккаунт, выбери файл и разреши его загрузку.
             </p>
             <ol
               className="cinema-install-steps"
@@ -180,18 +178,18 @@ export default function CinematicHome() {
                 <Check size={16} aria-hidden="true" />
               </li>
             </ol>
-            <Link
-              className="cinema-button cinema-button-light"
-              href="/installer"
-            >
-              Открыть установщик <ArrowUpRight size={19} aria-hidden="true" />
-            </Link>
             <p className="cinema-install-note">
               Нужен уже подписанный IPA.{" "}
               <Link href="/legal/installation">
                 Об установке <ChevronRight size={12} aria-hidden="true" />
               </Link>
             </p>
+            <Link
+              className="cinema-button cinema-button-light"
+              href="/installer"
+            >
+              Открыть установщик <ArrowUpRight size={19} aria-hidden="true" />
+            </Link>
           </div>
         </div>
         <span className="cinema-chapter-number" aria-hidden="true">
@@ -237,8 +235,8 @@ export default function CinematicHome() {
           ))}
         </div>
         <p className="cinema-price-note">
-          Предварительные цены услуги. Доступность установки — на странице
-          приложения.
+          Цены предварительные, оплата отключена. Доступ к установке зависит от
+          аккаунта и выбранной сборки.
         </p>
       </section>
 
@@ -255,7 +253,11 @@ export default function CinematicHome() {
         <div>
           <p className="cinema-kicker">ПОЗНАКОМЬСЯ С TAPLI</p>
           <h2 id="cinema-trial-title">Начни с первого.</h2>
-          <p>Проверь доступность бесплатной пробы в личном кабинете.</p>
+          <p>
+            До первой покупки можно бесплатно получить одно приложение на
+            аккаунт. Выбери его из доступных в кабинете. После получения выбор
+            нельзя изменить.
+          </p>
         </div>
         <Link className="cinema-button cinema-button-light" href="/account">
           Выбрать бесплатно <ArrowUpRight size={19} aria-hidden="true" />

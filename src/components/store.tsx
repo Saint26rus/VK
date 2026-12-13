@@ -213,10 +213,11 @@ export default function Store({
         <div className="trial-banner-copy">
           <span className="trial-kicker">ПОПРОБУЙТЕ ТАПЛИ</span>
           <h2>Первое знакомство — за наш счёт</h2>
-          <p>Одно разрешённое приложение бесплатно на аккаунт.</p>
-          <small>
-            Доступность и право на получение проверяются в личном кабинете.
-          </small>
+          <p>
+            До первой покупки можно один раз бесплатно выбрать приложение из
+            доступных в кабинете.
+          </p>
+          <small>После получения заменить приложение нельзя.</small>
         </div>
         <span className="trial-banner-badge">0 ₽</span>
         <div className="trial-banner-actions">
@@ -298,8 +299,8 @@ export default function Store({
           <span className="eyebrow">ВЫБИРАЙТЕ СВОЁ</span>
           <h1 className="page-title">Каталог приложений</h1>
           <p className="page-lead">
-            44 приложения по категориям. Цены предварительные; покупка и выдача
-            пока закрыты.
+            44 приложения по категориям. Цены предварительные. Доступ к
+            установке проверяется в кабинете.
           </p>
         </div>
         {renderTrialBanner(true)}
@@ -526,15 +527,15 @@ export default function Store({
               <h2>Как это устроено</h2>
               {app.installationStatus === "preparing" && (
                 <p>
-                  Откройте страницу установки в Safari на совместимом iPhone.
-                  Доступ к сборке проверяется для вашего аккаунта.
+                  Откройте страницу в Safari на iPhone. Войдите в аккаунт, чтобы
+                  проверить доступ к сборке.
                 </p>
               )}
               <div className="process-row">
                 {(app.installationStatus === "preparing"
                   ? [
-                      "Откройте в Safari",
-                      "Подготовьте установку",
+                      "Проверьте доступ",
+                      "Подготовьте ссылку",
                       "Нажмите «Установить»",
                     ]
                   : [
@@ -577,7 +578,7 @@ export default function Store({
               <ShoppingBag size={18} />
             </button>
             <Link className="trial-offer-link" href="/account">
-              <Gift size={16} /> Выбрать бесплатно для пробы{" "}
+              <Gift size={16} /> Проверить доступность пробы{" "}
               <ArrowRight size={15} />
             </Link>
             <div className="notice">
@@ -588,7 +589,7 @@ export default function Store({
               </strong>
               <p>
                 {app.installationStatus === "preparing"
-                  ? "Нажмите «Подготовить установку», затем «Установить». Временная ссылка появится, если аккаунту открыт доступ к этой сборке."
+                  ? "Если у вас есть доступ к этой сборке, нажмите «Подготовить установку». Когда ссылка будет готова, нажмите «Установить»."
                   : "Сборка для установки сейчас недоступна. Можно сохранить приложение в заказе; оплата пока отключена."}
               </p>
               {app.installationStatus === "preparing" && (
@@ -699,10 +700,9 @@ export default function Store({
                 <p>
                   Если возникла проблема, откройте раздел{" "}
                   <Link href="/help">«Помощь»</Link> или напишите на{" "}
-                  <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>. Условия
-                  обращения и возврата изложены в{" "}
-                  <Link href="/legal/refunds">правилах оплаты и возвратов</Link>
-                  .
+                  <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>. Порядок возврата
+                  опубликуем до начала продаж в разделе{" "}
+                  <Link href="/legal/refunds">«Оплата и возвраты»</Link>.
                 </p>
               </div>
             </section>
@@ -770,6 +770,7 @@ export default function Store({
   }, [path, requestedCategory]);
 
   const segments = path.split("/").filter(Boolean);
+  const activeSection = segments[0] === "apps" ? "/catalog" : path;
   let content: ReactNode;
   if (pageContent) content = pageContent;
   else if (path === "/") content = <CinematicHome />;
@@ -798,9 +799,7 @@ export default function Store({
 
   return (
     <>
-      <div className="demo-strip">
-        Тестовый запуск <span>· реальные покупки пока закрыты</span>
-      </div>
+      <div className="demo-strip">Тестовый режим · Оплата отключена</div>
       <header className="site-header" ref={headerRef}>
         <div className="header-inner">
           <Link href="/" aria-label="Тапли — главная" className="wordmark">
@@ -810,11 +809,13 @@ export default function Store({
           <nav className="desktop-nav" aria-label="Основная навигация">
             {nav.map((item) => (
               <Link
-                className={
-                  path === item.href ||
-                  (item.href === "/catalog" && segments[0] === "apps")
-                    ? "active"
-                    : ""
+                className={activeSection === item.href ? "active" : ""}
+                aria-current={
+                  path === item.href
+                    ? "page"
+                    : activeSection === item.href
+                      ? "location"
+                      : undefined
                 }
                 href={item.href}
                 key={item.href}
@@ -889,11 +890,13 @@ export default function Store({
       <nav className="mobile-nav" aria-label="Мобильная навигация">
         {nav.map((item) => (
           <Link
-            className={
-              path === item.href ||
-              (item.href === "/catalog" && segments[0] === "apps")
-                ? "active"
-                : ""
+            className={activeSection === item.href ? "active" : ""}
+            aria-current={
+              path === item.href
+                ? "page"
+                : activeSection === item.href
+                  ? "location"
+                  : undefined
             }
             href={item.href}
             key={item.href}

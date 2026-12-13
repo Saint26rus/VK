@@ -80,7 +80,7 @@ test("sign-in recovery returns to MAX and prepares only the selected app", async
 
   await page.goto("/install/max");
   const signIn = page.getByRole("link", {
-    name: "Войти и установить",
+    name: "Войти и проверить доступ",
     exact: true,
   });
   await expect(signIn).toHaveAttribute(
@@ -88,6 +88,17 @@ test("sign-in recovery returns to MAX and prepares only the selected app", async
     "/account?returnTo=%2Finstall%2Fmax",
   );
   await expect(page.getByRole("main")).toContainText("Safari");
+  await expect(page.locator(".install-trial")).toHaveText("Проверка доступа");
+  await expect(page.locator(".install-steps li").first()).toContainText(
+    "Войти и проверить доступ",
+  );
+  await expect(
+    page.getByRole("link", { name: "Правила установки" }),
+  ).toHaveAttribute("href", "/legal/installation");
+  await expect(page.getByRole("link", { name: "Помощь" })).toHaveAttribute(
+    "href",
+    "/help",
+  );
   await signIn.click();
   await expect(page).toHaveURL(/\/account(?:\?|$)/);
   await submitLogin(page);
@@ -97,12 +108,23 @@ test("sign-in recovery returns to MAX and prepares only the selected app", async
     exact: true,
   });
   await expect(install).toBeEnabled();
+  await expect(page.locator(".install-steps li").first()).toContainText(
+    "Подготовить установку",
+  );
   await install.click();
   const installerLink = page.getByRole("link", {
     name: "Установить",
     exact: true,
   });
   await expect(installerLink).toHaveAttribute("href", /^itms-services:\/\//);
+  await expect(page.locator(".install-trial")).toHaveText("Ссылка готова");
+  await expect(page.locator(".install-steps li").first()).toContainText(
+    "Нажмите «Установить»",
+  );
+  await expect(page.getByRole("main")).not.toContainText(
+    "Подготовить установку",
+  );
+  await expect(page.getByRole("status")).toContainText("Действует до");
   const value = new URL((await installerLink.getAttribute("href"))!);
   const manifest = new URL(value.searchParams.get("url")!);
   expect(manifest.origin).toBe(new URL(page.url()).origin);
@@ -127,7 +149,7 @@ test("an expired session during preparation offers sign-in instead of a dead ins
     .getByRole("button", { name: "Подготовить установку", exact: true })
     .click();
   await expect(
-    page.getByRole("link", { name: "Войти и установить", exact: true }),
+    page.getByRole("link", { name: "Войти и проверить доступ", exact: true }),
   ).toHaveAttribute("href", "/account?returnTo=%2Finstall%2Fmax");
   await expect(page.locator('a[href^="itms-services:"]')).toHaveCount(0);
 });
@@ -149,6 +171,8 @@ test("a temporary access-check failure can be retried on the installation page",
     );
   });
   await page.goto("/install/max");
+  await expect(page.locator(".install-trial")).toHaveText("Ошибка проверки");
+  await expect(page.locator(".install-steps")).toHaveCount(0);
   await page
     .getByRole("button", { name: "Проверить ещё раз", exact: true })
     .click();
@@ -170,6 +194,8 @@ test("an account without an app grant gets account recovery without an install U
   await expect(page.getByRole("main")).toContainText(
     "В этом аккаунте нет доступа к приложению.",
   );
+  await expect(page.locator(".install-steps")).toHaveCount(0);
+  await expect(page.getByRole("main")).not.toContainText("0 ₽");
   await expect(
     page.getByRole("link", {
       name: "Открыть личный кабинет",
@@ -192,7 +218,7 @@ test("returning to the browser rechecks access after sign-in in another tab", as
   );
   await page.goto("/install/max");
   await expect(
-    page.getByRole("link", { name: "Войти и установить", exact: true }),
+    page.getByRole("link", { name: "Войти и проверить доступ", exact: true }),
   ).toBeVisible();
   signedIn = true;
   await expect

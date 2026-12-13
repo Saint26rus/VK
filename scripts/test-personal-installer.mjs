@@ -7,6 +7,7 @@ import {
   readlink,
   rm,
   stat,
+  writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -101,6 +102,23 @@ test("personal IPA upload is private, chunked, scoped and removed on demand", as
   assert.equal(await core.asset("manifest", manifestTicket(upload)), null);
   assert.equal(await core.asset("package", packageKey), null);
   assert.deepEqual(await readdir(directory), []);
+});
+
+test("updated terms preserve the deadline of an existing transfer but require new consent for a new upload", async (t) => {
+  const { core, directory } = await fixture(t);
+  const previous = "2026-12-11";
+  const upload = await core.start(owner, input());
+  const path = join(directory, upload.id + ".json");
+  const saved = JSON.parse(await readFile(path, "utf8"));
+  assert.equal(saved.consent.version, limits.termsVersion);
+  saved.consent.version = previous;
+  await writeFile(path, JSON.stringify(saved));
+  assert.equal((await core.status(owner)).expiresAt, upload.expiresAt);
+  await assert.rejects(
+    core.start(other, { ...input(), termsVersion: previous }),
+    code("TERMS_REQUIRED"),
+  );
+  await core.remove(owner, upload.id);
 });
 
 test("one account cannot inspect, append, prepare or delete another account's IPA", async (t) => {

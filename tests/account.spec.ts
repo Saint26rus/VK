@@ -1,5 +1,39 @@
 import { expect, test } from "@playwright/test";
 
+test("the order reference requested by support fits a narrow account page", async ({
+  page,
+}) => {
+  const id = "a1234567-1234-4321-8000-012345678901";
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        profile: [],
+        orders: [
+          {
+            id,
+            kind: "trial",
+            status: "paid",
+            created_at: "2026-12-13T00:00:00Z",
+            total_minor: 0,
+            currency: "RUB",
+          },
+        ],
+        trial: [],
+        trialEnabled: false,
+      },
+    }),
+  );
+  await page.goto("/account");
+  await expect(page.locator(".account-order-id")).toHaveText(id);
+  await expect(
+    page.locator('.mobile-nav [aria-current="page"]'),
+  ).toHaveAttribute("href", "/account");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
+
 test("closed demo cannot create accounts or issue cookies", async ({
   request,
   page,

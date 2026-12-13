@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LEGAL_VERSION } from "@/lib/legal-version";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownToLine,
@@ -231,7 +232,7 @@ export default function PersonalInstaller() {
             fileName: file.name,
             size: file.size,
             accepted: true,
-            termsVersion: "2026-12-11",
+            termsVersion: LEGAL_VERSION,
           }),
         });
         current = started.upload;
@@ -323,7 +324,10 @@ export default function PersonalInstaller() {
             <br />
             <span>На вашем iPhone.</span>
           </h1>
-          <p>Выберите файл — подготовим ссылку для установки.</p>
+          <p>
+            Войдите в аккаунт и выберите уже подписанный IPA. Tapli подготовит
+            временную ссылку для установки.
+          </p>
         </div>
         <div className="installer-illustration" aria-hidden="true">
           <div className="installer-file">
@@ -557,7 +561,7 @@ export default function PersonalInstaller() {
                 <p className="installer-link-expiry">
                   <Clock3 size={14} /> Ссылка действует ещё{" "}
                   {Math.max(1, Math.ceil((linkExpires - now) / 60000))} мин.
-                  Затем её можно подготовить снова.
+                  Новую ссылку можно получить, пока открыт доступ к файлу.
                 </p>
               )}
               <p className="installer-fineprint">
@@ -580,8 +584,8 @@ export default function PersonalInstaller() {
             </span>
             <h2>Личный файл, временная ссылка</h2>
             <p>
-              IPA не появляется в каталоге. Удалите файл в любой момент — ссылка
-              перестанет действовать.
+              IPA не появится в каталоге. Когда загрузка закончится, файл можно
+              удалить. Ссылка сразу перестанет действовать.
             </p>
             <dl>
               <div>
@@ -598,9 +602,10 @@ export default function PersonalInstaller() {
               </div>
             </dl>
             <p className="installer-fineprint">
-              Хранение временное. После перезапуска сервера файл нужно загрузить
-              заново. По окончании срока доступ закрывается, очистка выполняется
-              при следующем обращении к установщику.
+              Срок доступа отсчитывается с начала загрузки. После перезапуска
+              сервера файл нужно загрузить заново. По окончании срока доступ
+              закрывается, очистка выполняется при следующем обращении к
+              установщику.
             </p>
           </article>
           <article className="installer-signature">

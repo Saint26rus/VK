@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { LEGAL_VERSION } from "../src/lib/legal-version";
+import { SUPPORT_MAILTO } from "../src/lib/support";
 
 const documents = [
   { id: "terms", title: "Условия использования", card: "Условия сервиса" },
@@ -25,6 +27,20 @@ test("the document hub links to four complete preliminary service documents", as
     await expect(page.locator(".legal-draft-label")).toContainText(
       "Предварительная редакция",
     );
+    await expect(page.locator(".legal-title-block .eyebrow")).toContainText(
+      LEGAL_VERSION,
+    );
+    const anchors = await page
+      .locator(".legal-contents a")
+      .evaluateAll((links) =>
+        links.map(
+          (a) =>
+            document.getElementById((a as HTMLAnchorElement).hash.slice(1))
+              ?.tagName,
+        ),
+      );
+    expect(anchors.length).toBeGreaterThan(0);
+    expect(anchors.every((tag) => tag === "SECTION")).toBe(true);
     await expect(
       page.getByRole("article", { name: doc.title }),
     ).not.toBeEmpty();
@@ -42,6 +58,37 @@ test("the document hub links to four complete preliminary service documents", as
       .click();
     await expect(page).toHaveURL(/\/legal$/);
   }
+});
+
+test("trial, privacy, upload and refund disclosures cover the current flow", async ({
+  page,
+}) => {
+  await page.goto("/legal/terms");
+  await expect(page.locator("#access")).toContainText("до первой покупки");
+  await expect(page.locator("#access")).toContainText(
+    "заменить приложение нельзя",
+  );
+  await page.goto("/legal/privacy");
+  await expect(page.locator("#control a")).toHaveAttribute(
+    "href",
+    SUPPORT_MAILTO,
+  );
+  await expect(page.locator("#providers")).toContainText(
+    "60 минут с начала загрузки",
+  );
+  await page.goto("/legal/installation");
+  await expect(page.locator("#own-ipa")).toContainText("войдите в аккаунт");
+  await expect(page.locator("#own-ipa")).toContainText(
+    "согласие на временную загрузку",
+  );
+  await page.goto("/legal/refunds");
+  await expect(page.locator("#problem a")).toHaveAttribute(
+    "href",
+    SUPPORT_MAILTO,
+  );
+  await expect(page.locator("#resolution")).toContainText(
+    "Порядок возврата опубликуем до начала продаж",
+  );
 });
 
 test("footer documents remain reachable from the store and disclose the test phase", async ({

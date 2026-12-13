@@ -118,9 +118,10 @@
   border-radius: 100px;
   background: #f3f6ff;
   color: #4770bd;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  white-space: nowrap;
+  text-align: center;
+  line-height: 1.4;
 }
 
 .install-kicker {
@@ -276,7 +277,7 @@
 }
 
 .install-safari-note {
-  margin: 11px 0 25px;
+  margin: 14px 0 18px;
   color: #91a0b7;
   font-size: 11px;
   line-height: 1.6;
@@ -336,10 +337,36 @@
   align-items: center;
   gap: 7px;
   width: fit-content;
-  margin: 24px auto 0;
+  margin: 0 auto;
+  min-height: 44px;
   color: #7690ba;
   font-size: 12px;
   font-weight: 650;
+}
+
+.install-resources {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.install-resources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #3455ad;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cinema-theme .install-resources a {
+  color: #e2c6de;
 }
 
 .install-back:hover {
@@ -393,7 +420,6 @@
 
   .install-trial {
     padding: 7px 10px;
-    font-size: 10px;
   }
 
   .install-card h1 {
@@ -418,22 +444,6 @@
     font-size: 11px;
   }
 
-  .install-link-status {
-    font-size: 11px;
-  }
-
-  .install-safari-note {
-    font-size: 10px;
-  }
-
-  .install-steps li {
-    font-size: 11px;
-  }
-
-  .install-warning {
-    font-size: 10px;
-  }
-
   .install-footer {
     padding-bottom: 24px;
   }
@@ -449,8 +459,12 @@
   }
 
   .install-trial {
-    font-size: 9px;
     padding-inline: 8px;
+  }
+  .install-button {
+    padding-inline: 10px;
+    gap: 6px;
+    font-size: 14px;
   }
 
   .install-card h1 {
@@ -516,13 +530,19 @@
   border-color: #dce3f0;
 }
 .install-steps li,
-.install-safari-note {
+.install-safari-note,
+.install-link-status {
   color: #596781;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .install-warning {
+  margin-top: 16px;
   color: #795a2d;
-  font-size: 12px;
+  font-size: 13px;
+}
+.install-button > svg {
+  flex-shrink: 0;
 }
 @media (max-width: 600px) {
   .install-card {

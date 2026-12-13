@@ -24,6 +24,18 @@ const icons = {
   installation: Smartphone,
 };
 
+function contactText(text: string) {
+  const index = text.indexOf(SUPPORT_EMAIL);
+  if (index < 0) return text;
+  return (
+    <>
+      {text.slice(0, index)}
+      <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
+      {text.slice(index + SUPPORT_EMAIL.length)}
+    </>
+  );
+}
+
 export function LegalHub() {
   return (
     <div className="legal-shell">
@@ -68,7 +80,8 @@ export function LegalHub() {
           {LEGAL_DATE}. До начала продаж здесь появятся сведения об исполнителе.
         </p>
         <p>
-          Техподдержка: <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
+          Техподдержка и запросы о данных —{" "}
+          <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
         </p>
       </aside>
     </div>
@@ -113,18 +126,18 @@ export default function LegalDocumentContent({
             <section key={section.id} id={section.id}>
               <h2>{section.title}</h2>
               {section.paragraphs?.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+                <p key={paragraph}>{contactText(paragraph)}</p>
               ))}
               {section.points && (
                 <ul>
                   {section.points.map((point) => (
-                    <li key={point}>{point}</li>
+                    <li key={point}>{contactText(point)}</li>
                   ))}
                 </ul>
               )}
             </section>
           ))}
-          <p className="legal-updated">Обновлено: {LEGAL_DATE}</p>
+          <p className="legal-updated">Обновлено {LEGAL_DATE}</p>
         </article>
       </div>
 

@@ -20,7 +20,7 @@ try {
       waitUntil: "networkidle",
     });
     const signIn = page.getByRole("link", {
-      name: "Войти и установить",
+      name: "Войти и проверить доступ",
       exact: true,
     });
     if (response?.status() !== 200 || !(await signIn.isVisible()))

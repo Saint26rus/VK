@@ -2359,9 +2359,6 @@ small {
     padding: 7px 12px;
     gap: 5px;
   }
-  .demo-strip > span:first-child {
-    display: none;
-  }
   .demo-dot {
     margin-left: 8px;
   }

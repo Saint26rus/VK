@@ -453,8 +453,11 @@ function AccountPanel() {
             ) : account.trialApps?.length ? (
               <>
                 <p>
-                  Выберите одно приложение. Бесплатное право действует один раз
-                  на аккаунт.
+                  До первой покупки можно один раз выбрать одно приложение на
+                  аккаунт.{" "}
+                  <Link href="/legal/terms#access">
+                    Условия бесплатной пробы
+                  </Link>
                 </p>
                 <label>
                   <input
@@ -588,6 +591,10 @@ function AccountPanel() {
                 <strong>
                   {order.kind === "trial" ? "Бесплатное приложение" : "Заказ"}
                 </strong>
+                <span>
+                  Номер заказа{" "}
+                  <bdi className="account-order-id">{order.id}</bdi>
+                </span>
                 <span>{statuses[order.status] || "Обрабатывается"}</span>
                 <span>
                   {new Intl.NumberFormat("ru-RU", {
@@ -608,7 +615,13 @@ function AccountPanel() {
                 ? "Получите письмо для смены пароля. Запросите и откройте ссылку в одном браузере, например в Safari на iPhone."
                 : mode === "reset"
                   ? "Придумайте новый пароль. После сохранения войдите в аккаунт заново."
-                  : "Войдите, чтобы проверить право на бесплатное приложение и увидеть свои заказы."}
+                  : mode === "signup"
+                    ? "Укажите электронную почту и придумайте пароль. Для входа потребуется подтвердить адрес."
+                    : "Войдите, чтобы проверить право на бесплатное приложение и увидеть свои заказы."}
+            </p>
+            <p className="account-legal-links">
+              <Link href="/legal/terms">Условия сервиса</Link> ·{" "}
+              <Link href="/legal/privacy">Конфиденциальность</Link>
             </p>
             <h2>
               {
@@ -714,10 +727,6 @@ function AccountPanel() {
             >
               {mode === "login" ? "Зарегистрироваться" : "У меня есть аккаунт"}
             </button>
-            <p className="account-legal-links">
-              <Link href="/legal/terms">Условия сервиса</Link> ·{" "}
-              <Link href="/legal/privacy">Конфиденциальность</Link>
-            </p>
           </form>
         )}
         <Link href="/catalog">Вернуться в каталог</Link>

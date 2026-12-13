@@ -127,6 +127,10 @@ test("an expired prepared link returns to preparation for the same app", async (
   await expect(prepare).toBeEnabled();
   await expect(page.locator('a[href^="itms-services:"]')).toHaveCount(0);
   await expect(page.getByRole("status")).toContainText("Ссылка истекла");
+  await expect(page.locator(".install-steps li").first()).toContainText(
+    "Подготовить установку",
+  );
+  await expect(page.locator(".install-trial")).toHaveText("Доступ открыт");
   await prepare.click();
   await expect(
     page.getByRole("link", { name: "Установить", exact: true }),

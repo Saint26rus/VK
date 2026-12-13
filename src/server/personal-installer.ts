@@ -14,6 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { Readable } from "node:stream";
+import { LEGAL_VERSION } from "../lib/legal-version.ts";
 import { createBuyerAuthenticator } from "./buyer-auth.ts";
 import {
   readPersonalIpaMetadata,
@@ -25,7 +26,7 @@ export const PERSONAL_INSTALL_LIMITS = {
   chunkBytes: 8 * 1024 * 1024,
   retentionMinutes: 60,
   ticketMinutes: 15,
-  termsVersion: "2026-12-11",
+  termsVersion: LEGAL_VERSION,
 } as const;
 const MAX_RESERVED = 2_000_000_000;
 const HEADROOM = 256 * 1024 * 1024;
@@ -179,7 +180,10 @@ function validState(value: unknown): value is State {
     Number.isSafeInteger(s.expiresAt) &&
     s.expiresAt > s.createdAt &&
     ["uploading", "ready"].includes(s.status) &&
-    s.consent?.version === PERSONAL_INSTALL_LIMITS.termsVersion &&
+    // Keep existing temporary uploads readable until their original expiry.
+    // start() requires the current version for every new upload.
+    (s.consent?.version === LEGAL_VERSION ||
+      s.consent?.version === "2026-12-11") &&
     (s.manifestTicket === undefined || TICKET.test(s.manifestTicket)) &&
     (s.ticketExpiresAt === undefined || Number.isSafeInteger(s.ticketExpiresAt))
   );

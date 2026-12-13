@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
+import { LEGAL_VERSION } from "../src/lib/legal-version";
 
 const id = "a".repeat(32);
 const chunkBytes = 8 * 1024 * 1024;
@@ -138,7 +139,7 @@ test("an IPA uploads in exact ordered chunks and becomes an explicit install lin
         fileName: fixture.name,
         size: buffer.length,
         accepted: true,
-        termsVersion: "2026-12-11",
+        termsVersion: LEGAL_VERSION,
       });
       await route.fulfill({
         status: 201,

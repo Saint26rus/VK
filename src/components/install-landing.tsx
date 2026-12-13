@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { ArrowDownToLine, ArrowLeft, ShieldCheck } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowLeft,
+  ArrowRight,
+  ShieldCheck,
+} from "lucide-react";
 import { verifyOwnerTestLink } from "@/lib/owner-test-link";
 import type { CatalogApp } from "@/lib/catalog";
 import { appArtworkStyle } from "@/lib/app-artwork";
@@ -20,6 +25,17 @@ type LinkState =
   "missing" | "checking" | "ready" | "expired" | "invalid" | "unavailable";
 type AccessState =
   "checking" | "ready" | "signin" | "denied" | "temporary" | "closed";
+
+const accessBadge: Record<AccessState, string> = {
+  checking: "Проверка доступа",
+  ready: "Доступ открыт",
+  signin: "Проверка доступа",
+  denied: "Нет доступа",
+  temporary: "Ошибка проверки",
+  closed: "Установка закрыта",
+};
+
+const signInLabel = "Войти и проверить доступ";
 
 export default function InstallLanding({
   app,
@@ -222,9 +238,6 @@ export default function InstallLanding({
       )
         throw new Error("Invalid installation link");
       setPilotLink({ url: data.installUrl, expiresAt });
-      setPilotMessage(
-        "Всё готово. Нажмите «Установить», чтобы открыть установку на iPhone.",
-      );
     } catch {
       if (current !== appRevision.current) return;
       setAccessState("temporary");
@@ -344,28 +357,35 @@ export default function InstallLanding({
   const pilotReady = pilotAvailable && pilotLink !== null;
   const artwork = appArtworkStyle(app.artworkTile, app.id);
   const accountHref = `/account?returnTo=${encodeURIComponent(`/install/${app.id}`)}`;
-  const message =
-    state === "ready"
-      ? "Пробная ссылка готова"
-      : state === "checking"
-        ? "Проверяем пробную ссылку…"
-        : state === "expired"
-          ? "Срок пробной ссылки истёк. Нужна новая ссылка."
-          : state === "invalid"
-            ? "Ссылка недействительна или её срок истёк."
-            : state === "unavailable"
-              ? "Пробная установка пока недоступна. Попробуйте открыть ссылку позже."
-              : "Для установки нужна действующая пробная ссылка.";
-  const accessMessage =
-    accessState === "checking"
-      ? "Проверяем доступ…"
-      : accessState === "signin"
-        ? "Войдите в личный кабинет, чтобы установить приложение."
-        : accessState === "denied"
-          ? "В этом аккаунте нет доступа к приложению."
-          : accessState === "temporary"
-            ? pilotMessage || "Не удалось проверить доступ. Попробуйте ещё раз."
-            : "Не удалось подтвердить доступ. Откройте личный кабинет или повторите проверку.";
+  const prepared = ready || pilotReady;
+  const expiresAt = ready
+    ? link.expiresAt
+    : pilotReady
+      ? pilotLink.expiresAt
+      : null;
+  const signIn = !prepared && accessState === "signin";
+  const showSteps = prepared || signIn || pilotAvailable;
+  const accessMessage: Record<AccessState, string> = {
+    checking: "Проверяем доступ…",
+    signin: `Войдите, чтобы проверить, доступна ли вам эта сборка ${app.name}.`,
+    denied:
+      "В этом аккаунте нет доступа к приложению. Проверьте свои приложения в личном кабинете.",
+    temporary:
+      pilotMessage || "Не удалось проверить доступ. Попробуйте ещё раз.",
+    closed:
+      "Установка с этой страницы недоступна. Если у вас есть заказ, откройте его в личном кабинете.",
+    ready: pilotBusy
+      ? "Готовим временную ссылку…"
+      : pilotMessage || "Доступ к этой сборке открыт для вашего аккаунта.",
+  };
+  const linkError =
+    state === "expired"
+      ? "Срок ссылки истёк."
+      : state === "invalid"
+        ? "Ссылка недействительна."
+        : state === "unavailable"
+          ? "Не удалось проверить ссылку."
+          : "";
 
   return (
     <div className="install-shell">
@@ -389,7 +409,9 @@ export default function InstallLanding({
             >
               {artwork ? null : app.mark || app.name.slice(0, 2)}
             </div>
-            <span className="install-trial">Пробная установка · 0 ₽</span>
+            <span className="install-trial">
+              {prepared ? "Ссылка готова" : accessBadge[accessState]}
+            </span>
           </div>
           <p className="install-kicker">УСТАНОВКА НА IPHONE</p>
           <h1 id="install-title">{app.name}</h1>
@@ -426,28 +448,27 @@ export default function InstallLanding({
           >
             <ShieldCheck size={17} aria-hidden="true" />
             <span>
-              {ready
-                ? message
-                : pilotAvailable
-                  ? pilotMessage ||
-                    "Доступ к этой сборке открыт для вашего аккаунта."
-                  : state !== "missing"
-                    ? message
-                    : accessMessage}
-              {ready && (
+              {prepared
+                ? "Не пересылайте эту ссылку. Ею может воспользоваться другой человек."
+                : state === "checking"
+                  ? "Проверяем ссылку…"
+                  : [linkError, accessMessage[accessState]]
+                      .filter(Boolean)
+                      .join(" ")}
+              {expiresAt !== null && (
                 <small>
                   Действует до{" "}
-                  <time dateTime={new Date(link.expiresAt).toISOString()}>
+                  <time dateTime={new Date(expiresAt).toISOString()}>
                     {new Intl.DateTimeFormat("ru-RU", {
                       hour: "2-digit",
                       minute: "2-digit",
-                    }).format(link.expiresAt)}
+                    }).format(expiresAt)}
                   </time>
                 </small>
               )}
             </span>
           </div>
-          {ready || pilotReady ? (
+          {prepared ? (
             <a
               id="install-button"
               className="install-button"
@@ -479,10 +500,8 @@ export default function InstallLanding({
               className="install-button"
               href={accountHref}
             >
-              <ArrowDownToLine size={20} aria-hidden="true" />
-              {accessState === "signin"
-                ? "Войти и установить"
-                : "Открыть личный кабинет"}
+              {signIn ? signInLabel : "Открыть личный кабинет"}
+              <ArrowRight size={18} aria-hidden="true" />
             </Link>
           ) : accessState === "temporary" ? (
             <button
@@ -505,23 +524,23 @@ export default function InstallLanding({
               Проверяем доступ…
             </button>
           ) : (
-            <a
+            <button
+              type="button"
               id="install-button"
               className="install-button"
+              disabled
               aria-disabled="true"
-              tabIndex={-1}
-              onClick={install}
             >
-              <ArrowDownToLine size={20} aria-hidden="true" />
-              Установить
-            </a>
+              Установка недоступна
+            </button>
           )}
-          {!ready &&
-            !pilotReady &&
-            !pilotAvailable &&
-            accessState !== "checking" && (
+          {!prepared &&
+            (accessState === "closed" || accessState === "temporary") && (
               <div className="install-recovery-actions">
-                {accessState !== "temporary" && (
+                <Link className="install-recovery-account" href={accountHref}>
+                  Открыть личный кабинет
+                </Link>
+                {accessState === "closed" && (
                   <button
                     type="button"
                     className="install-retry"
@@ -530,31 +549,42 @@ export default function InstallLanding({
                     Проверить ещё раз
                   </button>
                 )}
-                {accessState !== "signin" && accessState !== "denied" && (
-                  <Link className="install-recovery-account" href={accountHref}>
-                    Открыть личный кабинет
-                  </Link>
-                )}
               </div>
             )}
-          <p className="install-safari-note">
-            {!ready && !pilotAvailable
-              ? "Войдите в том же Safari, в котором будете устанавливать приложение."
-              : "Откройте эту страницу в Safari на iPhone."}
-          </p>
-          <ol className="install-steps">
-            {!ready && <li>Нажмите «Подготовить установку».</li>}
-            <li>Нажмите «Установить», когда ссылка будет готова.</li>
-            <li>Подтвердите запрос iPhone, если он появится.</li>
-            <li>Дождитесь результата на домашнем экране.</li>
-          </ol>
+          {showSteps && (
+            <>
+              <p className="install-safari-note">
+                Откройте эту страницу в Safari на iPhone.
+              </p>
+              <ol className="install-steps">
+                {signIn && <li>Нажмите «{signInLabel}».</li>}
+                {!prepared && !pilotBusy && (
+                  <li>
+                    {signIn ? "Если сборка доступна, нажмите" : "Нажмите"}{" "}
+                    «Подготовить установку».
+                  </li>
+                )}
+                {!prepared && pilotBusy && (
+                  <li>Дождитесь готовности ссылки.</li>
+                )}
+                <li>
+                  Нажмите «Установить» и подтвердите запрос iPhone, если он
+                  появится.
+                </li>
+                {prepared && (
+                  <li>Дождитесь окончания загрузки на домашнем экране.</li>
+                )}
+              </ol>
+            </>
+          )}
           <p className="install-warning">
-            {pilotAvailable
-              ? "Если срок ссылки истёк, нажмите «Подготовить установку» ещё раз."
-              : accessState !== "closed"
-                ? "Если страница открыта внутри другого приложения, откройте её в Safari."
-                : "Пробная сборка. Подпись пока не подтверждена — iPhone может отклонить установку."}
+            Для установки нужна действующая подпись, подходящая вашему iPhone.
+            Tapli не подписывает файл.
           </p>
+          <nav className="install-resources" aria-label="Об установке">
+            <Link href="/legal/installation">Правила установки</Link>
+            <Link href="/help">Помощь</Link>
+          </nav>
           <Link className="install-back" href="/catalog">
             <ArrowLeft size={15} aria-hidden="true" /> В каталог Тапли
           </Link>

@@ -106,8 +106,15 @@
   }
 }
 
-.account-card .account-legal-links {
-  font-size: 12px;
+.account-panel .account-legal-links {
+  font-size: 14px;
   line-height: 1.8;
-  margin-top: 20px;
+}
+.account-order-id {
+  display: block;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+  -webkit-user-select: all;
+  color: var(--ink);
 }

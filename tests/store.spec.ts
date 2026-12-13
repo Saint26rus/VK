@@ -231,6 +231,10 @@ test("adding an already selected app opens the order without a duplicate", async
     .click();
   await expect(page).toHaveURL(/\/checkout$/);
   await expect(page.locator(".order-line")).toHaveCount(1);
+  await expect(page.locator(".demo-strip")).toContainText("Оплата отключена");
+  await expect(page.locator(".checkout-grid .notice")).toContainText(
+    "Порядок возврата опубликуем до начала продаж",
+  );
   await expect(page.locator(".summary-total")).toHaveText(
     `Сумма заказа${money(primary.price)}`,
   );
