@@ -11,7 +11,7 @@ export type YooKassaConfig = {
   secretKey: string;
   mode: "test" | "live";
   publicOrigin: string;
-  fiscal: {
+  fiscal: "npd_manual" | {
     // These values come from the merchant's confirmed fiscal setup, never defaults.
     taxSystemCode: number;
     vatCode: number;
@@ -117,16 +117,19 @@ export function createYooKassa(config: YooKassaConfig) {
     !/^[1-9][0-9]{0,19}$/.test(config.shopId) ||
     !/^[A-Za-z0-9_-]{16,256}$/.test(config.secretKey) ||
     !["test", "live"].includes(config.mode) ||
-    !Number.isInteger(config.fiscal.taxSystemCode) ||
-    config.fiscal.taxSystemCode < 1 ||
-    config.fiscal.taxSystemCode > 6 ||
-    !Number.isInteger(config.fiscal.vatCode) ||
-    config.fiscal.vatCode < 1 ||
-    config.fiscal.vatCode > 12 ||
-    !["full_payment", "full_prepayment"].includes(config.fiscal.paymentMode) ||
-    config.fiscal.paymentSubject !== "service"
+    (config.fiscal !== "npd_manual" &&
+      (!config.fiscal ||
+        !Number.isInteger(config.fiscal.taxSystemCode) ||
+        config.fiscal.taxSystemCode < 1 ||
+        config.fiscal.taxSystemCode > 6 ||
+        !Number.isInteger(config.fiscal.vatCode) ||
+        config.fiscal.vatCode < 1 ||
+        config.fiscal.vatCode > 12 ||
+        !["full_payment", "full_prepayment"].includes(config.fiscal.paymentMode) ||
+        config.fiscal.paymentSubject !== "service"))
   )
     reject("PAYMENT_INVALID_CONFIGURATION");
+  const fiscal = config.fiscal;
   const origin = publicOrigin(config.publicOrigin);
   const fetcher = config.fetcher ?? fetch;
   const authorization =
@@ -214,15 +217,22 @@ export function createYooKassa(config: YooKassaConfig) {
         description: item.description,
         quantity: "1.000",
         amount: { value, currency: "RUB" },
-        vat_code: config.fiscal.vatCode,
-        payment_mode: config.fiscal.paymentMode,
-        payment_subject: config.fiscal.paymentSubject,
+        ...(fiscal === "npd_manual"
+          ? {}
+          : {
+              vat_code: fiscal.vatCode,
+              payment_mode: fiscal.paymentMode,
+              payment_subject: fiscal.paymentSubject,
+            }),
       };
     });
     if (total !== order.amountMinor) reject("PAYMENT_INVALID_ORDER");
+    // NPD receipts are registered outside YooKassa, in My Tax. Still validate
+    // the full trusted order and refund snapshot, including the customer contact.
+    if (fiscal === "npd_manual") return undefined;
     return {
       customer: { email: order.customerEmail },
-      tax_system_code: config.fiscal.taxSystemCode,
+      tax_system_code: fiscal.taxSystemCode,
       items,
     };
   }
@@ -274,7 +284,7 @@ export function createYooKassa(config: YooKassaConfig) {
         },
         description: "Тапли · Заказ " + order.orderId,
         metadata: { tapli_order_id: order.orderId },
-        receipt: fiscalReceipt,
+        ...(fiscalReceipt ? { receipt: fiscalReceipt } : {}),
       },
       idempotencyKey,
     );
@@ -334,7 +344,7 @@ export function createYooKassa(config: YooKassaConfig) {
       {
         payment_id: order.paymentId,
         amount: { value: amount(refund.amountMinor), currency: "RUB" },
-        receipt: fiscalReceipt,
+        ...(fiscalReceipt ? { receipt: fiscalReceipt } : {}),
       },
       idempotencyKey,
     );
