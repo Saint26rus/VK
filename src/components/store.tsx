@@ -826,6 +826,28 @@ export default function Store({
           </nav>
           <div className="header-actions">
             <Link
+              href="/pay"
+              className="header-pay"
+              aria-current={path === "/pay" ? "page" : undefined}
+              aria-label="Tapli Pay"
+            >
+              <svg
+                aria-hidden="true"
+                width="17"
+                height="20"
+                viewBox="0 0 17 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+              >
+                <path d="M2 6.8a5.6 5.6 0 0 1 0 6.4M6.4 4.3a10 10 0 0 1 0 11.4M10.8 1.8a14.5 14.5 0 0 1 0 16.4" />
+              </svg>
+              <span>
+                <span>Tapli </span>Pay
+              </span>
+            </Link>
+            <Link
               href="/account"
               aria-label="Личный кабинет"
               className="header-help"

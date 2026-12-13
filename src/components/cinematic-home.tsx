@@ -198,6 +198,26 @@ export default function CinematicHome() {
       </section>
 
       <section
+        aria-labelledby="pay-preview-title"
+        className="pay-preview"
+        data-reveal
+      >
+        <Link href="/pay" prefetch={false}>
+          <span className="pay-preview-logo" aria-hidden="true" />
+          <div>
+            <p className="cinema-kicker">В разработке</p>
+            <h2 id="pay-preview-title">
+              Tapli <span>Pay</span>
+            </h2>
+            <p>Бесконтактная оплата с iPhone</p>
+          </div>
+          <span className="pay-preview-more">
+            <span>О проекте</span> <ArrowUpRight aria-hidden="true" size={21} />
+          </span>
+        </Link>
+      </section>
+
+      <section
         className="cinema-collection"
         aria-labelledby="cinema-collection-title"
       >

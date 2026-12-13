@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/catalog",
+    "/pay",
     "/help",
     "/legal",
     ...legalDocuments.map((document) => `/legal/${document.id}`),

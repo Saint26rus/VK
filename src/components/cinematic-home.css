@@ -892,3 +892,99 @@ body[data-motion-paused="true"] .cinematic-home *::after {
     transform: none;
   }
 }
+
+.cinematic-home .pay-preview {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(36px, 6vw, 88px) clamp(28px, 6vw, 110px) 0;
+}
+.pay-preview > a {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: clamp(30px, 5vw, 70px);
+  gap: clamp(28px, 6vw, 84px);
+  border: 1px solid #ff7b9830;
+  border-radius: 32px;
+  background:
+    radial-gradient(ellipse 42% 126% at 15% 50%, #6608217a, transparent),
+    linear-gradient(120deg, #1a0711, #100c14 65%, #200b18);
+}
+.pay-preview > a:hover {
+  border-color: #ff7b9859;
+}
+.pay-preview-logo {
+  flex: none;
+  width: 18%;
+  aspect-ratio: 1;
+  background: center/contain no-repeat url("/artwork/tapli-pay.svg");
+  filter: drop-shadow(0 6px 24px #d3023040);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body:not([data-motion-paused="true"]) .pay-preview-logo {
+    transition: transform 650ms var(--motion-ease);
+  }
+  body:not([data-motion-paused="true"]) .pay-preview a:hover .pay-preview-logo {
+    transform: translateY(-5px) rotate(-4deg) scale(1.05);
+  }
+}
+.pay-preview h2 {
+  margin: 7px 0;
+  font-size: clamp(40px, 5.2vw, 76px);
+  line-height: 1.18;
+  letter-spacing: -0.065em;
+  word-spacing: 0.035em;
+}
+.pay-preview h2 span {
+  color: #fb5577;
+}
+.pay-preview h2 + p {
+  color: #cdbac6;
+  font-size: clamp(15px, 1.4vw, 20px);
+}
+.pay-preview-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  color: #ffc9d4;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .cinematic-home .pay-preview {
+    padding-inline: 18px;
+  }
+  .pay-preview > a {
+    padding: 25px 18px;
+    gap: 16px;
+    border-radius: 23px;
+  }
+  .pay-preview-logo {
+    width: 23%;
+  }
+  .pay-preview .cinema-kicker {
+    justify-content: flex-start;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .pay-preview h2 {
+    font-size: clamp(31px, 8vw, 42px);
+    margin-block: 4px 6px;
+  }
+  .pay-preview h2 + p {
+    font-size: 14px;
+    text-wrap: balance;
+  }
+  .pay-preview-more {
+    align-self: flex-start;
+  }
+  .pay-preview-more span {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .pay-preview > a {
+    gap: 11px;
+    padding-inline: 14px;
+  }
+}

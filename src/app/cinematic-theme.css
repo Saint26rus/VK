@@ -74,6 +74,60 @@ body.cinema-theme {
 .cinema-theme .header-help {
   color: #b7adbf;
 }
+.header-pay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  color: #efb5c3;
+}
+.header-pay svg {
+  color: #fa5c7b;
+}
+.header-pay:hover,
+.header-pay[aria-current] {
+  color: #fff;
+}
+.header-pay[aria-current] svg {
+  filter: drop-shadow(0 0 5px #ff325c99);
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  /* The desktop menu already includes the account at tablet widths. */
+  .cinema-theme .header-help {
+    display: none;
+  }
+  .cinema-theme .desktop-nav {
+    gap: 14px;
+    white-space: nowrap;
+  }
+  .cinema-theme .header-inner {
+    padding-inline: 2.5vw;
+  }
+  .cinema-theme .header-actions {
+    gap: 12px;
+  }
+}
+@media (max-width: 460px) {
+  .cinema-theme .account-nav-label {
+    display: none;
+  }
+}
+@media (max-width: 370px), (min-width: 761px) and (max-width: 850px) {
+  .header-pay > span > span {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .cinema-theme .cart-button > span {
+    display: none;
+  }
+}
 .cinema-theme .cart-button {
   background: #ffffff09;
   border: 1px solid #ffffff17;

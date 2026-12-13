@@ -10,7 +10,7 @@ export default function CinematicBackdrop() {
   useEffect(() => {
     document.body.dataset.cinemaRoute = group;
   }, [group]);
-  if (path === "/") return null;
+  if (path === "/" || path === "/pay") return null;
   const variant =
     path.startsWith("/installer") || path === "/checkout"
       ? "installer"
