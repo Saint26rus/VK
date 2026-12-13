@@ -298,9 +298,60 @@ assert.ok(readiness.missing.includes("TAPLI_YOOKASSA_SECRET_KEY"));
 const configured = Object.fromEntries(
   readiness.missing.map((name) => [name, "fixture"]),
 );
+configured.TAPLI_YOOKASSA_RECEIPT_MODE = "npd_manual";
 assert.equal(yookassaReadiness(configured).providerConfigured, true);
+assert.equal(
+  yookassaReadiness({ ...configured, TAPLI_YOOKASSA_RECEIPT_MODE: "54fz" })
+    .providerConfigured,
+  false,
+);
+assert.equal(
+  yookassaReadiness({ ...configured, TAPLI_YOOKASSA_RECEIPT_MODE: "guess" })
+    .providerConfigured,
+  false,
+);
 assert.equal(yookassaReadiness(configured).enabled, false);
 assert.equal(yookassaReadiness(configured).pipelineConnected, false);
+checks++;
+// NPD mode uses the ordinary payment API, not discontinued NPD receipts.
+const npdCalls = [];
+const npd = createYooKassa({
+  ...settings,
+  fiscal: "npd_manual",
+  fetcher: async (url, init) => {
+    npdCalls.push({ url: String(url), init });
+    return String(url).includes("/refunds")
+      ? Response.json({
+          id: refundId,
+          payment_id: paymentId,
+          status: "succeeded",
+          amount: { value: "149.00", currency: "RUB" },
+        })
+      : Response.json(
+          payment(
+            init.method === "GET" ? { status: "succeeded", paid: true } : {},
+          ),
+        );
+  },
+});
+await npd.createPayment(order, idempotencyKey);
+assert.equal("receipt" in JSON.parse(npdCalls[0].init.body), false);
+await rejects(
+  () => npd.createPayment({ ...order, amountMinor: 44801 }, idempotencyKey),
+  "PAYMENT_INVALID_ORDER",
+);
+assert.equal(npdCalls.length, 1);
+await npd.createRefund(
+  binding,
+  {
+    amountMinor: refundMinor,
+    customerEmail: order.customerEmail,
+    items: [order.items[0]],
+  },
+  "fixture-stable-refund-command-1",
+);
+assert.equal("receipt" in JSON.parse(npdCalls.at(-1).init.body), false);
+assert.equal(yookassaReadiness(configured).enabled, false);
 checks++;
 console.log(
   `PASS: YooKassa transport, server binding, notification/refund reconciliation and closed launch gate (${checks} checks)`,
