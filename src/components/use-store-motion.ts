@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
+import { frameSeconds } from "@/lib/cinematic-motion";
 import {
   getMotionPaused,
   MOTION_PREFERENCE_EVENT,
@@ -57,22 +58,29 @@ export function useStoreMotion(
       let context: { revert(): void } | undefined;
       let observer: MutationObserver | undefined;
       let frame = 0;
+      let refreshFrame = 0;
+      let lastPaint: number | null = null;
       let target: HTMLElement | null = null;
       let pointerX = 0;
       let pointerY = 0;
       let displayedX = 0;
       let displayedY = 0;
-      const paint = () => {
+      const paint = (time: number) => {
         frame = 0;
         if (!target) return;
-        displayedX += (pointerX - displayedX) * 0.16;
-        displayedY += (pointerY - displayedY) * 0.16;
+        const seconds =
+          lastPaint === null ? 1 / 60 : frameSeconds(lastPaint, time);
+        lastPaint = time;
+        const blend = 1 - Math.exp(-10 * seconds);
+        displayedX += (pointerX - displayedX) * blend;
+        displayedY += (pointerY - displayedY) * blend;
         const settled =
           Math.abs(pointerX - displayedX) + Math.abs(pointerY - displayedY) <
           0.001;
         if (settled) {
           displayedX = pointerX;
           displayedY = pointerY;
+          lastPaint = null;
         }
         target.style.setProperty("--pointer-x", displayedX.toFixed(3));
         target.style.setProperty("--pointer-y", displayedY.toFixed(3));
@@ -86,6 +94,7 @@ export function useStoreMotion(
         if (target && target !== next) {
           target.style.setProperty("--pointer-x", "0");
           target.style.setProperty("--pointer-y", "0");
+          lastPaint = null;
           displayedX = 0;
           displayedY = 0;
         }
@@ -116,6 +125,7 @@ export function useStoreMotion(
           target.style.setProperty("--pointer-y", "0");
         }
         target = null;
+        lastPaint = null;
         pointerX = pointerY = displayedX = displayedY = 0;
       };
       const visibility = () => {
@@ -142,33 +152,22 @@ export function useStoreMotion(
           const ownedTriggers = new Map<Element, { kill(): void }>();
           context = gsap.context(() => {
             for (const chapter of chapters) {
-              ScrollTrigger.create({
-                trigger: chapter,
-                start: "top bottom",
-                end: "bottom top",
-                onUpdate: (self) =>
-                  chapter.style.setProperty(
-                    "--chapter-progress",
-                    self.progress.toFixed(4),
-                  ),
-              });
-              const ambience = chapter.querySelector(".cinema-chapter-halo");
-              if (ambience)
-                gsap.fromTo(
-                  ambience,
-                  { scale: 0.8, opacity: 0.35 },
-                  {
-                    scale: 1.15,
-                    opacity: 0.8,
-                    ease: "none",
-                    scrollTrigger: {
-                      trigger: chapter,
-                      start: "top bottom",
-                      end: "bottom top",
-                      scrub: 0.8,
-                    },
+              // Ease the decorative layers together, including Tapli Pay,
+              // without changing native scrolling or moving the text.
+              gsap.fromTo(
+                chapter,
+                { "--chapter-progress": 0 },
+                {
+                  "--chapter-progress": 1,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: chapter,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 0.36,
                   },
-                );
+                },
+              );
             }
           }, scene!);
           const register = () => {
@@ -259,14 +258,21 @@ export function useStoreMotion(
           };
           register();
           observer = new MutationObserver((records) => {
-            if (
-              records.some(
-                (record) =>
-                  record.addedNodes.length > 0 ||
-                  record.removedNodes.length > 0,
-              )
-            )
+            if (refreshFrame) return;
+            // A 3D canvas is absolutely positioned. Mounting it does not
+            // invalidate layout or warrant a full scroll trigger refresh.
+            const layoutChanged = records.some(({ addedNodes, removedNodes }) =>
+              [...addedNodes, ...removedNodes].some(
+                (node) =>
+                  node instanceof Element &&
+                  !(node instanceof HTMLCanvasElement),
+              ),
+            );
+            if (!layoutChanged) return;
+            refreshFrame = requestAnimationFrame(() => {
+              refreshFrame = 0;
               register();
+            });
           });
           observer.observe(scene!, { childList: true, subtree: true });
         })
@@ -276,6 +282,7 @@ export function useStoreMotion(
         });
       dispose = () => {
         observer?.disconnect();
+        cancelAnimationFrame(refreshFrame);
         context?.revert();
         resetPointer();
         for (const [image, trigger] of imageTriggers) {

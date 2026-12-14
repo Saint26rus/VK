@@ -1,4 +1,30 @@
 import { expect, test } from "@playwright/test";
+import { CameraAxis, frameSeconds } from "../src/lib/cinematic-motion";
+
+test("camera follows swipes consistently across frame rates without a resume jump", () => {
+  const follow = (hz: number) => {
+    const axis = new CameraAxis();
+    let position = 0;
+    for (let frame = 1; frame <= hz / 6; frame++) {
+      const dt = frameSeconds(((frame - 1) * 1000) / hz, (frame * 1000) / hz);
+      const next = axis.follow(1, dt, 10);
+      expect(next).toBeGreaterThan(position);
+      expect(next).toBeLessThan(1);
+      position = next;
+    }
+    expect(axis.follow(-1, frameSeconds(null, 9000), 10)).toBeCloseTo(
+      position,
+      10,
+    );
+    // Momentum continues briefly after a swipe reverses.
+    expect(axis.follow(-1, 1 / 120, 10)).toBeGreaterThan(position);
+    return position;
+  };
+  expect(follow(30)).toBeCloseTo(follow(60), 10);
+  expect(follow(60)).toBeCloseTo(follow(120), 10);
+  expect(frameSeconds(400, 395)).toBe(0);
+  expect(frameSeconds(100, 5200)).toBeCloseTo(1 / 24);
+});
 
 test("the fallback artwork moves only while visible and follows the motion setting", async ({
   page,

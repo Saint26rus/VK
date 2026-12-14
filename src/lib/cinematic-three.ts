@@ -6,6 +6,7 @@ import {
   handsetFinish,
   enamel,
 } from "./cinematic-studio";
+import { CameraAxis, frameSeconds } from "./cinematic-motion";
 import { addStudioFloor } from "./cinematic-floor";
 import {
   cinematicAppIcons,
@@ -249,19 +250,27 @@ export function mountCinematicScene(
     const updateFloor = addStudioFloor(scene, stage, variant, clock);
     let disposed = false,
       lost = false,
-      frame = 0,
-      previousTime = 0;
-    let visible = true,
-      width = 1,
-      height = 1,
-      progress = 0;
+      warmed = false,
+      frame = 0;
+    let visible = false,
+      width = 0,
+      height = 0,
+      pixelRatio = 0,
+      narrowLayout = false;
+    const backdrop = !!host.closest(".cinema-route-backdrop");
+    const chapter = host.closest<HTMLElement>("[data-cinema-chapter]") ?? host;
+    let progress = 0,
+      scrollDirty = true;
+    const markScroll = () => {
+      scrollDirty = true;
+    };
+    const horizontal = new CameraAxis();
+    const vertical = new CameraAxis();
+    const depth = new CameraAxis();
     let pointerX = 0,
       pointerY = 0,
-      smoothX = 0,
-      smoothY = 0,
-      smoothProgress = 0,
-      animationTime = 0,
-      previousComposition = 0;
+      animationTime = 0;
+    let previousFrame: number | null = null;
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointerQuery = window.matchMedia(
       "(hover: hover) and (pointer: fine)",
@@ -463,11 +472,9 @@ export function mountCinematicScene(
     }
 
     function sceneProgress() {
-      if (paused()) {
-        progress = 0;
-        return;
-      }
-      if (host.closest(".cinema-route-backdrop")) {
+      if (!scrollDirty) return;
+      scrollDirty = false;
+      if (backdrop) {
         progress = Math.min(
           1,
           window.scrollY /
@@ -477,8 +484,6 @@ export function mountCinematicScene(
             ),
         );
       } else {
-        const chapter =
-          host.closest<HTMLElement>("[data-cinema-chapter]") ?? host;
         const bounds = chapter.getBoundingClientRect();
         progress = THREE.MathUtils.clamp(
           (window.innerHeight * 0.45 - bounds.top) /
@@ -489,22 +494,14 @@ export function mountCinematicScene(
       }
     }
 
-    function compose(time: number, still: boolean) {
-      if (!still || !announced) {
-        // Advance only while visible/active. Returning to the page never jumps
-        // to an unrelated wall-clock phase; pause also keeps the current pose.
-        const delta = previousComposition
-          ? Math.min((time - previousComposition) / 1000, 0.065)
-          : 1 / 60;
-        previousComposition = time;
-        if (!still) animationTime += delta;
+    function compose(delta: number) {
+      // Resize and pause can redraw the current pose without changing the clock.
+      if (delta > 0 || !announced) {
+        animationTime += delta;
         const t = animationTime;
-
-        const ease = 1 - Math.exp(-delta * 5.5);
-        smoothX += ((still ? 0 : pointerX) - smoothX) * ease;
-        smoothY += ((still ? 0 : pointerY) - smoothY) * ease;
-        smoothProgress += ((still ? 0 : progress) - smoothProgress) * ease;
-        const p = still ? 0 : smoothProgress;
+        const smoothX = horizontal.follow(pointerX, delta, 13);
+        const smoothY = vertical.follow(pointerY, delta, 13);
+        const p = depth.follow(progress, delta, 10);
         // Orbit the two bodies around a common focus, with separate pivots.
         // Tight yaw limits keep the glossy front glass clear of the rear lenses.
         const { sin, cos } = Math;
@@ -631,56 +628,69 @@ export function mountCinematicScene(
       }
     }
 
-    function renderStatic() {
-      if (disposed || lost || width < 2 || height < 2) return;
-      compose(performance.now(), paused());
-    }
-
     function tick(time: number) {
       frame = 0;
       if (disposed || lost || !visible || document.hidden || paused()) return;
-      const interval = mobileQuery.matches ? 1000 / 30 : 1000 / 60;
-      if (time - previousTime >= interval - 0.8) {
-        previousTime = time;
-        compose(time, false);
+      sceneProgress();
+      const elapsed = frameSeconds(previousFrame, time);
+      previousFrame = time;
+      compose(elapsed);
+      if (!lost) frame = requestAnimationFrame(tick);
+    }
+
+    function activity() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      previousFrame = null;
+      scrollDirty = true;
+      if (!visible || document.hidden || paused()) pointerX = pointerY = 0;
+      if (
+        !warmed ||
+        disposed ||
+        lost ||
+        !visible ||
+        document.hidden ||
+        width < 2 ||
+        height < 2
+      )
+        return;
+      if (paused()) {
+        compose(0);
+        return;
       }
       frame = requestAnimationFrame(tick);
     }
 
-    function activity() {
-      if (frame) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-      }
-      previousComposition = 0;
-      sceneProgress();
-      if (!visible || document.hidden) {
-        pointerX = pointerY = 0;
-        return;
-      }
-      if (paused()) {
-        // Keep the eased pose when pausing. On resume the pointer influence
-        // decays from that pose rather than snapping to an immediate zero.
-        pointerX = pointerY = 0;
-        renderStatic();
-      } else if (!disposed && !lost && visible && !document.hidden) {
-        previousTime = 0;
-        frame = requestAnimationFrame(tick);
-      }
-    }
-
     function resize() {
       const rect = host.getBoundingClientRect();
+      const narrow = mobileQuery.matches;
+      // Bound the fragment workload on large and high-DPI screens. Preserve
+      // the full-resolution screen texture and prioritize the main product.
+      const area = rect.width * rect.height;
+      const budget = backdrop ? 600_000 : 1_300_000;
+      const ratio = Math.min(
+        window.devicePixelRatio || 1,
+        narrow ? 2 : 1.75,
+        Math.sqrt(budget / Math.max(1, area)),
+      );
+      if (
+        width === rect.width &&
+        height === rect.height &&
+        ratio === pixelRatio &&
+        narrowLayout === narrow
+      )
+        return;
       width = rect.width;
       height = rect.height;
-      if (width < 2 || height < 2) return;
-      renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, mobileQuery.matches ? 2 : 1.75),
-      );
-      renderer.setSize(width, height, false);
+      pixelRatio = ratio;
+      narrowLayout = narrow;
+      if (width < 2 || height < 2) {
+        activity();
+        return;
+      }
+      renderer.setDrawingBufferSize(width, height, ratio);
       camera.aspect = width / height;
       // Allow for the moving top corners and the depth of the orbit.
-      const narrow = mobileQuery.matches;
       const span =
         variant === "phone"
           ? narrow
@@ -698,8 +708,11 @@ export function mountCinematicScene(
         span / camera.aspect,
       );
       camera.updateProjectionMatrix();
-      sceneProgress();
-      renderStatic();
+      scrollDirty = true;
+      if (warmed && visible && !document.hidden && !lost && !disposed) {
+        if (frame) compose(0);
+        else activity();
+      }
     }
 
     function pointer(event: PointerEvent) {
@@ -717,7 +730,7 @@ export function mountCinematicScene(
           event.clientY > rect.bottom ||
           event.clientX < rect.left ||
           event.clientX > rect.right ||
-          host.closest(".cinema-route-backdrop")
+          backdrop
         )
           return;
       }
@@ -748,7 +761,7 @@ export function mountCinematicScene(
     canvas.addEventListener("webglcontextlost", contextLost);
     const observer = new IntersectionObserver(
       (entries) => {
-        visible = entries[0]?.isIntersecting ?? false;
+        visible = entries[entries.length - 1]?.isIntersecting ?? false;
         activity();
       },
       { threshold: 0 },
@@ -756,7 +769,7 @@ export function mountCinematicScene(
     observer.observe(host);
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(host);
-    window.addEventListener("scroll", sceneProgress, { passive: true });
+    window.addEventListener("scroll", markScroll, { passive: true });
     window.addEventListener("pointermove", pointer, { passive: true });
     window.addEventListener("pointerleave", leave);
     window.addEventListener("pointerdown", pointer, { passive: true });
@@ -774,7 +787,7 @@ export function mountCinematicScene(
       observer.disconnect();
       resizeObserver.disconnect();
       canvas.removeEventListener("webglcontextlost", contextLost);
-      window.removeEventListener("scroll", sceneProgress);
+      window.removeEventListener("scroll", markScroll);
       window.removeEventListener("pointermove", pointer);
       window.removeEventListener("pointerleave", leave);
       window.removeEventListener("pointerdown", pointer);
@@ -806,7 +819,20 @@ export function mountCinematicScene(
     };
     emergencyCleanup = release;
     resize();
-    if (!paused()) activity();
+    // Compile while the chapter approaches the viewport. Keep the existing
+    // poster until the first presented frame, including on slow mobile GPUs.
+    void renderer
+      .compileAsync(scene, camera)
+      .then(() => {
+        if (disposed || lost) return;
+        warmed = true;
+        activity();
+      })
+      .catch(() => {
+        if (disposed || lost) return;
+        lost = true;
+        events.fallback();
+      });
     return release;
   } catch {
     emergencyCleanup();
