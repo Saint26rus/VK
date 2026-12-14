@@ -638,7 +638,11 @@ export function mountCinematicScene(
       if (disposed || lost || !visible || document.hidden || paused()) return;
       sceneProgress();
       const elapsed = frameSeconds(previousFrame, time);
-      if (mobileQuery.matches && previousFrame !== null && qualityScale > 0.65) {
+      if (
+        mobileQuery.matches &&
+        previousFrame !== null &&
+        qualityScale > 0.65
+      ) {
         const interval = time - previousFrame;
         // Ignore a resumed tab or a debugger pause, not ordinary slow frames.
         if (interval > 0 && interval < 250) {
