@@ -177,3 +177,44 @@ test("functional tabs retain a moving decorative scene and respect system reduce
     page.locator(".cinema-route-backdrop .cinematic-scene-light"),
   ).toHaveCSS("animation-name", "none");
 });
+
+test("the three studio backgrounds follow visibility and motion preferences", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const lights = page.locator(".cinema-lights");
+  await expect(lights).toHaveCount(3);
+  const intro = lights.first().locator(".cinema-ribbon");
+  await expect(intro).toHaveCSS("animation-play-state", "running");
+  const orbit = page.locator("#cinema-discover .cinema-orbits");
+  await orbit.evaluate((el) =>
+    el
+      .closest("section")!
+      .scrollIntoView({ behavior: "instant", block: "start" }),
+  );
+  await expect(orbit).toHaveCSS("animation-play-state", "running");
+  await expect(orbit).toHaveCSS("pointer-events", "none");
+  await page
+    .locator('[data-cinema-chapter="install"]')
+    .scrollIntoViewIfNeeded();
+  await expect(intro).toHaveCSS("animation-play-state", "paused");
+  await page
+    .getByRole("button", { name: "Остановить анимацию", exact: true })
+    .click();
+  await expect(orbit).toHaveCSS("animation-play-state", "paused");
+  await page
+    .getByRole("button", { name: "Включить анимацию", exact: true })
+    .click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect
+    .poll(() =>
+      lights.evaluateAll((nodes) =>
+        nodes.reduce(
+          (count, n) => count + n.getAnimations({ subtree: true }).length,
+          0,
+        ),
+      ),
+    )
+    .toBe(0);
+});

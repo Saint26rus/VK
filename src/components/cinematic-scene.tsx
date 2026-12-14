@@ -6,6 +6,7 @@ import {
   cinematicPhonePoster,
   cinematicPhotoPosters,
 } from "@/lib/cinematic-assets";
+import { CinematicLightField } from "./cinematic-light-field";
 import "./cinematic-scene.css";
 
 export type CinematicSceneVariant = "phone" | "orbit" | "installer";
@@ -94,6 +95,7 @@ export default function CinematicScene({
       aria-hidden="true"
     >
       <div className="cinematic-scene-light" />
+      {studio && <CinematicLightField variant={variant} />}
       <div className="cinematic-scene-poster">
         {studio ? (
           <div className="cinematic-poster-phone-wrap cinematic-poster-photo-wrap">
