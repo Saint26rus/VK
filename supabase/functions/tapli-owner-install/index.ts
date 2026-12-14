@@ -123,7 +123,26 @@ Deno.serve(async (req) => {
       return new Response(null,{status:416,headers});
     }
     if (approvedPath) {
-      return (await checkedPackageResponse(storage,source.byte_size,range,headers)) ?? denied();
+      const expected = range === undefined
+        ? {start: 0, end: source.byte_size - 1}
+        : parsePackageRange(range, source.byte_size);
+      const length = expected ? expected.end - expected.start + 1 : 0;
+      const upstreamLength = storage.headers.get("content-length");
+      const encoding = storage.headers.get("content-encoding");
+      const rangeHeader = storage.headers.get("content-range");
+      const rangeMatches = range === undefined ? rangeHeader === null
+        : !!expected && rangeHeader === `bytes ${expected.start}-${expected.end}/${source.byte_size}`;
+      const diagnostic = [
+        storage.body ? "BODY_PRESENT" : "BODY_MISSING",
+        storage.status === (range === undefined ? 200 : 206) ? "STATUS_MATCH" : "STATUS_MISMATCH_" + storage.status,
+        upstreamLength === null ? "LENGTH_MISSING" : upstreamLength === String(length) ? "LENGTH_MATCH" : "LENGTH_MISMATCH",
+        encoding === null || encoding === "identity" ? "ENCODING_OK" : "ENCODING_MISMATCH",
+        rangeMatches ? "RANGE_MATCH" : "RANGE_MISMATCH"
+      ].join(":");
+      const response = await checkedPackageResponse(storage,source.byte_size,range,headers);
+      if (!response) note("PACKAGE_STREAM_REJECTED:" + diagnostic);
+      else note("PACKAGE_STREAM_ACCEPTED");
+      return response ?? denied();
     }
     if (!range) {
       note("PACKAGE_FULL_VERIFY_START");
