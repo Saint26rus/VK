@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="305 190 640 640" fill="none">
+  <title>Tapli Pay</title>
+  <defs>
+    <linearGradient id="glass" x1="385" x2="798" y1="201" y2="835" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#840d2b"/><stop offset=".23" stop-color="#2a000e"/>
+      <stop offset=".53" stop-color="#0b0005"/><stop offset=".8" stop-color="#190009"/>
+      <stop offset="1" stop-color="#9f0025"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0" cy="0" r="1" gradientTransform="translate(356 244) rotate(44) scale(437 191)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff4968"/><stop offset=".44" stop-color="#cf093b" stop-opacity=".29"/><stop offset="1" stop-color="#e4094b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="366" x2="890" y1="215" y2="803" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff5ec"/><stop offset=".06" stop-color="#ff6586"/>
+      <stop offset=".23" stop-color="#b40436"/><stop offset=".58" stop-color="#2d0011"/>
+      <stop offset=".81" stop-color="#560619"/><stop offset=".94" stop-color="#ff3d61"/><stop offset="1" stop-color="#ffcac3"/>
+    </linearGradient>
+    <radialGradient id="fold" cx=".9" cy="1" r=".92">
+      <stop stop-color="#ff7280"/><stop offset=".12" stop-color="#da052d"/><stop offset=".53" stop-color="#740019"/><stop offset="1" stop-color="#30000e"/>
+    </radialGradient>
+    <linearGradient id="silk" x1="424" x2="546" y1="807" y2="609" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#210008"/><stop offset=".68" stop-color="#31000f"/><stop offset="1" stop-color="#b60024"/>
+    </linearGradient>
+    <linearGradient id="stem" x1="478" x2="596" y1="468" y2="594" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ab8084"/><stop offset=".2" stop-color="#f8e6e8"/>
+      <stop offset=".5" stop-color="#fffaf9"/><stop offset="1" stop-color="#efd6da"/>
+    </linearGradient>
+    <linearGradient id="top" x1="554" x2="554" y1="350" y2="433" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#fffafa"/>
+    </linearGradient>
+    <linearGradient id="signal" x1="725" x2="860" y1="553" y2="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#74081c"/><stop offset=".45" stop-color="#bc0029"/><stop offset="1" stop-color="#ff0737"/>
+    </linearGradient>
+    <rect id="case" x="308" y="198" width="634" height="625" rx="173"/>
+    <clipPath id="inside"><use href="#case"/></clipPath>
+    <filter id="blur" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <g clip-path="url(#inside)">
+    <use href="#case" fill="url(#glass)"/>
+    <use href="#case" fill="url(#shine)"/>
+    <path d="M296 587C520 716 840 807 903 763L867 847H296Z" fill="url(#fold)"/>
+    <path d="M300 590Q566 713 711 844H300Z" fill="url(#silk)"/>
+    <path d="M300 590Q566 713 711 844" stroke="#ef002d" stroke-width="9" filter="url(#blur)"/>
+    <path d="M300 590Q566 713 711 844" stroke="url(#edge)" stroke-width="2.4"/>
+    <use href="#case" stroke="url(#edge)" stroke-width="19" filter="url(#blur)" opacity=".74"/>
+    <use href="#case" stroke="url(#edge)" stroke-width="6"/>
+    <path d="M458 656l47-179q12-47 61-47h53l-60 226Z" fill="url(#stem)"/>
+    <path d="M399 430l22-44q18-36 61-36h261l-22 43q-19 37-62 37Z" fill="url(#top)"/>
+    <path stroke="url(#signal)" stroke-linecap="round" stroke-width="31" d="M727 469q30 42 0 94m50-131q53 76 0 164m49-202q79 113 0 234"/>
+  </g>
+</svg>

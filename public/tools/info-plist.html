@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Получить Info.plist — Тапли</title>
+    <link rel="stylesheet" href="/tools/info-plist.css" />
+    <script type="module" src="/tools/info-plist-ui.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="Тапли — главная"
+        >tapli<span>.</span></a
+      ><span>Подготовка приложения</span>
+    </header>
+    <main>
+      <span class="eyebrow">ДАННЫЕ ДЛЯ МАНИФЕСТА</span>
+      <h1>Нужный файл —<br />из вашего IPA.</h1>
+      <p class="lead">
+        Выберите приложения, и страница извлечёт их оригинальные
+        <strong>Info.plist</strong>. Их небольшой архив можно добавить в папку
+        Tapli на Google Drive.
+      </p>
+      <section class="panel" aria-labelledby="direct-title">
+        <h2 id="direct-title">Можно без отдельного Info.plist</h2>
+        <p>
+          Обработайте исходные IPA из папки Drive и получите один отчёт для
+          манифестов.
+        </p>
+        <a class="button secondary" href="/tools/ipa-import.html"
+          >Добавить прямо из IPA →</a
+        >
+      </section>
+      <section class="panel" aria-labelledby="choose-title">
+        <h2 id="choose-title">Выберите IPA на устройстве</h2>
+        <p>
+          Если приложения пока только на Drive, сначала сохраните нужные IPA на
+          устройство. Можно выбрать несколько файлов сразу.
+        </p>
+        <label class="file-picker" for="ipa-files"
+          ><span class="file-symbol" aria-hidden="true">↗</span
+          ><strong>Выбрать IPA-файлы</strong
+          ><small>Нажмите, чтобы открыть «Файлы»</small
+          ><input
+            type="file"
+            id="ipa-files"
+            accept=".ipa,.zip"
+            multiple
+            aria-describedby="privacy selection"
+        /></label>
+        <p id="selection" class="selection" aria-live="polite">
+          Файлы ещё не выбраны
+        </p>
+        <div class="actions">
+          <button id="extract" class="primary" disabled>
+            Извлечь Info.plist</button
+          ><button id="reset" class="secondary" disabled>Очистить</button>
+        </div>
+        <p id="privacy" class="privacy">
+          <span aria-hidden="true">✓</span> IPA обрабатываются на вашем
+          устройстве и не отправляются на сервер. Считываются только разделы
+          архива, нужные для Info.plist.
+        </p>
+      </section>
+      <section id="output" class="panel" hidden aria-labelledby="result-title">
+        <div class="result-heading">
+          <h2 id="result-title">Полученные файлы</h2>
+          <span id="progress" role="status" aria-live="polite"></span>
+        </div>
+        <ul id="results" aria-label="Результаты извлечения"></ul>
+        <a
+          id="download-all"
+          class="button primary"
+          download="tapli-info-plist.zip"
+          hidden
+          >Скачать все Info.plist архивом</a
+        >
+        <p id="next-step" class="next-step" hidden>
+          Добавьте скачанный ZIP в папку Tapli на Google Drive и напишите в
+          беседе, что файлы готовы. Полные IPA повторно загружать не нужно.
+        </p>
+      </section>
+      <p class="note">
+        Полученные файлы содержат исходные данные приложений для манифестов.
+        Готовность установки и действительность подписи проверяются отдельно.
+      </p>
+      <a class="back" href="/catalog">← Вернуться в каталог</a>
+      <noscript>Для извлечения файлов включите JavaScript в браузере.</noscript>
+    </main>
+    <footer>Тапли · Нужные приложения — под рукой</footer>
+  </body>
+</html>

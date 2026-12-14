@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Добавить приложения из IPA — Тапли</title>
+    <link rel="stylesheet" href="/tools/info-plist.css" />
+    <link rel="stylesheet" href="/tools/ipa-import.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="Тапли — главная"
+        >tapli<span>.</span></a
+      >
+      <span>Для владельца магазина</span>
+    </header>
+    <main>
+      <span class="eyebrow">ПОДГОТОВКА ПРИЛОЖЕНИЙ</span>
+      <h1>Из IPA —<br />сразу к манифесту.</h1>
+      <p class="lead">
+        Не нужно искать и загружать Info.plist отдельно. Обработка прочитает
+        нужные данные внутри ваших IPA на Google Drive и соберёт один небольшой
+        отчёт.
+      </p>
+      <section class="panel" aria-labelledby="drive-title">
+        <div class="import-badge" aria-hidden="true">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M14 3h7v7M21 3l-9 9M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"
+            />
+          </svg>
+        </div>
+        <h2 id="drive-title">Коллекция за один запуск</h2>
+        <p>
+          Подходит и для крупных приложений. Откройте блокнот в Google Colab,
+          подключите свой Drive и запустите ячейки сверху вниз. По умолчанию
+          выбраны корень диска и папка Tapli.
+        </p>
+        <a
+          class="button primary"
+          id="open-colab"
+          href="https://colab.research.google.com/github/Saint26rus/VK/blob/codex/applo-store/tools/tapli-ipa-import.ipynb"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Открыть обработку Drive
+          <svg
+            aria-hidden="true"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M7 17 17 7M7 7h10v10" /></svg
+        ></a>
+        <p class="privacy">
+          <span aria-hidden="true">✓</span> Скрипт читает IPA в выбранных
+          папках, не изменяет их и не публикует ссылки на приложения.
+        </p>
+      </section>
+      <section class="panel" aria-labelledby="steps-title">
+        <h2 id="steps-title">Три простых шага</h2>
+        <ol class="import-steps">
+          <li>
+            <strong>Подключите Google Drive</strong>
+            <p>В Colab выберите аккаунт, в котором находятся ваши IPA.</p>
+          </li>
+          <li>
+            <strong>Проверьте папки и запустите обработку</strong>
+            <p>
+              Блокнот прочитает IPA из корня диска и папки Tapli. Список папок
+              можно изменить. Отдельные Info.plist сохранять не нужно.
+            </p>
+          </li>
+          <li>
+            <strong>Сохраните отчёт</strong>
+            <p>
+              Добавьте файл <code>tapli-ipa-metadata.json</code> в папку Tapli
+              на Drive и сообщите, что он готов. По нему можно заполнить
+              оставшиеся манифесты.
+            </p>
+          </li>
+        </ol>
+      </section>
+      <p class="note">
+        Это подготовка данных для установки. Обработка не подписывает приложения
+        и не проверяет их запуск на iPhone. Разрешение на доступ к Drive
+        запрашивает Google Colab; на сайт магазина IPA не отправляются.
+      </p>
+      <p class="note">
+        Если удобнее работать на компьютере без Colab, в
+        <a
+          href="https://github.com/Saint26rus/VK/blob/codex/applo-store/docs/ipa-direct-import.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          >инструкции</a
+        >
+        есть локальный способ обработки.
+      </p>
+      <a class="back" href="/catalog">← Вернуться в каталог</a>
+    </main>
+    <footer>Тапли · Нужные приложения — под рукой</footer>
+  </body>
+</html>
