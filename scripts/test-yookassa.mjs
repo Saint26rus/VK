@@ -8,11 +8,11 @@ const refundId = "216749f7-0016-50be-b000-078d43a63ae4";
 const idempotencyKey = "fixture-stable-order-command-1";
 const order = {
   orderId,
-  amountMinor: 44800,
+  amountMinor: 49800,
   customerEmail: "buyer@example.com",
   items: [
-    { description: "Услуга установки MAX", amountMinor: 14900 },
-    { description: "Услуга установки VK", amountMinor: 29900 },
+    { description: "Услуга установки Snapchat", amountMinor: 19900 },
+    { description: "Услуга установки ВКонтакте", amountMinor: 29900 },
   ],
 };
 const binding = { orderId, amountMinor: order.amountMinor, paymentId };
@@ -32,7 +32,7 @@ const payment = (changes = {}) => ({
   id: paymentId,
   status: "pending",
   paid: false,
-  amount: { value: "448.00", currency: "RUB" },
+  amount: { value: "498.00", currency: "RUB" },
   metadata: { tapli_order_id: orderId },
   recipient: { account_id: settings.shopId },
   test: true,
@@ -81,7 +81,7 @@ assert.equal("paid" in created, false);
 assert.equal(calls[0].url, "https://api.yookassa.ru/v3/payments");
 assert.equal(calls[0].init.headers["Idempotence-Key"], idempotencyKey);
 const command = JSON.parse(calls[0].init.body);
-assert.equal(command.amount.value, "448.00");
+assert.equal(command.amount.value, "498.00");
 assert.equal(
   command.confirmation.return_url,
   "https://tapli.example/account?payment=return",
@@ -98,8 +98,8 @@ checks++;
 for (const changed of [
   { id: refundId },
   { amount: { value: "0.01", currency: "RUB" } },
-  { amount: { value: "448.00", currency: "USD" } },
-  { amount: { value: 448, currency: "RUB" } },
+  { amount: { value: "498.00", currency: "USD" } },
+  { amount: { value: 498, currency: "RUB" } },
   { metadata: { tapli_order_id: refundId } },
   { recipient: { account_id: "999999" } },
   { test: false },
@@ -127,7 +127,7 @@ const beforeInvalid = calls.length;
 for (const input of [
   { ...order, amountMinor: 1.5 },
   { ...order, amountMinor: 0 },
-  { ...order, amountMinor: 44801 },
+  { ...order, amountMinor: 49801 },
   { ...order, orderId: "client-order" },
   { ...order, customerEmail: "missing-at" },
   { ...order, items: [] },
@@ -197,14 +197,14 @@ await rejects(
 );
 assert.equal(calls.length, beforeEvent);
 
-const refundMinor = 14900;
+const refundMinor = 19900;
 response = (url) =>
   url.includes("/refunds")
     ? Response.json({
         id: refundId,
         payment_id: paymentId,
         status: "succeeded",
-        amount: { value: "149.00", currency: "RUB" },
+        amount: { value: "199.00", currency: "RUB" },
       })
     : Response.json(payment({ status: "succeeded", paid: true }));
 const refund = await provider.createRefund(
@@ -241,7 +241,7 @@ response = (url) =>
         id: refundId,
         payment_id: refundId,
         status: "succeeded",
-        amount: { value: "149.00", currency: "RUB" },
+        amount: { value: "199.00", currency: "RUB" },
       })
     : Response.json(payment({ status: "succeeded", paid: true }));
 await rejects(() => provider.getRefund(binding, refundId, refundMinor));
@@ -284,7 +284,7 @@ assert.equal(
   npdBody.confirmation.return_url,
   settings.publicOrigin + "/checkout?order=" + orderId,
 );
-assert.equal(npdBody.amount.value, "448.00");
+assert.equal(npdBody.amount.value, "498.00");
 assert.deepEqual(npdBody.metadata, command.metadata);
 await npd.createPayment(order, idempotencyKey);
 assert.equal(npdCalls[0].init.body, npdCalls[1].init.body);
@@ -336,7 +336,7 @@ const liveCaptured = (refunded_amount) =>
 for (const refunded of [
   null,
   { value: "-1.00", currency: "RUB" },
-  { value: "448.01", currency: "RUB" },
+  { value: "498.01", currency: "RUB" },
   { value: "1.001", currency: "RUB" },
   { value: "1.00", currency: "USD" },
   { value: 1, currency: "RUB" },
@@ -348,8 +348,8 @@ for (const refunded of [
 for (const [value, expected] of [
   ["0.00", 0],
   ["0.01", 1],
-  ["149.00", 14900],
-  ["448.00", 44800],
+  ["199.00", 19900],
+  ["498.00", 49800],
 ]) {
   response = () => Response.json(liveCaptured({ value, currency: "RUB" }));
   const { current } = await npd.verifyNotification(
@@ -373,10 +373,10 @@ response = (url) =>
     ? Response.json({
         id: refundId,
         payment_id: paymentId,
-        amount: { value: "149.00", currency: "RUB" },
+        amount: { value: "199.00", currency: "RUB" },
         status: "succeeded",
       })
-    : Response.json(liveCaptured({ value: "149.00", currency: "RUB" }));
+    : Response.json(liveCaptured({ value: "199.00", currency: "RUB" }));
 assert.equal(
   (await npd.getRefund(binding, refundId, refundMinor)).status,
   "succeeded",

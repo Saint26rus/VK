@@ -42,7 +42,7 @@ const settings = {
 };
 const cart = {
   appIds: ["max"],
-  totalMinor: 14900,
+  totalMinor: 29900,
   idempotencyKey: commandKey,
   termsVersion: LEGAL_VERSION,
 };
@@ -54,8 +54,8 @@ const create = { action: "create", cart, origin: renderOrigin };
 const sale = {
   orderId,
   paymentId,
-  amountMinor: 14900,
-  items: [{ description: "Услуга установки MAX", amountMinor: 14900 }],
+  amountMinor: 29900,
+  items: [{ description: "Услуга установки MAX", amountMinor: 29900 }],
   status: "pending_payment",
 };
 const payment = {
@@ -65,7 +65,7 @@ const payment = {
   test: false,
   metadata: { tapli_order_id: orderId },
   recipient: { account_id: shop },
-  amount: { value: "149.00", currency: "RUB" },
+  amount: { value: "299.00", currency: "RUB" },
   confirmation: { type: "redirect", confirmation_url: confirmationUrl },
 };
 const succeeded = { status: "succeeded", paid: true };
@@ -367,7 +367,7 @@ test("invalid carts, changed reservations or inaccessible IPA revisions cannot s
   assert.equal(invalid.http, 400);
   for (const changes of [
     { unavailable: true },
-    { reserve: { amountMinor: 14899 } },
+    { reserve: { amountMinor: 29899 } },
     { reserve: { configHash: "other" } },
     { failedRange: true },
   ]) {

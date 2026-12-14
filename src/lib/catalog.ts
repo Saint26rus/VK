@@ -77,8 +77,11 @@ export interface CatalogApp {
   installationStatus?: "preparing";
   artworkTile?: number;
 }
-// Launch prices cover the installation/help service, not subscriptions or premium features.
-// Draft prices are for the installation/help service, not app licenses or subscriptions.
+
+// One-time installation and support, in RUB. Popularity is an editorial
+// selection based on the home page and featured apps, not sales statistics.
+const installationPrice = { popular: 299, standard: 199 } as const;
+
 // Bundle metadata is synchronized from the private inventory; installation verification is separate.
 export const apps: CatalogApp[] = [
   {
@@ -88,7 +91,7 @@ export const apps: CatalogApp[] = [
     tagline: "Письма и вложения под рукой",
     description: "Почта, поиск писем и работа с вложениями в одном приложении.",
     color: "#1768d6",
-    price: 149,
+    price: installationPrice.popular,
     mark: "@",
     version: "15.92.0",
     minimumIos: "16.0",
@@ -104,7 +107,7 @@ export const apps: CatalogApp[] = [
     description:
       "Сборка из коллекции с названием «Финансы Онлайн». Возможности и совместимость уточняются перед установкой.",
     color: "#229965",
-    price: 299,
+    price: installationPrice.popular,
     mark: "СФ",
     version: "17.0.0",
     minimumIos: "15.0",
@@ -120,7 +123,7 @@ export const apps: CatalogApp[] = [
     description:
       "Отдельная сборка из коллекции с названием «Активы Онлайн». Возможности и совместимость уточняются перед установкой.",
     color: "#168c73",
-    price: 299,
+    price: installationPrice.popular,
     mark: "СА",
     version: "16.13.0",
     minimumIos: "15.0",
@@ -136,7 +139,7 @@ export const apps: CatalogApp[] = [
     description:
       "Просмотр коротких роликов, поиск авторов и создание собственных видео.",
     color: "#282b3c",
-    price: 249,
+    price: installationPrice.popular,
     mark: "TT",
     version: "48.1.0",
     minimumIos: "15.0",
@@ -151,7 +154,7 @@ export const apps: CatalogApp[] = [
     tagline: "Сообщения и звонки в одном месте",
     description: "Переписка, общение в группах и звонки знакомым.",
     color: "#7056d9",
-    price: 149,
+    price: installationPrice.popular,
     mark: "M",
     version: "26.17.3",
     minimumIos: "15.5",
@@ -167,7 +170,7 @@ export const apps: CatalogApp[] = [
     description:
       "Сборка из коллекции с названием «Яндекс Банк» внутри IPA. Доступность платежей и финансовых сервисов определяется самим приложением.",
     color: "#af852c",
-    price: 199,
+    price: installationPrice.popular,
     mark: "ЯП",
     version: "0.234.4",
     minimumIos: "15.0",
@@ -183,7 +186,7 @@ export const apps: CatalogApp[] = [
     description:
       "Просмотр видеороликов, поиск каналов и знакомство с авторами.",
     color: "#286bd3",
-    price: 199,
+    price: installationPrice.popular,
     mark: "V▶",
     version: "8.183",
     minimumIos: "17.6",
@@ -199,7 +202,7 @@ export const apps: CatalogApp[] = [
     description:
       "Поиск музыки, плейлисты и рекомендации. Музыкальная подписка приобретается отдельно.",
     color: "#7957d1",
-    price: 199,
+    price: installationPrice.popular,
     mark: "V♫",
     version: "8.30.1",
     minimumIos: "16.6",
@@ -215,7 +218,7 @@ export const apps: CatalogApp[] = [
     description:
       "Отдельная сборка ВКонтакте под названием «Вкусняшка». Возможности и совместимость уточняются перед установкой.",
     color: "#376fd0",
-    price: 249,
+    price: installationPrice.standard,
     mark: "ВК+",
     version: "1.0.4",
     minimumIos: "17.6",
@@ -230,7 +233,7 @@ export const apps: CatalogApp[] = [
     tagline: "Друзья, сообщества и переписка",
     description: "Общение с друзьями, новости сообществ и просмотр публикаций.",
     color: "#2472d2",
-    price: 199,
+    price: installationPrice.popular,
     mark: "ВК",
     version: "8.183.1",
     minimumIos: "17.6",
@@ -246,7 +249,7 @@ export const apps: CatalogApp[] = [
     description:
       "Поиск товаров, услуг и предложений, переписка по объявлениям.",
     color: "#8151c9",
-    price: 199,
+    price: installationPrice.popular,
     mark: "Ав",
     version: "200.5",
     minimumIos: "15.2",
@@ -262,7 +265,7 @@ export const apps: CatalogApp[] = [
     description:
       "Сообщения и инструменты для общения с покупателями. Дополнительные платные услуги сервиса не включены.",
     color: "#267c69",
-    price: 249,
+    price: installationPrice.standard,
     mark: "WB",
     version: "26.47.74",
     minimumIos: "15.5",
@@ -277,7 +280,7 @@ export const apps: CatalogApp[] = [
     tagline: "Разговоры с близкими каждый день",
     description: "Личная переписка, групповые чаты и звонки знакомым.",
     color: "#248c59",
-    price: 199,
+    price: installationPrice.popular,
     mark: "WA",
     version: "26.47.74",
     minimumIos: "15.5",
@@ -292,7 +295,7 @@ export const apps: CatalogApp[] = [
     tagline: "Сообщения и общение с друзьями",
     description: "Переписка, звонки и общение в группах.",
     color: "#369d4c",
-    price: 199,
+    price: installationPrice.standard,
     mark: "WC",
     version: "8.0.81",
     minimumIos: "15.0",
@@ -308,7 +311,7 @@ export const apps: CatalogApp[] = [
     description:
       "Сообщения, звонки и групповые беседы. Дополнительные платные услуги сервиса не включены.",
     color: "#7b58bd",
-    price: 199,
+    price: installationPrice.standard,
     mark: "Vi",
     version: "29.8.0",
     minimumIos: "16.4",
@@ -324,7 +327,7 @@ export const apps: CatalogApp[] = [
     description:
       "Клиент для настройки сетевых подключений. Собственный сервер, конфигурация и доступ к сети приобретаются или настраиваются отдельно.",
     color: "#338da7",
-    price: 199,
+    price: installationPrice.standard,
     mark: "V2",
     version: "2.4.7",
     minimumIos: "16.0",
@@ -339,7 +342,7 @@ export const apps: CatalogApp[] = [
     tagline: "Истории и общение с друзьями",
     description: "Фото, короткие истории и сообщения для общения с друзьями.",
     color: "#ffdf00",
-    price: 199,
+    price: installationPrice.standard,
     mark: "SC",
     version: "14.35.0",
     minimumIos: "15.0",
@@ -353,7 +356,7 @@ export const apps: CatalogApp[] = [
     tagline: "Видео, каналы и прямые эфиры",
     description: "Поиск видеороликов, просмотр каналов и прямых трансляций.",
     color: "#182544",
-    price: 199,
+    price: installationPrice.popular,
     mark: "Ru",
     version: "46.6",
     minimumIos: "14.0",
@@ -367,7 +370,7 @@ export const apps: CatalogApp[] = [
     tagline: "Миры, игры и общение",
     description: "Игровые миры и совместные приключения с другими участниками.",
     color: "#343a49",
-    price: 249,
+    price: installationPrice.popular,
     mark: "R",
     version: "2.749.1425",
     minimumIos: "14.0",
@@ -383,7 +386,7 @@ export const apps: CatalogApp[] = [
     description:
       "Отдельная сборка PREMIER под названием ZooDelivery. Возможности и совместимость уточняются перед установкой.",
     color: "#a16514",
-    price: 249,
+    price: installationPrice.standard,
     mark: "PZ",
     version: "1.1.0",
     minimumIos: "16.0",
@@ -398,7 +401,7 @@ export const apps: CatalogApp[] = [
     description:
       "Просмотр каталога фильмов, сериалов и программ видеосервиса. Подписка сервиса приобретается отдельно.",
     color: "#9d6418",
-    price: 249,
+    price: installationPrice.standard,
     mark: "Pr",
     version: "2.34.0",
     minimumIos: "11.0",
@@ -413,7 +416,7 @@ export const apps: CatalogApp[] = [
     description:
       "Удалённое воспроизведение игр с совместимой консоли PlayStation на iPhone. Требуются консоль и подходящее подключение.",
     color: "#1763bd",
-    price: 249,
+    price: installationPrice.standard,
     mark: "PS",
     version: "9.5.1",
     minimumIos: "16.0",
@@ -428,7 +431,7 @@ export const apps: CatalogApp[] = [
     description:
       "Профиль, друзья, сообщения и возможности экосистемы PlayStation.",
     color: "#16489d",
-    price: 249,
+    price: installationPrice.standard,
     mark: "PS",
     version: "26.11.2",
     minimumIos: "15.1",
@@ -443,7 +446,7 @@ export const apps: CatalogApp[] = [
     description:
       "Каталог фильмов, сериалов и другого видеоконтента. Подписка и отдельные покупки контента не включены.",
     color: "#6a40c9",
-    price: 249,
+    price: installationPrice.standard,
     mark: "OK",
     version: "14.4.0",
     minimumIos: "16.0",
@@ -457,7 +460,7 @@ export const apps: CatalogApp[] = [
     tagline: "Плеер для вашего видео",
     description: "Видеоплеер для воспроизведения поддерживаемых медиафайлов.",
     color: "#1366bd",
-    price: 199,
+    price: installationPrice.standard,
     mark: "MX",
     version: "2.1.7",
     minimumIos: "15.0",
@@ -472,7 +475,7 @@ export const apps: CatalogApp[] = [
     description:
       "ИИ-помощник для работы с текстом, поиска идей и повседневных вопросов. Доступные функции зависят от аккаунта сервиса.",
     color: "#255cc1",
-    price: 249,
+    price: installationPrice.standard,
     mark: "Ki",
     version: "3.2.2",
     minimumIos: "15.0",
@@ -487,7 +490,7 @@ export const apps: CatalogApp[] = [
     description:
       "Публикации, короткие видео, истории и сообщения в социальной сети.",
     color: "#bd397b",
-    price: 199,
+    price: installationPrice.popular,
     mark: "IG",
     version: "457.1.0",
     minimumIos: "16.3",
@@ -503,7 +506,7 @@ export const apps: CatalogApp[] = [
     description:
       "Поиск мебели, товаров для дома и идей обустройства интерьера.",
     color: "#b8242c",
-    price: 149,
+    price: installationPrice.standard,
     mark: "H",
     version: "9.207.0",
     minimumIos: "15.0",
@@ -518,7 +521,7 @@ export const apps: CatalogApp[] = [
     description:
       "Управление поддерживаемыми сетевыми конфигурациями. Доступ к стороннему серверу или платному тарифу не включён.",
     color: "#245fbd",
-    price: 149,
+    price: installationPrice.standard,
     mark: "H+",
     version: "4.13.0",
     minimumIos: "15.0",
@@ -533,7 +536,7 @@ export const apps: CatalogApp[] = [
     description:
       "Управление поддерживаемыми сетевыми подключениями и конфигурациями. Доступ к стороннему серверу не включён.",
     color: "#2d6c9b",
-    price: 149,
+    price: installationPrice.standard,
     mark: "H",
     version: "6.5.0",
     minimumIos: "15.0",
@@ -548,7 +551,7 @@ export const apps: CatalogApp[] = [
     description:
       "ИИ-помощник для диалога, работы с текстом и поиска идей. Платные возможности сервиса не включены.",
     color: "#292e38",
-    price: 249,
+    price: installationPrice.standard,
     mark: "Gr",
     version: "1.4.72",
     minimumIos: "17.4",
@@ -563,7 +566,7 @@ export const apps: CatalogApp[] = [
     description:
       "Каталог товаров, предложения и возможности программы лояльности магазина.",
     color: "#1d6e54",
-    price: 149,
+    price: installationPrice.standard,
     mark: "FP",
     version: "4.32.0",
     minimumIos: "16.4",
@@ -578,7 +581,7 @@ export const apps: CatalogApp[] = [
     description:
       "Браузер для просмотра сайтов, работы со вкладками и закладками.",
     color: "#b84f20",
-    price: 149,
+    price: installationPrice.standard,
     mark: "Fx",
     version: "161.1",
     minimumIos: "15.0",
@@ -593,7 +596,7 @@ export const apps: CatalogApp[] = [
     description:
       "Сервис заказа поездок. Наличие поездок и стоимость определяются самим сервисом.",
     color: "#35323b",
-    price: 149,
+    price: installationPrice.standard,
     mark: "F",
     version: "700.162.0",
     minimumIos: "16.0",
@@ -608,7 +611,7 @@ export const apps: CatalogApp[] = [
     description:
       "Социальная сеть для общения, публикаций и участия в сообществах.",
     color: "#2462c7",
-    price: 199,
+    price: installationPrice.standard,
     mark: "f",
     version: "589.0.0",
     minimumIos: "15.1",
@@ -623,7 +626,7 @@ export const apps: CatalogApp[] = [
     description:
       "В этой сборке указано название Authenticator. Назначение и доступные функции уточняются перед установкой.",
     color: "#343643",
-    price: 249,
+    price: installationPrice.standard,
     mark: "EG",
     version: "1.7.4",
     minimumIos: "17.6",
@@ -638,7 +641,7 @@ export const apps: CatalogApp[] = [
     description:
       "Облачное хранение и обмен файлами. Объём хранилища и доступные функции зависят от аккаунта Dropbox.",
     color: "#1463cf",
-    price: 149,
+    price: installationPrice.standard,
     mark: "Db",
     version: "501.2",
     minimumIos: "18.0",
@@ -653,7 +656,7 @@ export const apps: CatalogApp[] = [
     description:
       "Текстовые и голосовые каналы для друзей и сообществ. Подписка Nitro не включена.",
     color: "#5865bf",
-    price: 199,
+    price: installationPrice.standard,
     mark: "D",
     version: "356.0",
     minimumIos: "16.0",
@@ -668,7 +671,7 @@ export const apps: CatalogApp[] = [
     description:
       "ИИ-помощник для диалога, работы с текстом и решения повседневных задач.",
     color: "#396ac5",
-    price: 249,
+    price: installationPrice.standard,
     mark: "DS",
     version: "2.10.1",
     minimumIos: "15.0",
@@ -683,7 +686,7 @@ export const apps: CatalogApp[] = [
     description:
       "ИИ-помощник для обсуждения идей, работы с текстом и документами. Подписки и лимиты сервиса оплачиваются отдельно.",
     color: "#b85c42",
-    price: 249,
+    price: installationPrice.standard,
     mark: "Cl",
     version: "1.261204.19",
     minimumIos: "18.0",
@@ -698,7 +701,7 @@ export const apps: CatalogApp[] = [
     description:
       "Монтаж видео, работа с фрагментами, текстом и эффектами. Подписка Pro и платные материалы не включены.",
     color: "#252a36",
-    price: 299,
+    price: installationPrice.popular,
     mark: "CC",
     version: "20.4.0",
     minimumIos: "15.0",
@@ -714,7 +717,7 @@ export const apps: CatalogApp[] = [
     description:
       "Поиск автомобилей, просмотр объявлений и общение по предложениям.",
     color: "#bb3036",
-    price: 149,
+    price: installationPrice.standard,
     mark: "Ав",
     version: "26.45.1",
     minimumIos: "17.0",
@@ -729,7 +732,7 @@ export const apps: CatalogApp[] = [
     description:
       "Поиск товаров, просмотр предложений и управление покупками на маркетплейсе.",
     color: "#c94d25",
-    price: 149,
+    price: installationPrice.standard,
     mark: "Ali",
     version: "8.93.2",
     minimumIos: "15.0",
@@ -744,7 +747,7 @@ export const apps: CatalogApp[] = [
     description:
       "Карты, поиск организаций и построение маршрутов для повседневных поездок.",
     color: "#27844c",
-    price: 149,
+    price: installationPrice.popular,
     mark: "2Г",
     version: "7.32.0",
     minimumIos: "16.0",

@@ -12,22 +12,50 @@ const open = {
 const app = "max";
 const cartKey = "applo.cart.v1";
 const pay = (page: Page) =>
-  page.getByRole("button", { name: "Оплатить 149 ₽", exact: true });
+  page.getByRole("button", { name: "Оплатить 299 ₽", exact: true });
 
-async function selectApp(page: Page) {
+async function selectApps(page: Page, ids = [app]) {
   await page.addInitScript(
-    ({ key, app }) => {
+    ({ key, ids }) => {
       if (location.pathname === "/checkout" && !localStorage.getItem(key))
-        localStorage.setItem(key, JSON.stringify([app]));
+        localStorage.setItem(key, JSON.stringify(ids));
     },
-    { key: cartKey, app },
+    { key: cartKey, ids },
   );
 }
+
+test("checkout recalculates both installation prices for a saved cart", async ({
+  page,
+}) => {
+  await selectApps(page, ["snapchat", "max"]);
+  const commands: Record<string, unknown>[] = [];
+  await page.route("**/api/checkout", (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: open });
+    commands.push(route.request().postDataJSON());
+    return route.fulfill({ status: 409, json: { code: "UNAVAILABLE" } });
+  });
+  await page.goto("/checkout");
+  const lines = page.locator(".order-line");
+  await expect(lines.filter({ hasText: "Snapchat" })).toContainText("199 ₽");
+  await expect(lines.filter({ hasText: "MAX" })).toContainText("299 ₽");
+  await expect(page.locator(".summary-total")).toContainText("498 ₽");
+  await page.getByRole("checkbox").check();
+  await page
+    .getByRole("button", { name: "Оплатить 498 ₽", exact: true })
+    .click();
+  await expect(page.locator("main").getByRole("alert")).toContainText(
+    "Заказ недоступен",
+  );
+  expect(commands).toEqual([
+    expect.objectContaining({ appIds: ["max", "snapchat"], totalMinor: 49800 }),
+  ]);
+});
 
 test("YooKassa checkout waits for consent and retries one server command after a network error", async ({
   page,
 }) => {
-  await selectApp(page);
+  await selectApps(page);
   const commands: Record<string, unknown>[] = [];
   await page.route("**/api/checkout", (route) => {
     if (route.request().method() === "GET")
@@ -54,7 +82,7 @@ test("YooKassa checkout waits for consent and retries one server command after a
   expect(commands).toHaveLength(2);
   expect(commands[0]).toEqual({
     appIds: [app],
-    totalMinor: 14900,
+    totalMinor: 29900,
     idempotencyKey: expect.stringMatching(/^[\da-f-]{36}$/i),
     termsVersion: LEGAL_VERSION,
   });
@@ -64,7 +92,7 @@ test("YooKassa checkout waits for consent and retries one server command after a
 test("YooKassa authentication, invalid payment URLs and a valid hosted redirect", async ({
   page,
 }) => {
-  await selectApp(page);
+  await selectApps(page);
   let count = 0;
   const target = "https://yoomoney.ru/checkout/fixture";
   await page.route("https://yoomoney.ru/**", (route) =>
