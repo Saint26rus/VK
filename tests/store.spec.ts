@@ -29,8 +29,9 @@ async function addApp(page: Page, id: string, count: number) {
 
 test("all visible apps use one of the two installation prices", () => {
   expect(apps).toHaveLength(44);
-  expect(apps.filter((app) => app.price === 299)).toHaveLength(16);
-  expect(apps.filter((app) => app.price === 199)).toHaveLength(28);
+  expect(apps.filter((app) => app.price === 299)).toHaveLength(17);
+  expect(apps.filter((app) => app.price === 199)).toHaveLength(27);
+  expect(findApp("vk-vkusnyashka")?.price).toBe(299);
 });
 
 test("search keeps keyboard focus, categories narrow results, and filters can be reset", async ({

@@ -218,7 +218,7 @@ export const apps: CatalogApp[] = [
     description:
       "Отдельная сборка ВКонтакте под названием «Вкусняшка». Возможности и совместимость уточняются перед установкой.",
     color: "#376fd0",
-    price: installationPrice.standard,
+    price: installationPrice.popular,
     mark: "ВК+",
     version: "1.0.4",
     minimumIos: "17.6",
