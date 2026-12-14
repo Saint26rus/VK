@@ -121,3 +121,127 @@ test("retired test checkout cannot initiate a payment", async ({ request }) => {
   const create = await request.post("/api/test-checkout", { data: {} });
   expect(create.status()).toBe(410);
 });
+
+test("returning from checkout keeps the cart as the sign-in destination", async ({
+  page,
+}) => {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      status: 401,
+      json: { code: "SIGN_IN_REQUIRED" },
+    }),
+  );
+  await page.goto("/account?returnTo=%2Fcheckout");
+  await expect(
+    page.getByText("После входа откроется ваш заказ."),
+  ).toBeVisible();
+  await expect(
+    page.getByText("После входа откроется выбранное приложение."),
+  ).toHaveCount(0);
+});
+
+test("only the chosen paid item can use its prepared link and pending purchases lead to status", async ({
+  page,
+}) => {
+  const orderId = "a1234567-1234-4321-8000-012345678901",
+    pendingId = "a1234567-1234-4321-8000-012345678902";
+  const makeItem = (suffix: number, name: string, valid = true) => ({
+    id: `b1234567-1234-4321-8000-01234567890${suffix}`,
+    app_name: name,
+    fulfillment_status: "available",
+    installation_access: {
+      status: "active",
+      expires_at: new Date(
+        Date.now() + (valid ? 1 : -1) * 600_000,
+      ).toISOString(),
+    },
+  });
+  const a = makeItem(1, "Первое"),
+    b = makeItem(2, "Второе"),
+    expired = makeItem(3, "С истёкшим доступом", false);
+  const base = {
+    kind: "purchase",
+    created_at: "2026-12-13T00:00:00Z",
+    currency: "RUB",
+    total_minor: 44700,
+  };
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        profile: [],
+        orders: [
+          {
+            ...base,
+            id: orderId,
+            status: "paid",
+            order_items: [a, b, expired],
+          },
+          {
+            ...base,
+            id: pendingId,
+            status: "pending_payment",
+            order_items: [makeItem(4, "Не оплачен")],
+          },
+        ],
+        trial: [
+          {
+            app_id: "trial",
+            order_item_id: "b1234567-1234-4321-8000-012345678905",
+          },
+        ],
+        otaEnabled: true,
+        paidOtaEnabled: true,
+      },
+    }),
+  );
+  const requests: string[] = [];
+  await page.route("**/api/install/sessions", (route) => {
+    requests.push(route.request().postDataJSON().itemId);
+    const origin = new URL(route.request().url()).origin;
+    return route.fulfill({
+      json: {
+        installUrl:
+          "itms-services://?action=download-manifest&url=" +
+          encodeURIComponent(
+            origin +
+              "/api/install/manifest.plist?ticket=" +
+              (requests.length === 1 ? "A" : "B").repeat(43),
+          ),
+        expiresAt: new Date(Date.now() + 600000).toISOString(),
+      },
+    });
+  });
+  await page.goto("/account");
+  const item = (name: string) =>
+    page.locator(".account-purchase").filter({ hasText: name });
+  await expect(
+    page.getByRole("link", { name: "Проверить оплату" }),
+  ).toHaveAttribute("href", "/checkout?order=" + pendingId);
+  await expect(item("Не оплачен").getByRole("button")).toHaveCount(0);
+  await expect(item("С истёкшим доступом")).toContainText(
+    "Срок доступа истёк.",
+  );
+  await expect(item("С истёкшим доступом").getByRole("button")).toHaveCount(0);
+  expect(requests).toEqual([]);
+  await item("Первое").getByRole("button").click();
+  await expect(item("Первое").getByRole("link")).toHaveAttribute(
+    "href",
+    /A{43}$/,
+  );
+  await expect(page.locator("a[href^='itms-services:']")).toHaveCount(1);
+  await item("Второе").getByRole("button").click();
+  await expect(item("Второе").getByRole("link")).toHaveAttribute(
+    "href",
+    /B{43}$/,
+  );
+  await expect(page.locator("a[href^='itms-services:']")).toHaveCount(1);
+  await expect(item("Первое").getByRole("button")).toBeEnabled();
+  expect(requests).toEqual([a.id, b.id]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await page.reload();
+  await expect(item("Первое").getByRole("button")).toBeEnabled();
+  await expect(page.locator("a[href^='itms-services:']")).toHaveCount(0);
+});

@@ -85,6 +85,25 @@ function fixture(options = {}) {
   return { api, post, prepare, calls, advance: (ms) => (time += ms) };
 }
 
+test("recovery keeps the PKCE callback on the initiating Tapli domain", async () => {
+  const live = "https://tapliapp.ru";
+  const render = "https://applo-store-demo.onrender.com";
+  const f = fixture({ origin: render });
+  const request = (origin) =>
+    new Request(live + "/api/account/recovery", {
+      method: "POST",
+      headers: { origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "recover", email: "buyer@example.com" }),
+    });
+  assert.equal((await f.api.post(request(render))).status, 403);
+  assert.equal(f.calls.length, 0);
+  assert.equal((await f.api.post(request(live))).status, 200);
+  assert.equal(
+    new URL(f.calls[0].url).searchParams.get("redirect_to"),
+    live + "/account",
+  );
+});
+
 test("recovery binds PKCE to one browser, keeps provider tokens server-side and consumes reset once", async () => {
   const f = fixture();
   const { sent, verifier, exchanged, reset } = await f.prepare();

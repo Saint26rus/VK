@@ -11,13 +11,17 @@ export type YooKassaConfig = {
   secretKey: string;
   mode: "test" | "live";
   publicOrigin: string;
-  fiscal: {
-    // These values come from the merchant's confirmed fiscal setup, never defaults.
-    taxSystemCode: number;
-    vatCode: number;
-    paymentMode: "full_payment" | "full_prepayment";
-    paymentSubject: "service";
-  };
+  returnToCheckout?: boolean;
+  fiscal:
+    | {
+        kind?: "54fz";
+        // These values come from the merchant's confirmed fiscal setup, never defaults.
+        taxSystemCode: number;
+        vatCode: number;
+        paymentMode: "full_payment" | "full_prepayment";
+        paymentSubject: "service";
+      }
+    | { kind: "npd_manual" };
   fetcher?: typeof fetch;
 };
 
@@ -58,6 +62,19 @@ function amount(minor: number) {
 function matchesAmount(value: unknown, minor: number) {
   const actual = record(value);
   if (actual.currency !== "RUB" || actual.value !== amount(minor)) reject();
+}
+function refundedAmount(value: unknown, paidMinor: number) {
+  if (value === undefined) return 0;
+  const actual = record(value);
+  if (
+    actual.currency !== "RUB" ||
+    typeof actual.value !== "string" ||
+    !/^(?:0|[1-9]\d{0,6})\.\d{2}$/.test(actual.value)
+  )
+    reject();
+  const minor = Number(actual.value.replace(".", ""));
+  if (minor > paidMinor) reject();
+  return minor;
 }
 function id(value: string) {
   if (!objectId.test(value)) reject("PAYMENT_INVALID_ID");
@@ -112,26 +129,40 @@ function confirmation(value: unknown) {
 }
 
 export function createYooKassa(config: YooKassaConfig) {
-  if (typeof window !== "undefined") reject("PAYMENT_SERVER_ONLY");
   if (
-    !/^[1-9][0-9]{0,19}$/.test(config.shopId) ||
-    !/^[A-Za-z0-9_-]{16,256}$/.test(config.secretKey) ||
-    !["test", "live"].includes(config.mode) ||
-    !Number.isInteger(config.fiscal.taxSystemCode) ||
-    config.fiscal.taxSystemCode < 1 ||
-    config.fiscal.taxSystemCode > 6 ||
-    !Number.isInteger(config.fiscal.vatCode) ||
-    config.fiscal.vatCode < 1 ||
-    config.fiscal.vatCode > 12 ||
-    !["full_payment", "full_prepayment"].includes(config.fiscal.paymentMode) ||
-    config.fiscal.paymentSubject !== "service"
+    "document" in globalThis ||
+    ("window" in globalThis && !("Deno" in globalThis))
+  )
+    reject("PAYMENT_SERVER_ONLY");
+  const { fiscal, returnToCheckout, shopId, secretKey, mode } = config;
+  if (
+    typeof shopId !== "string" ||
+    !/^[1-9][0-9]{0,19}$/.test(shopId) ||
+    typeof secretKey !== "string" ||
+    !/^[A-Za-z0-9_-]{16,256}$/.test(secretKey) ||
+    !["test", "live"].includes(mode) ||
+    (returnToCheckout !== undefined && typeof returnToCheckout !== "boolean") ||
+    !fiscal
+  )
+    reject("PAYMENT_INVALID_CONFIGURATION");
+  if (fiscal.kind === "npd_manual") {
+    if (!secretKey.startsWith(mode + "_"))
+      reject("PAYMENT_INVALID_CONFIGURATION");
+  } else if (
+    (fiscal.kind !== undefined && fiscal.kind !== "54fz") ||
+    !Number.isInteger(fiscal.taxSystemCode) ||
+    fiscal.taxSystemCode < 1 ||
+    fiscal.taxSystemCode > 6 ||
+    !Number.isInteger(fiscal.vatCode) ||
+    fiscal.vatCode < 1 ||
+    fiscal.vatCode > 12 ||
+    !["full_payment", "full_prepayment"].includes(fiscal.paymentMode) ||
+    fiscal.paymentSubject !== "service"
   )
     reject("PAYMENT_INVALID_CONFIGURATION");
   const origin = publicOrigin(config.publicOrigin);
   const fetcher = config.fetcher ?? fetch;
-  const authorization =
-    "Basic " +
-    Buffer.from(config.shopId + ":" + config.secretKey).toString("base64");
+  const authorization = "Basic " + btoa(shopId + ":" + secretKey);
 
   async function request(
     path: string,
@@ -192,38 +223,43 @@ export function createYooKassa(config: YooKassaConfig) {
   function receipt(order: PaymentOrder) {
     orderBinding(order);
     if (
-      !/^[^\s@]{1,64}@[^\s@.]+(?:\.[^\s@.]+)+$/.test(order.customerEmail) ||
-      order.customerEmail.length > 254 ||
       !Array.isArray(order.items) ||
       !order.items.length ||
       order.items.length > 44
     )
       reject("PAYMENT_INVALID_ORDER");
     let total = 0;
-    const items = order.items.map((item) => {
+    for (const item of order.items) {
       if (
-        typeof item.description !== "string" ||
+        typeof item?.description !== "string" ||
         !item.description.trim() ||
         item.description.length > 128 ||
         /[\u0000-\u001f\u007f]/.test(item.description)
       )
         reject("PAYMENT_INVALID_ORDER");
-      const value = amount(item.amountMinor);
+      amount(item.amountMinor);
       total += item.amountMinor;
-      return {
-        description: item.description,
-        quantity: "1.000",
-        amount: { value, currency: "RUB" },
-        vat_code: config.fiscal.vatCode,
-        payment_mode: config.fiscal.paymentMode,
-        payment_subject: config.fiscal.paymentSubject,
-      };
-    });
+    }
     if (total !== order.amountMinor) reject("PAYMENT_INVALID_ORDER");
+    // The merchant issues NPD receipts separately in «Мой налог».
+    if (fiscal.kind === "npd_manual") return undefined;
+    if (
+      typeof order.customerEmail !== "string" ||
+      !/^[^\s@]{1,64}@[^\s@.]+(?:\.[^\s@.]+)+$/.test(order.customerEmail) ||
+      order.customerEmail.length > 254
+    )
+      reject("PAYMENT_INVALID_ORDER");
     return {
       customer: { email: order.customerEmail },
-      tax_system_code: config.fiscal.taxSystemCode,
-      items,
+      tax_system_code: fiscal.taxSystemCode,
+      items: order.items.map((item) => ({
+        description: item.description,
+        quantity: "1.000",
+        amount: { value: amount(item.amountMinor), currency: "RUB" },
+        vat_code: fiscal.vatCode,
+        payment_mode: fiscal.paymentMode,
+        payment_subject: fiscal.paymentSubject,
+      })),
     };
   }
 
@@ -233,24 +269,34 @@ export function createYooKassa(config: YooKassaConfig) {
     if (
       actual.id !== id(order.paymentId) ||
       record(actual.metadata).tapli_order_id !== order.orderId ||
-      record(actual.recipient).account_id !== config.shopId ||
-      actual.test !== (config.mode === "test") ||
+      record(actual.recipient).account_id !== shopId ||
+      actual.test !== (mode === "test") ||
       typeof actual.paid !== "boolean" ||
+      typeof actual.status !== "string" ||
       !["pending", "waiting_for_capture", "succeeded", "canceled"].includes(
-        String(actual.status),
+        actual.status,
       ) ||
       (actual.status === "succeeded" && actual.paid !== true)
     )
       reject();
     matchesAmount(actual.amount, order.amountMinor);
+    const refundedMinor = refundedAmount(
+      actual.refunded_amount,
+      order.amountMinor,
+    );
+    if (refundedMinor > 0 && actual.status !== "succeeded") reject();
     return {
       id: order.paymentId,
       orderId: order.orderId,
       amountMinor: order.amountMinor,
+      refundedMinor,
       currency: "RUB" as const,
       status: actual.status as PaymentStatus,
       paid: actual.paid,
-      settled: actual.status === "succeeded" && actual.paid === true,
+      settled:
+        actual.status === "succeeded" &&
+        actual.paid === true &&
+        refundedMinor === 0,
       test: actual.test as boolean,
     };
   }
@@ -270,7 +316,9 @@ export function createYooKassa(config: YooKassaConfig) {
         capture: true,
         confirmation: {
           type: "redirect",
-          return_url: origin + "/account?payment=return",
+          return_url: returnToCheckout
+            ? origin + "/checkout?order=" + order.orderId
+            : origin + "/account?payment=return",
         },
         description: "Тапли · Заказ " + order.orderId,
         metadata: { tapli_order_id: order.orderId },
@@ -301,7 +349,9 @@ export function createYooKassa(config: YooKassaConfig) {
     if (refundMinor > order.amountMinor) reject("PAYMENT_INVALID_AMOUNT");
     // Confirms merchant, order, currency and test/live mode for the parent payment.
     const parent = await getPayment(order);
-    if (!parent.settled) reject("PAYMENT_NOT_SETTLED");
+    // Reading a refund remains possible after the parent has been refunded.
+    if (parent.status !== "succeeded" || !parent.paid)
+      reject("PAYMENT_NOT_SETTLED");
     const actual = await request("/refunds/" + id(refundId));
     if (
       actual.id !== refundId ||
@@ -328,7 +378,10 @@ export function createYooKassa(config: YooKassaConfig) {
       reject("PAYMENT_INVALID_AMOUNT");
     const fiscalReceipt = receipt({ ...refund, orderId: order.orderId });
     const parent = await getPayment(order);
-    if (!parent.settled) reject("PAYMENT_NOT_SETTLED");
+    if (parent.status !== "succeeded" || !parent.paid)
+      reject("PAYMENT_NOT_SETTLED");
+    if (refund.amountMinor > parent.amountMinor - parent.refundedMinor)
+      reject("PAYMENT_INVALID_AMOUNT");
     const response = await request(
       "/refunds",
       {

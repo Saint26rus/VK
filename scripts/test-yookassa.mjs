@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createYooKassa, YooKassaError } from "../src/server/yookassa.ts";
-import { yookassaReadiness } from "../src/server/yookassa-readiness.ts";
+import { liveAccount } from "../src/server/yookassa-readiness.ts";
 
 const orderId = "00000000-0000-4000-8000-000000000001";
 const paymentId = "22e12f66-000f-5000-8000-18db351245c7";
@@ -104,6 +104,7 @@ for (const changed of [
   { recipient: { account_id: "999999" } },
   { test: false },
   { status: "succeeded", paid: false },
+  { status: ["succeeded"], paid: true },
   { status: "unknown" },
 ]) {
   response = () => Response.json(payment(changed));
@@ -260,6 +261,130 @@ await rejects(
 );
 assert.equal(calls.length, beforeOverrefund);
 
+// NPD receipts are issued by the seller, outside of the provider request.
+const npdCalls = [];
+const npdConfig = {
+  ...settings,
+  fiscal: { kind: "npd_manual" },
+  returnToCheckout: true,
+  mode: "live",
+  secretKey: "live_fixture_only_123",
+  fetcher: async (url, init) => {
+    npdCalls.push({ url, init });
+    return response(String(url), init);
+  },
+};
+const npd = createYooKassa(npdConfig);
+const noEmail = { ...order, customerEmail: "" };
+response = () => Response.json(payment({ test: false }));
+await npd.createPayment(noEmail, idempotencyKey);
+const npdBody = JSON.parse(npdCalls[0].init.body);
+assert.equal("receipt" in npdBody, false);
+assert.equal(
+  npdBody.confirmation.return_url,
+  settings.publicOrigin + "/checkout?order=" + orderId,
+);
+assert.equal(npdBody.amount.value, "448.00");
+assert.deepEqual(npdBody.metadata, command.metadata);
+await npd.createPayment(order, idempotencyKey);
+assert.equal(npdCalls[0].init.body, npdCalls[1].init.body);
+assert.equal(npdCalls[0].init.headers["Idempotence-Key"], idempotencyKey);
+checks++;
+for (const changed of [
+  { items: [] },
+  { items: [order.items[0]] },
+  { items: [{ description: "", amountMinor: order.amountMinor }] },
+  { amountMinor: order.amountMinor + 1 },
+  { orderId: "../invalid" },
+]) {
+  await rejects(
+    () => npd.createPayment({ ...noEmail, ...changed }, idempotencyKey),
+    "PAYMENT_INVALID_ORDER",
+  );
+}
+assert.equal(npdCalls.length, 2);
+for (const changed of [
+  { mode: "test" },
+  { secretKey: "test_fixture_only_123" },
+  { secretKey: "fixture_only_no_mode" },
+  { returnToCheckout: "false" },
+  { fiscal: { ...settings.fiscal, kind: "unknown" } },
+]) {
+  assert.throws(() => createYooKassa({ ...npdConfig, ...changed }), {
+    code: "PAYMENT_INVALID_CONFIGURATION",
+  });
+  checks++;
+}
+const npdTest = createYooKassa({
+  ...npdConfig,
+  mode: "test",
+  secretKey: "test_fixture_only_123",
+});
+await rejects(() => npdTest.getPayment(binding));
+response = () => Response.json(payment());
+await rejects(() => npd.getPayment(binding));
+assert.equal((await npdTest.getPayment(binding)).refundedMinor, 0);
+checks++;
+
+const npdRefund = {
+  amountMinor: refundMinor,
+  customerEmail: "",
+  items: [order.items[0]],
+};
+const liveCaptured = (refunded_amount) =>
+  payment({ test: false, status: "succeeded", paid: true, refunded_amount });
+for (const refunded of [
+  null,
+  { value: "-1.00", currency: "RUB" },
+  { value: "448.01", currency: "RUB" },
+  { value: "1.001", currency: "RUB" },
+  { value: "1.00", currency: "USD" },
+  { value: 1, currency: "RUB" },
+  { value: "1e2", currency: "RUB" },
+]) {
+  response = () => Response.json(liveCaptured(refunded));
+  await rejects(() => npd.getPayment(binding));
+}
+for (const [value, expected] of [
+  ["0.00", 0],
+  ["0.01", 1],
+  ["149.00", 14900],
+  ["448.00", 44800],
+]) {
+  response = () => Response.json(liveCaptured({ value, currency: "RUB" }));
+  const { current } = await npd.verifyNotification(
+    {
+      type: "notification",
+      event: "payment.succeeded",
+      object: { id: paymentId },
+    },
+    binding,
+  );
+  assert.equal(current.refundedMinor, expected);
+  assert.equal(current.settled, expected === 0);
+  checks++;
+}
+await rejects(
+  () => npd.createRefund(binding, npdRefund, idempotencyKey),
+  "PAYMENT_INVALID_AMOUNT",
+);
+response = (url) =>
+  url.includes("/refunds")
+    ? Response.json({
+        id: refundId,
+        payment_id: paymentId,
+        amount: { value: "149.00", currency: "RUB" },
+        status: "succeeded",
+      })
+    : Response.json(liveCaptured({ value: "149.00", currency: "RUB" }));
+assert.equal(
+  (await npd.getRefund(binding, refundId, refundMinor)).status,
+  "succeeded",
+);
+await npd.createRefund(binding, npdRefund, "fixture-stable-refund-command-2");
+assert.equal("receipt" in JSON.parse(npdCalls.at(-1).init.body), false);
+checks++;
+
 for (const result of [
   () => new Response(null, { status: 401 }),
   () => new Response(null, { status: 500 }),
@@ -292,16 +417,28 @@ for (const changed of [
   assert.throws(() => createYooKassa({ ...settings, ...changed }));
   checks++;
 }
-const readiness = yookassaReadiness({});
-assert.equal(readiness.enabled, false);
-assert.ok(readiness.missing.includes("TAPLI_YOOKASSA_SECRET_KEY"));
-const configured = Object.fromEntries(
-  readiness.missing.map((name) => [name, "fixture"]),
+assert.equal(
+  liveAccount(() => undefined),
+  null,
 );
-assert.equal(yookassaReadiness(configured).providerConfigured, true);
-assert.equal(yookassaReadiness(configured).enabled, false);
-assert.equal(yookassaReadiness(configured).pipelineConnected, false);
-checks++;
+assert.equal(
+  liveAccount((key) =>
+    key.includes("SECRET") ? "test_not_valid_for_production" : "456123",
+  ),
+  null,
+);
+assert.equal(
+  liveAccount((key) =>
+    key.includes("SECRET") ? "live_invalid_shop_fixture" : "abc",
+  ),
+  null,
+);
+assert.ok(
+  liveAccount((key) =>
+    key.includes("SECRET") ? "live_credential_fixture" : "456123",
+  ),
+);
+checks += 4;
 console.log(
   `PASS: YooKassa transport, server binding, notification/refund reconciliation and closed launch gate (${checks} checks)`,
 );

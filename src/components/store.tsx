@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -46,6 +47,11 @@ import {
 import HelpContent from "./help";
 import MotionToggle from "./motion-toggle";
 import CinematicHome from "./cinematic-home";
+import {
+  useYooKassaAvailability,
+  YooKassaCheckout,
+  YooKassaReturn,
+} from "./yookassa-checkout";
 import { useStoreMotion } from "./use-store-motion";
 import { appArtworkStyle } from "@/lib/app-artwork";
 
@@ -148,6 +154,13 @@ export default function Store({
   const requestedCategory = searchParams.get("category");
   const router = useRouter();
   const [cart, setCart] = useState<string[]>([]);
+  const [paying, setPaying] = useState(false);
+  const enabled = useYooKassaAvailability(
+    path === "/checkout" && !searchParams.has("order"),
+  );
+  const clearPaidItems = useCallback((ids: string[]) => {
+    setCart((current) => current.filter((id) => !ids.includes(id)));
+  }, []);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState(false);
   const [toast, setToast] = useState("");
@@ -617,6 +630,19 @@ export default function Store({
     );
   }
   function CheckoutContent() {
+    const orders = searchParams.getAll("order");
+    if (orders.length) {
+      const orderId = orders.length === 1 ? orders[0] : "";
+      return ready ? (
+        <YooKassaReturn
+          key={orderId}
+          orderId={orderId}
+          clearCart={clearPaidItems}
+        />
+      ) : (
+        <p role="status">Загружаем заказ…</p>
+      );
+    }
     return (
       <>
         <Link href="/catalog" className="back-link">
@@ -626,7 +652,7 @@ export default function Store({
           <span className="eyebrow">ПРОВЕРЬТЕ ВЫБРАННОЕ</span>
           <h1 className="page-title">Ваш заказ</h1>
           <p className="page-lead">
-            Состав заказа и условия установки. Сейчас оплата отключена.
+            Проверьте состав заказа и условия установки.
           </p>
         </div>
         {renderTrialBanner(true)}
@@ -649,6 +675,7 @@ export default function Store({
                     <button
                       className="icon-button"
                       aria-label={`Удалить ${app.name}`}
+                      disabled={paying}
                       onClick={() =>
                         setCart((current) =>
                           current.filter((id) => id !== app.id),
@@ -700,8 +727,10 @@ export default function Store({
                 <p>
                   Если возникла проблема, откройте раздел{" "}
                   <Link href="/help">«Помощь»</Link> или напишите на{" "}
-                  <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>. Порядок возврата
-                  опубликуем до начала продаж в разделе{" "}
+                  <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.{" "}
+                  {enabled
+                    ? "Условия возврата смотрите в разделе"
+                    : "Порядок возврата опубликуем до начала продаж в разделе"}{" "}
                   <Link href="/legal/refunds">«Оплата и возвраты»</Link>.
                 </p>
               </div>
@@ -720,19 +749,13 @@ export default function Store({
                 <span>Сумма заказа</span>
                 <strong>{money(total)}</strong>
               </div>
-              <div className="demo-payment">
-                <CreditCard size={22} />
-                <div>
-                  <strong>Оплата пока отключена</strong>
-                  <p>
-                    Деньги не списываются. Выбранные приложения остаются в
-                    корзине этого браузера.
-                  </p>
-                </div>
-              </div>
-              <button className="button button-primary full-width" disabled>
-                Скоро откроем покупки
-              </button>
+              <YooKassaCheckout
+                key={cart.join(",")}
+                appIds={cart}
+                total={total}
+                enabled={enabled}
+                onBusy={setPaying}
+              />
               <nav className="footer-documents" aria-label="Условия заказа">
                 <Link href="/legal/terms">Условия сервиса</Link>
                 <Link href="/legal/privacy">Конфиденциальность</Link>
@@ -799,7 +822,13 @@ export default function Store({
 
   return (
     <>
-      <div className="demo-strip">Тестовый режим · Оплата отключена</div>
+      <div className="demo-strip">
+        {path === "/checkout" && searchParams.has("order")
+          ? "Статус заказа"
+          : enabled
+            ? "Оплата через ЮKassa"
+            : "Тестовый режим · Оплата отключена"}
+      </div>
       <header className="site-header" ref={headerRef}>
         <div className="header-inner">
           <Link href="/" aria-label="Тапли — главная" className="wordmark">

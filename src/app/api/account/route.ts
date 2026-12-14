@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createBuyerAuthenticator } from "@/server/buyer-auth";
+import { storePostOrigin } from "@/server/store-origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -257,7 +258,7 @@ export async function GET(request: NextRequest) {
       upstream(cfg, "/rest/v1/profiles?select=display_name", token),
       upstream(
         cfg,
-        "/rest/v1/orders?select=id,kind,status,created_at,total_minor,currency&order=created_at.desc&limit=100",
+        "/rest/v1/orders?select=id,kind,status,created_at,total_minor,currency,order_items!order_items_order_id_order_kind_fkey(id,app_name,fulfillment_status,installation_access(status,expires_at))&order=created_at.desc&limit=100",
         token,
       ),
       upstream(
@@ -336,6 +337,9 @@ export async function GET(request: NextRequest) {
       ownerPilotStatus,
       pilotDownload,
       otaEnabled: cfg.trialEnabled && process.env.TAPLI_OTA_ENABLED === "true",
+      paidOtaEnabled:
+        process.env.TAPLI_OWNER_OTA_ENABLED !== "true" &&
+        process.env.TAPLI_OTA_ENABLED === "true",
       trialEnabled: cfg.trialEnabled,
       trialEligible,
       trialApps,
@@ -351,8 +355,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const cfg = config();
   if (!cfg) return json({ code: "AUTH_DISABLED" }, 503);
+  const origin = storePostOrigin(request, cfg.origin);
   if (
-    request.headers.get("origin") !== cfg.origin ||
+    !origin ||
     !request.headers.get("content-type")?.startsWith("application/json")
   )
     return json({ code: "FORBIDDEN" }, 403);
@@ -418,7 +423,7 @@ export async function POST(request: NextRequest) {
       const challenge = createHash("sha256")
         .update(randomBytes(32).toString("base64url"))
         .digest("base64url");
-      const redirect = encodeURIComponent(cfg.origin + "/account");
+      const redirect = encodeURIComponent(origin + "/account");
       const result = await upstream(
         cfg,
         "/auth/v1/signup?redirect_to=" + redirect,

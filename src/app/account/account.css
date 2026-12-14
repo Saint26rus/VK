@@ -118,3 +118,23 @@
   -webkit-user-select: all;
   color: var(--ink);
 }
+
+.account-purchase {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.account-purchase > span {
+  color: #c8bfd1;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.account-order .button,
+.account-purchase button {
+  white-space: normal;
+  text-align: center;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}

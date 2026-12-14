@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { storePostOrigin } from "./store-origin.ts";
 
 type RecoveryConfig = {
   projectUrl: string;
@@ -154,8 +155,9 @@ export function createAccountRecovery(config: RecoveryConfig) {
   }
 
   async function post(request: Request): Promise<Response> {
+    const origin = storePostOrigin(request, config.origin);
     if (
-      request.headers.get("origin") !== config.origin ||
+      !origin ||
       !request.headers.get("content-type")?.startsWith("application/json")
     )
       return json({ code: "FORBIDDEN" }, 403);
@@ -183,7 +185,7 @@ export function createAccountRecovery(config: RecoveryConfig) {
           .update(verifier)
           .digest("base64url");
         // Reuse the same exact, existing account callback as email confirmation.
-        const redirect = encodeURIComponent(config.origin + "/account");
+        const redirect = encodeURIComponent(origin + "/account");
         const result = await provider(
           "/auth/v1/recover?redirect_to=" + redirect,
           "POST",

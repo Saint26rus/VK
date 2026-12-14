@@ -13,12 +13,16 @@ test("each catalog installation page can be restored after sign-in", () => {
   }
 });
 
-test("personal installer is an exact safe post-login destination", () => {
+test("the cart and personal installer are exact safe post-login destinations", () => {
+  assert.equal(getInstallReturnTo("?returnTo=%2Fcheckout"), "/checkout");
   assert.equal(getInstallReturnTo("?returnTo=%2Finstaller"), "/installer");
   for (const value of [
     "/installer/",
     "/installer?next=evil",
     "/installer#token",
+    "/checkout/?dest=evil",
+    "/checkout?order=other",
+    "/checkout#order",
   ])
     assert.equal(
       getInstallReturnTo(`?returnTo=${encodeURIComponent(value)}`),

@@ -14,6 +14,12 @@ type Order = {
   created_at: string;
   total_minor: number;
   currency: string;
+  order_items?: {
+    id: string;
+    app_name: string;
+    fulfillment_status: string;
+    installation_access: { status: string; expires_at: string } | null;
+  }[];
 };
 
 type Account = {
@@ -23,6 +29,7 @@ type Account = {
   ownerPilotStatus?: string | null;
   pilotDownload?: boolean;
   otaEnabled?: boolean;
+  paidOtaEnabled?: boolean;
   trialEnabled?: boolean;
   trialEligible?: boolean;
   trialApps?: { app_id: string; name: string; terms_version: string }[];
@@ -79,11 +86,14 @@ function AccountPanel() {
   const initialized = useRef(false);
   const [trialAccepted, setTrialAccepted] = useState(false);
   const [installLink, setInstallLink] = useState<{
+    itemId: string | null;
     url: string;
     expires: number;
   } | null>(null);
+  const [preparing, setPreparing] = useState<string | null | undefined>();
 
   async function load() {
+    setInstallLink(null);
     try {
       try {
         const recovery = await fetch("/api/account/recovery", {
@@ -330,7 +340,9 @@ function AccountPanel() {
   }
 
   async function prepareInstall(itemId: string | null) {
+    if (busy) return;
     setBusy(true);
+    setPreparing(itemId);
     setInstallLink(null);
     setMessage("");
     try {
@@ -370,7 +382,7 @@ function AccountPanel() {
         expires > Date.now() + 15 * 60 * 1000
       )
         throw new Error("Unavailable");
-      setInstallLink({ url: data.installUrl, expires });
+      setInstallLink({ itemId, url: data.installUrl, expires });
       if (itemId === null)
         setMessage("Манифест подготовлен. Подтвердите установку iOS.");
     } catch {
@@ -380,8 +392,41 @@ function AccountPanel() {
           : "Установка пока недоступна. Проверьте право на приложение и попробуйте ещё раз.",
       );
     } finally {
+      setPreparing(undefined);
       setBusy(false);
     }
+  }
+
+  function installControl(itemId: string | null) {
+    if (installLink?.itemId !== itemId) {
+      return (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => prepareInstall(itemId)}
+        >
+          {preparing === itemId
+            ? "Готовим установку…"
+            : "Подготовить установку"}
+        </button>
+      );
+    }
+    return (
+      <a
+        className="button button-primary"
+        href={installLink.url}
+        rel="noreferrer"
+        onClick={(event) => {
+          if (installLink.expires <= Date.now()) {
+            event.preventDefault();
+            setInstallLink(null);
+            setMessage("Срок ссылки истёк. Подготовьте установку повторно.");
+          }
+        }}
+      >
+        Установить
+      </a>
+    );
   }
 
   async function logout() {
@@ -413,7 +458,13 @@ function AccountPanel() {
         {returnTo && (
           <p>
             {account ? (
-              <Link href={returnTo}>Вернуться к установке приложения</Link>
+              <Link href={returnTo}>
+                {returnTo === "/checkout"
+                  ? "Вернуться к заказу"
+                  : "Вернуться к установке приложения"}
+              </Link>
+            ) : returnTo === "/checkout" ? (
+              "После входа откроется ваш заказ."
             ) : (
               "После входа откроется выбранное приложение."
             )}
@@ -503,31 +554,7 @@ function AccountPanel() {
                   Откройте Safari на iPhone. Установка доступна только для
                   разрешённой подписанной сборки.
                 </span>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => prepareInstall(account.trial[0].order_item_id)}
-                >
-                  {busy ? "Готовим установку…" : "Подготовить установку"}
-                </button>
-                {installLink && (
-                  <a
-                    className="button button-primary"
-                    href={installLink.url}
-                    onClick={(event) => {
-                      if (installLink.expires <= Date.now()) {
-                        event.preventDefault();
-                        setInstallLink(null);
-                        setMessage(
-                          "Срок ссылки истёк. Подготовьте установку повторно.",
-                        );
-                      }
-                    }}
-                    rel="noreferrer"
-                  >
-                    Установить
-                  </a>
-                )}
+                {installControl(account.trial[0].order_item_id)}
               </article>
             )}
             {account.ownerPilotStatus && (
@@ -539,32 +566,7 @@ function AccountPanel() {
                     : `Диагностика: ${account.ownerPilotStatus}`}
                 </span>
                 <span>Проверка подписи и установка выполняются отдельно.</span>
-                {!installLink ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => prepareInstall(null)}
-                  >
-                    {busy ? "Готовим установку…" : "Подготовить установку"}
-                  </button>
-                ) : (
-                  <a
-                    className="button button-primary"
-                    href={installLink.url}
-                    rel="noreferrer"
-                    onClick={(event) => {
-                      if (installLink.expires <= Date.now()) {
-                        event.preventDefault();
-                        setInstallLink(null);
-                        setMessage(
-                          "Ссылка истекла. Подготовьте установку повторно.",
-                        );
-                      }
-                    }}
-                  >
-                    Установить
-                  </a>
-                )}
+                {installControl(null)}
               </article>
             )}
             {account.pilotDownload === true && (
@@ -602,6 +604,42 @@ function AccountPanel() {
                     currency: order.currency,
                   }).format(order.total_minor / 100)}
                 </span>
+                {order.kind === "purchase" &&
+                  order.status === "pending_payment" && (
+                    <Link
+                      className="button button-secondary"
+                      href={`/checkout?order=${encodeURIComponent(order.id)}`}
+                    >
+                      Проверить оплату
+                    </Link>
+                  )}
+                {order.kind === "purchase" &&
+                  order.order_items?.map((item) => {
+                    const access = item.installation_access;
+                    const paid =
+                      order.status === "paid" ||
+                      order.status === "partially_refunded";
+                    const active =
+                      item.fulfillment_status === "available" &&
+                      access?.status === "active" &&
+                      Date.parse(access.expires_at) > Date.now();
+                    return (
+                      <div className="account-purchase" key={item.id}>
+                        <strong>{item.app_name}</strong>
+                        {paid &&
+                          (active && account.paidOtaEnabled ? (
+                            installControl(item.id)
+                          ) : (
+                            <span>
+                              {access &&
+                              Date.parse(access.expires_at) <= Date.now()
+                                ? "Срок доступа истёк."
+                                : "Установка пока недоступна. Для обращения в поддержку укажите номер заказа."}
+                            </span>
+                          ))}
+                      </div>
+                    );
+                  })}
               </article>
             ))}
             <button type="button" disabled={busy} onClick={logout}>

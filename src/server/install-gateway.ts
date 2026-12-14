@@ -9,6 +9,7 @@ import {
 import { isOpaqueToken } from "@/server/install-grants";
 import { installationUnavailable } from "@/server/install-unavailable";
 import { getOwnerInstallStatus } from "@/server/owner-install-status";
+import { storePostOrigin, storeRequestOrigin } from "@/server/store-origin";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
@@ -22,12 +23,11 @@ function config() {
   const key = process.env.TAPLI_SUPABASE_PUBLISHABLE_KEY;
   const origin = process.env.TAPLI_PUBLIC_ORIGIN;
   const pilot = process.env.TAPLI_OWNER_OTA_ENABLED === "true";
-  const production =
-    process.env.TAPLI_OTA_ENABLED === "true" &&
-    process.env.TAPLI_TRIAL_ENABLED === "true";
+  // Stopping new sales must not strand an existing paid entitlement.
+  // Trial and purchase rights are checked independently by the OTA RPC.
+  const production = process.env.TAPLI_OTA_ENABLED === "true";
   if (
     pilot === production ||
-    (pilot && process.env.TAPLI_OTA_ENABLED === "true") ||
     (pilot && process.env.TAPLI_TRIAL_ENABLED === "true") ||
     process.env.TAPLI_AUTH_ENABLED !== "true" ||
     !url ||
@@ -102,8 +102,9 @@ export async function pilotStatus(request: NextRequest) {
 export async function createSession(request: NextRequest) {
   const cfg = config();
   if (!cfg) return installationUnavailable();
+  const origin = storePostOrigin(request, cfg.origin);
   if (
-    request.headers.get("origin") !== cfg.origin ||
+    !origin ||
     !request.headers.get("content-type")?.startsWith("application/json")
   )
     return denied();
@@ -186,7 +187,7 @@ export async function createSession(request: NextRequest) {
       return denied();
     return Response.json(
       {
-        installUrl: makeInstallUrl(cfg.origin, data.manifestTicket),
+        installUrl: makeInstallUrl(origin, data.manifestTicket),
         expiresAt: data.expiresAt,
       },
       { headers },
@@ -225,10 +226,11 @@ export async function serveAsset(
     if (scope === "manifest") {
       if (!result.ok) return denied(head);
       const data = await result.json();
+      const origin = storeRequestOrigin(request, cfg.origin) ?? cfg.origin;
       const manifest = buildInstallManifest(
         data,
-        makePackageUrl(cfg.origin, data.downloadTicket),
-        cfg.origin,
+        makePackageUrl(origin, data.downloadTicket),
+        origin,
       );
       return new Response(head ? null : manifest, {
         headers: {

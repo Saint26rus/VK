@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
       const user = await auth.json();
       if (user.role !== "authenticated" || user.is_anonymous !== false ||
           typeof user.id !== "string" || !uuid.test(user.id) || !user.email_confirmed_at) return denied();
-      const sourceResult = await rpc("tapli_drive_file", { p_user_id: user.id, p_order_item_id: input.itemId });
+      const sourceResult = await rpc("tapli_ota_file", { p_user_id: user.id, p_order_item_id: input.itemId });
       if (!sourceResult.ok) return denied();
       const sources = await sourceResult.json();
       reader ??= createDriveReader(readDriveConfig(name => Deno.env.get(name)));
