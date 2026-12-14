@@ -271,6 +271,11 @@ export function mountCinematicScene(
       pointerY = 0,
       animationTime = 0;
     let previousFrame: number | null = null;
+    // Keep quality changes infrequent and one-way for this scene. Resizing
+    // the drawing buffer on every slow frame would create another hitch.
+    let qualityScale = 1;
+    let measuredFrames = 0;
+    let slowFrames = 0;
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointerQuery = window.matchMedia(
       "(hover: hover) and (pointer: fine)",
@@ -633,6 +638,27 @@ export function mountCinematicScene(
       if (disposed || lost || !visible || document.hidden || paused()) return;
       sceneProgress();
       const elapsed = frameSeconds(previousFrame, time);
+      if (
+        mobileQuery.matches &&
+        previousFrame !== null &&
+        qualityScale > 0.65
+      ) {
+        const interval = time - previousFrame;
+        // Ignore a resumed tab or a debugger pause, not ordinary slow frames.
+        if (interval > 0 && interval < 250) {
+          measuredFrames++;
+          if (interval > 25) slowFrames++;
+          if (measuredFrames >= 40) {
+            if (slowFrames >= 18) {
+              const nextScale = Math.max(0.65, qualityScale * 0.8);
+              pixelRatio *= nextScale / qualityScale;
+              qualityScale = nextScale;
+              renderer.setDrawingBufferSize(width, height, pixelRatio);
+            }
+            measuredFrames = slowFrames = 0;
+          }
+        }
+      }
       previousFrame = time;
       compose(elapsed);
       if (!lost) frame = requestAnimationFrame(tick);
@@ -642,6 +668,7 @@ export function mountCinematicScene(
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       previousFrame = null;
+      measuredFrames = slowFrames = 0;
       scrollDirty = true;
       if (!visible || document.hidden || paused()) pointerX = pointerY = 0;
       if (
@@ -667,12 +694,19 @@ export function mountCinematicScene(
       // Bound the fragment workload on large and high-DPI screens. Preserve
       // the full-resolution screen texture and prioritize the main product.
       const area = rect.width * rect.height;
-      const budget = backdrop ? 600_000 : 1_300_000;
-      const ratio = Math.min(
-        window.devicePixelRatio || 1,
-        narrow ? 2 : 1.75,
-        Math.sqrt(budget / Math.max(1, area)),
-      );
+      const budget = backdrop
+        ? narrow
+          ? 400_000
+          : 600_000
+        : narrow
+          ? 800_000
+          : 1_300_000;
+      const ratio =
+        Math.min(
+          window.devicePixelRatio || 1,
+          narrow ? 1.65 : 1.75,
+          Math.sqrt(budget / Math.max(1, area)),
+        ) * (narrow ? qualityScale : 1);
       if (
         width === rect.width &&
         height === rect.height &&
@@ -710,30 +744,23 @@ export function mountCinematicScene(
       camera.updateProjectionMatrix();
       scrollDirty = true;
       if (warmed && visible && !document.hidden && !lost && !disposed) {
-        if (frame) compose(0);
-        else activity();
+        // A running animation will render the resized buffer on its next
+        // frame. Do not spend a second draw during Safari's toolbar resize.
+        if (!frame) activity();
       }
     }
 
     function pointer(event: PointerEvent) {
       if (
         paused() ||
-        (!pointerQuery.matches && event.pointerType !== "touch") ||
+        !pointerQuery.matches ||
+        event.pointerType === "touch" ||
         !visible
       )
         return;
       const rect = host.getBoundingClientRect();
-      if (event.pointerType === "touch") {
-        // Observe native swipes without owning a gesture or preventing scroll.
-        if (
-          event.clientY < rect.top ||
-          event.clientY > rect.bottom ||
-          event.clientX < rect.left ||
-          event.clientX > rect.right ||
-          backdrop
-        )
-          return;
-      }
+      // On touchscreens native scroll is the only camera input. Combining
+      // finger tilt with scroll depth caused competing motion during swipes.
       pointerX = THREE.MathUtils.clamp(
         ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2,
         -1,
@@ -747,9 +774,6 @@ export function mountCinematicScene(
     }
     const leave = () => {
       pointerX = pointerY = 0;
-    };
-    const releaseTouch = (event: PointerEvent) => {
-      if (event.pointerType === "touch") leave();
     };
     const contextLost = (event: Event) => {
       event.preventDefault();
@@ -773,8 +797,6 @@ export function mountCinematicScene(
     window.addEventListener("pointermove", pointer, { passive: true });
     window.addEventListener("pointerleave", leave);
     window.addEventListener("pointerdown", pointer, { passive: true });
-    window.addEventListener("pointerup", releaseTouch, { passive: true });
-    window.addEventListener("pointercancel", releaseTouch, { passive: true });
     window.addEventListener("blur", leave, { passive: true });
     window.addEventListener("tapli:motion-change", activity);
     document.addEventListener("visibilitychange", activity);
@@ -791,8 +813,6 @@ export function mountCinematicScene(
       window.removeEventListener("pointermove", pointer);
       window.removeEventListener("pointerleave", leave);
       window.removeEventListener("pointerdown", pointer);
-      window.removeEventListener("pointerup", releaseTouch);
-      window.removeEventListener("pointercancel", releaseTouch);
       window.removeEventListener("blur", leave);
       window.removeEventListener("tapli:motion-change", activity);
       document.removeEventListener("visibilitychange", activity);
