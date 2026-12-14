@@ -199,3 +199,33 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){
   .trio .popular-app:hover,.trio .popular-app:focus-visible{transform:none}
 }
+
+/* Continuous document scroll; only artwork moves independently. */
+.chapter{min-height:0;overflow:clip;overflow-clip-margin:0}
+.frame{position:relative;top:auto}
+.bar{background:#080914f5;backdrop-filter:none}
+.bar::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:linear-gradient(90deg,#e295aa,#8b8cfb 57%,#79d2bf);transform:scaleX(var(--scroll,0));transform-origin:left center;pointer-events:none}
+.stage{--motion:0;--fan:1;--lag-a:0;--lag-b:0;--lag-c:0}
+.stage.in-motion .object,.stage.in-motion .plate,.stage.in-motion .popular-app{will-change:transform}
+.intro .photo-phone.phone-18{transform:translate3d(calc(var(--motion)*24px),calc(var(--motion)*-31px),0) rotateY(calc(-8deg + var(--motion)*26deg)) rotateX(calc(2deg - var(--motion)*10deg)) rotateZ(calc(-5deg + var(--motion)*11deg))}
+.intro .hero-light{filter:none;opacity:calc(.75 + var(--fan)*.25);transform:translate3d(calc(var(--motion)*-21px),0,0)}
+.deck{transform:translate3d(calc(var(--motion)*-18px),calc(var(--motion)*-22px),0) rotateY(calc(-18deg + var(--motion)*23deg)) rotateX(calc(11deg + var(--motion)*9deg)) rotateZ(calc(-8deg + var(--motion)*12deg))}
+.plate-one{transform:translate3d(calc(-1% - var(--fan)*7%),0,20px) rotateZ(calc(var(--fan)*-3deg))}
+.plate-two{transform:translate3d(calc(var(--fan)*3%),calc(72% + var(--fan)*52%),55px)}
+.plate-three{transform:translate3d(calc(3% + var(--fan)*9%),calc(145% + var(--fan)*103%),90px) rotateZ(calc(var(--fan)*3deg))}
+.trio .popular-app{--lag:var(--lag-a);transform:translate3d(calc(var(--lag)*26px),calc(var(--lag)*-9px),0);transition:background .18s}
+.trio .popular-app:nth-child(2){--lag:var(--lag-b)}
+.trio .popular-app:nth-child(3){--lag:var(--lag-c)}
+.trio .popular-app:hover{transform:translate3d(calc(var(--lag)*26px + 2px),calc(var(--lag)*-9px),0)}
+.trio .popular-app:focus-visible{transform:none}
+@media(max-width:760px){
+  .intro .photo-phone.phone-18{transform:translate3d(calc(var(--motion)*12px),calc(var(--motion)*-17px),0) rotateY(calc(-8deg + var(--motion)*25deg)) rotateX(calc(2deg - var(--motion)*9deg)) rotateZ(calc(-5deg + var(--motion)*10deg))}
+  .popular-apps.trio{width:min(92%,360px)}
+  .trio .popular-app{transform:translate3d(calc(var(--lag)*13px),0,0)}
+  .trio .popular-app:hover,.trio .popular-app:focus-visible{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .bar::after{display:none}
+  .stage.in-motion .object,.stage.in-motion .plate,.stage.in-motion .popular-app{will-change:auto}
+  .trio .popular-app,.trio .popular-app:hover,.trio .popular-app:focus-visible{transform:none;transition:none}
+}
