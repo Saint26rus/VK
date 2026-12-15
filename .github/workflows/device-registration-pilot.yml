@@ -1,0 +1,21 @@
+name: Device registration pilot checks
+on:
+  push:
+    branches:
+      - tapli/device-registration-pilot
+  pull_request:
+    branches:
+      - codex/applo-store
+permissions:
+  contents: read
+jobs:
+  synthetic-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: openssl version
+      - run: node --experimental-strip-types scripts/test-device-registration-pilot.mjs
