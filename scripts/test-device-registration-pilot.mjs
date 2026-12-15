@@ -21,31 +21,54 @@ try {
   delete process.env.TAPLI_DEVICE_PILOT_KEY;
   assert.equal((await GET(request())).status, 404);
   process.env.TAPLI_DEVICE_PILOT_KEY = key;
-  assert.equal((await GET(request("", { headers: { host: "other.example" } }))).status, 404);
+  assert.equal(
+    (await GET(request("", { headers: { host: "other.example" } }))).status,
+    404,
+  );
   assert.equal((await POST(form({ key }))).status, 403);
-  assert.equal((await POST(form({ key, consent: "yes" }, "https://other.example"))).status, 403);
-  assert.equal((await POST(form({ key: "wrong", consent: "yes" }))).status, 403);
+  assert.equal(
+    (await POST(form({ key, consent: "yes" }, "https://other.example"))).status,
+    403,
+  );
+  assert.equal(
+    (await POST(form({ key: "wrong", consent: "yes" }))).status,
+    403,
+  );
   const started = await POST(form({ key, consent: "yes" }));
   assert.equal(started.status, 303);
   const setCookie = started.headers.get("set-cookie");
   assert.match(setCookie, /HttpOnly; SameSite=Lax/);
   const cookie = setCookie.split(";")[0];
-  const downloaded = await GET(request("?step=profile", { headers: { cookie } }));
+  const downloaded = await GET(
+    request("?step=profile", { headers: { cookie } }),
+  );
   assert.equal(downloaded.status, 200);
-  assert.equal(downloaded.headers.get("content-type"), "application/x-apple-aspen-config");
+  assert.equal(
+    downloaded.headers.get("content-type"),
+    "application/x-apple-aspen-config",
+  );
   const xml = await downloaded.text();
   assert.match(xml, /<key>PayloadType<\/key><string>Profile Service<\/string>/);
-  assert.match(xml, /<key>DeviceAttributes<\/key><array><string>UDID<\/string><\/array>/);
-  assert.doesNotMatch(xml, /<string>(IMEI|SERIAL|PRODUCT|VERSION|DEVICE_NAME)<\/string>/);
+  assert.match(
+    xml,
+    /<key>DeviceAttributes<\/key><array><string>UDID<\/string><\/array>/,
+  );
+  assert.doesNotMatch(
+    xml,
+    /<string>(IMEI|SERIAL|PRODUCT|VERSION|DEVICE_NAME)<\/string>/,
+  );
   const nonce = xml.match(/nonce=([a-f0-9]{64})/)[1];
   const challenge = xml.match(/<key>Challenge<\/key><string>([a-f0-9]{64})/)[1];
   assert.notEqual(nonce, challenge);
   assert.equal((await GET(request("?step=profile"))).status, 410);
-  const callback = (body, id = nonce) => POST(request("?step=callback&nonce=" + id, {
-    method: "POST",
-    headers: { "content-type": "application/pkcs7-signature" },
-    body,
-  }));
+  const callback = (body, id = nonce) =>
+    POST(
+      request("?step=callback&nonce=" + id, {
+        method: "POST",
+        headers: { "content-type": "application/pkcs7-signature" },
+        body,
+      }),
+    );
   assert.equal((await callback("not CMS")).status, 400);
   assert.equal((await callback("not CMS", "1".repeat(64))).status, 410);
   assert.equal((await callback(Buffer.alloc(65537))).status, 400);
@@ -53,12 +76,49 @@ try {
   const cert = join(dir, "cert.pem");
   const privateKey = join(dir, "key.pem");
   const file = join(dir, "attributes.plist");
-  execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=Tapli Synthetic Test", "-keyout", privateKey, "-out", cert], { stdio: "ignore" });
+  execFileSync(
+    "openssl",
+    [
+      "req",
+      "-x509",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-days",
+      "1",
+      "-subj",
+      "/CN=Tapli Synthetic Test",
+      "-keyout",
+      privateKey,
+      "-out",
+      cert,
+    ],
+    { stdio: "ignore" },
+  );
   const syntheticUdid = "01234567-0123456789ABCDEF";
   const signed = (token) => {
-    writeFileSync(file, '<?xml version="1.0"?><plist version="1.0"><dict><key>UDID</key><string>' +
-      syntheticUdid + '</string><key>CHALLENGE</key><string>' + token + '</string></dict></plist>');
-    return execFileSync("openssl", ["cms", "-sign", "-binary", "-nodetach", "-in", file, "-signer", cert, "-inkey", privateKey, "-outform", "DER"]);
+    writeFileSync(
+      file,
+      '<?xml version="1.0"?><plist version="1.0"><dict><key>UDID</key><string>' +
+        syntheticUdid +
+        "</string><key>CHALLENGE</key><string>" +
+        token +
+        "</string></dict></plist>",
+    );
+    return execFileSync("openssl", [
+      "cms",
+      "-sign",
+      "-binary",
+      "-nodetach",
+      "-in",
+      file,
+      "-signer",
+      cert,
+      "-inkey",
+      privateKey,
+      "-outform",
+      "DER",
+    ]);
   };
   assert.equal((await callback(signed("2".repeat(64)))).status, 400);
   const result = await callback(signed(challenge));
@@ -69,8 +129,14 @@ try {
   assert.match(status, /Ответ с UDID получен/);
   assert.match(status, /принадлежность сертификата Apple не подтверждена/);
   assert.doesNotMatch(status, new RegExp(syntheticUdid));
-  assert.doesNotMatch(await (await GET(request())).text(), /Ответ с UDID получен/);
-  assert.equal((await GET(request("?step=profile", { headers: { cookie } }))).status, 410);
+  assert.doesNotMatch(
+    await (await GET(request())).text(),
+    /Ответ с UDID получен/,
+  );
+  assert.equal(
+    (await GET(request("?step=profile", { headers: { cookie } }))).status,
+    410,
+  );
   console.log("Device registration transport pilot: synthetic tests passed.");
 } finally {
   delete process.env.TAPLI_DEVICE_PILOT_KEY;
