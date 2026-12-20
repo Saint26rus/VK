@@ -15,8 +15,8 @@
 
 ## Installation prices
 
-- 16 featured selections at 299 RUB each
-- 28 other applications at 199 RUB each
+- 17 popular apps at 299 RUB each
+- 27 other applications at 199 RUB each
 
 See [the full price list](catalog-pricing.md). Existing orders retain their recorded amounts. A separate entitlement allows one free trial.
 
