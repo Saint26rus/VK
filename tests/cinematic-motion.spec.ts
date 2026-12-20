@@ -28,12 +28,18 @@ test("camera follows swipes consistently across frame rates without a resume jum
 
 test("the fallback artwork moves only while visible and follows the motion setting", async ({
   page,
+  isMobile,
 }) => {
+  if (isMobile)
+    await page.route("**/face-layer.webp", (route) => route.abort());
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const scene = page.locator(".hero .cinematic-scene");
   const photo = scene.locator(".cinematic-poster-photo-wrap");
-  await expect(scene).toHaveAttribute("data-presentation", "webgl");
+  await expect(scene).toHaveAttribute(
+    "data-presentation",
+    isMobile ? "layers" : "webgl",
+  );
   await expect(scene).toHaveAttribute("data-scene-state", "fallback", {
     timeout: 15000,
   });
@@ -125,6 +131,54 @@ test("the fallback artwork moves only while visible and follows the motion setti
       expect(pose.bottom).toBeGreaterThan(8);
     }
   }
+});
+
+test("touch scenes orbit without WebGL, video or live filters and stop offscreen", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "Touch renderer");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const scene = page.locator("#cinema-discover .cinematic-scene");
+  await scene.scrollIntoViewIfNeeded();
+  await expect(scene).toHaveAttribute("data-presentation", "layers");
+  await expect(scene).toHaveAttribute("data-scene-state", "ready");
+  await expect(scene.locator(".compact-stage")).toHaveCSS("opacity", "1");
+  await expect(
+    page.locator(".cinematic-scene :is(canvas,video,.cinema-lights svg)"),
+  ).toHaveCount(0);
+  await expect(scene.locator(".cinematic-scene-light")).toHaveCSS(
+    "filter",
+    "none",
+  );
+  const tiles = scene.locator(".compact-tile");
+  await expect(tiles).toHaveCount(7);
+  const sources = await tiles.evaluateAll((nodes) =>
+    nodes.map((node) => (node as HTMLImageElement).src),
+  );
+  expect(new Set(sources).size).toBe(7);
+  const x = async () => (await tiles.first().boundingBox())!.x;
+  const start = await x();
+  await expect
+    .poll(async () => Math.abs((await x()) - start))
+    .toBeGreaterThan(1);
+  const spoke = scene.locator(".compact-spoke").first();
+  await page.locator(".cinema-install").scrollIntoViewIfNeeded();
+  await expect(spoke).toHaveCSS("animation-play-state", "paused");
+  await scene.scrollIntoViewIfNeeded();
+  await expect(spoke).toHaveCSS("animation-play-state", "running");
+  await page
+    .getByRole("button", { name: "Остановить анимацию", exact: true })
+    .click();
+  await scene.scrollIntoViewIfNeeded();
+  await expect(spoke).toHaveCSS("animation-play-state", "paused");
+  const frozen = await x();
+  await page.waitForTimeout(300);
+  expect(await x()).toBeCloseTo(frozen, 1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(scene).toHaveAttribute("data-presentation", "still");
+  await expect(scene.locator(".compact-stage")).toHaveCount(0);
 });
 
 test("original catalog imagery has scroll depth while its purchase controls stay aligned", async ({

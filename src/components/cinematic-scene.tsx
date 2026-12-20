@@ -7,6 +7,7 @@ import {
   cinematicPhotoPosters,
 } from "@/lib/cinematic-assets";
 import { CinematicLightField } from "./cinematic-light-field";
+import { CompactScene } from "./compact-scene";
 import "./cinematic-scene.css";
 
 export type CinematicSceneVariant = "phone" | "orbit" | "installer";
@@ -23,6 +24,30 @@ export default function CinematicScene({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"poster" | "ready" | "fallback">("poster");
+  const [presentation, setPresentation] = useState<
+    "webgl" | "layers" | "still" | null
+  >(null);
+
+  // Decide before importing Three. Coarse pointers also cover landscape iPhones.
+  useEffect(() => {
+    const compact = matchMedia("(pointer: coarse), (max-width: 760px)");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const select = () =>
+      setPresentation(
+        !compact.matches
+          ? "webgl"
+          : reduced.matches || !CSS.supports("width", "1cqmin")
+            ? "still"
+            : "layers",
+      );
+    select();
+    compact.addEventListener("change", select);
+    reduced.addEventListener("change", select);
+    return () => {
+      compact.removeEventListener("change", select);
+      reduced.removeEventListener("change", select);
+    };
+  }, []);
 
   useEffect(() => {
     const element = host.current;
@@ -33,7 +58,9 @@ export default function CinematicScene({
     };
     const observer = new IntersectionObserver(
       (entries) => {
-        intersecting = entries.some((entry) => entry.isIntersecting);
+        const latest = entries[entries.length - 1];
+        intersecting =
+          latest.isIntersecting && latest.intersectionRatio >= 0.01;
         syncVisibility();
       },
       { threshold: 0.01 },
@@ -49,7 +76,11 @@ export default function CinematicScene({
 
   useEffect(() => {
     const element = host.current;
-    if (!element) return;
+    if (!element || !presentation) return;
+    if (presentation === "still") {
+      setState("fallback");
+      return;
+    }
     let disposed = false;
     let started = false;
     let release: (() => void) | undefined;
@@ -57,6 +88,14 @@ export default function CinematicScene({
     const start = () => {
       if (started || disposed) return;
       started = true;
+      if (presentation === "layers") {
+        const images =
+          element.querySelectorAll<HTMLImageElement>(".compact-stage img");
+        void Promise.all(Array.from(images, (image) => image.decode()))
+          .then(() => !disposed && setState("ready"))
+          .catch(() => !disposed && setState("fallback"));
+        return;
+      }
       void import("@/lib/cinematic-three")
         .then(async ({ mountCinematicScene, prepareCinematicArt }) => {
           if (disposed) return;
@@ -84,18 +123,24 @@ export default function CinematicScene({
       observer.disconnect();
       release?.();
     };
-  }, [variant, studio]);
+  }, [variant, studio, presentation]);
 
   return (
     <div
       ref={host}
       className={`cinematic-scene cinematic-scene-${variant} ${className}`}
       data-scene-state={state}
-      data-presentation="webgl"
+      data-presentation={presentation}
       aria-hidden="true"
     >
       <div className="cinematic-scene-light" />
-      {studio && <CinematicLightField variant={variant} />}
+      {studio && presentation && (
+        <CinematicLightField
+          variant={variant}
+          compact={presentation !== "webgl"}
+        />
+      )}
+      {presentation === "layers" && <CompactScene variant={variant} />}
       <div className="cinematic-scene-poster">
         {studio ? (
           <div className="cinematic-poster-phone-wrap cinematic-poster-photo-wrap">

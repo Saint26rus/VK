@@ -26,7 +26,7 @@ try {
   ]) {
     const page = await browser.newPage({
       viewport,
-      reducedMotion: "reduce",
+      reducedMotion: real3D && view === "mobile" ? "no-preference" : "reduce",
       deviceScaleFactor: real3D && view === "mobile" ? 2 : 1,
       isMobile: view === "mobile",
       hasTouch: view === "mobile",
@@ -52,6 +52,13 @@ try {
         await section
           .locator('.cinematic-scene[data-scene-state="ready"]')
           .waitFor({ timeout: 60000 });
+        await section
+          .locator(".cinematic-scene-poster")
+          .evaluate(async (poster) => {
+            await Promise.all(
+              poster.getAnimations().map((animation) => animation.finished),
+            );
+          });
         await page.screenshot({
           path: `${directory}/${number}-titanium-${name}-${view}.png`,
           timeout: 60000,
@@ -77,5 +84,5 @@ try {
   await browser.close();
 }
 console.log(
-  `Captured ${real3D ? "actual WebGL studio scenes" : "photographic fallback and original imagery"}.`,
+  `Captured ${real3D ? "desktop WebGL and mobile 3D layers" : "photographic fallback and original imagery"}.`,
 );

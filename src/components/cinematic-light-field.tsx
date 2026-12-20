@@ -44,10 +44,33 @@ const dust = Array.from({ length: 54 }, (_, i) => ({
 
 export function CinematicLightField({
   variant,
+  compact = false,
 }: {
   variant: CinematicSceneVariant;
+  compact?: boolean;
 }) {
   const id = useId();
+  // The mask, bloom, strands and dust are rendered together once for touch
+  // screens. Only the resulting transparent layer moves during playback.
+  if (compact) {
+    return (
+      <div className="cinema-lights cinema-lights-compact" aria-hidden="true">
+        <img
+          className={
+            variant === "orbit"
+              ? "cinema-ribbon cinema-orbits"
+              : "cinema-ribbon"
+          }
+          src={`/artwork/cinema/${variant}-glow.webp`}
+          alt=""
+          width={900}
+          height={810}
+          loading={variant === "phone" ? "eager" : "lazy"}
+          decoding="async"
+        />
+      </div>
+    );
+  }
   const lines = ribbons[variant];
   const beam = `url(#${id}-beam)`;
   const orbit = "M 50 364 a 350 145 0 1 1 700 0 a 350 145 0 1 1 -700 0 Z";

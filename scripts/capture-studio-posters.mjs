@@ -14,10 +14,9 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({
-    viewport: { width: 512, height: 1100 },
+    viewport: { width: 1200, height: 1100 },
     deviceScaleFactor: 2,
     reducedMotion: "reduce",
-    isMobile: true,
   });
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
@@ -36,8 +35,9 @@ try {
     waitUntil: "networkidle",
   });
   await page.addStyleTag({
+    // At the desktop renderer's 1.75 DPR limit this gives a 1024px buffer.
     content:
-      ".cinematic-home .cinema-chapter-stage .cinematic-scene {width:512px!important;height:512px!important} ",
+      ".cinematic-home .cinema-chapter-stage .cinematic-scene {width:585.25px!important;height:585.25px!important} ",
   });
   const captures = [];
   for (const [chapter, file] of [

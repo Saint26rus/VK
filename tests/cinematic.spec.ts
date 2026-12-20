@@ -101,16 +101,22 @@ async function disableWebGL(page: Page) {
   });
 }
 
-test("a local poster preserves the scene and navigation when WebGL is unavailable", async ({
+test("a local poster preserves the scene and navigation if the renderer fails", async ({
   page,
+  isMobile,
 }) => {
   await disableWebGL(page);
+  if (isMobile)
+    await page.route("**/face-layer.webp", (route) => route.abort());
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const scene = page.locator(".hero .cinematic-scene").first();
-  await expect(scene).toHaveAttribute("data-presentation", "webgl");
+  await expect(scene).toHaveAttribute(
+    "data-presentation",
+    isMobile ? "layers" : "webgl",
+  );
   await expect(scene).toHaveAttribute("data-scene-state", "fallback", {
     timeout: 15000,
   });
@@ -143,6 +149,7 @@ test("a local poster preserves the scene and navigation when WebGL is unavailabl
 test("all three fallback renders fit their frame and respect reduced motion", async ({
   page,
   request,
+  isMobile,
 }) => {
   await disableWebGL(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -152,7 +159,10 @@ test("all three fallback renders fit their frame and respect reduced motion", as
       `[data-cinema-chapter="${chapter}"] .cinematic-scene`,
     );
     await scene.scrollIntoViewIfNeeded();
-    await expect(scene).toHaveAttribute("data-presentation", "webgl");
+    await expect(scene).toHaveAttribute(
+      "data-presentation",
+      isMobile ? "still" : "webgl",
+    );
     await expect(scene).toHaveAttribute("data-scene-state", "fallback", {
       timeout: 15000,
     });

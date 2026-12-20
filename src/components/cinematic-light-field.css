@@ -18,18 +18,25 @@
   --glint: #f5f0ff;
   --gleam: #68ceff;
 }
-.cinema-lights svg {
+.cinema-lights-compact {
+  mask-image: none;
+  /* The mobile image already fades to transparent at its edges. */
+  --left-glow: 31%;
+  --right-glow: 30%;
+}
+.cinema-lights svg,
+.cinema-lights-compact img {
   display: block;
   width: 100%;
   height: 100%;
   background:
     radial-gradient(
-      ellipse 38% 30% at 31% 55%,
+      ellipse var(--left-glow, 38%) 30% at 31% 55%,
       color-mix(in srgb, var(--glow) 23%, transparent),
       transparent
     ),
     radial-gradient(
-      ellipse 32% 35% at 70% 41%,
+      ellipse var(--right-glow, 32%) 35% at 70% 41%,
       color-mix(in srgb, var(--gleam) 19%, transparent),
       transparent
     );

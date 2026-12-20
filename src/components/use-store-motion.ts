@@ -259,14 +259,18 @@ export function useStoreMotion(
           register();
           observer = new MutationObserver((records) => {
             if (refreshFrame) return;
-            // A 3D canvas is absolutely positioned. Mounting it does not
-            // invalidate layout or warrant a full scroll trigger refresh.
-            const layoutChanged = records.some(({ addedNodes, removedNodes }) =>
-              [...addedNodes, ...removedNodes].some(
-                (node) =>
-                  node instanceof Element &&
-                  !(node instanceof HTMLCanvasElement),
-              ),
+            // Scene layers are absolutely positioned and never change layout.
+            const layoutChanged = records.some(
+              ({ target, addedNodes, removedNodes }) =>
+                !(
+                  target instanceof Element &&
+                  target.closest(".cinematic-scene")
+                ) &&
+                [...addedNodes, ...removedNodes].some(
+                  (node) =>
+                    node instanceof Element &&
+                    !(node instanceof HTMLCanvasElement),
+                ),
             );
             if (!layoutChanged) return;
             refreshFrame = requestAnimationFrame(() => {
