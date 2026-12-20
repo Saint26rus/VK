@@ -37,8 +37,7 @@
 }
 .compact-handset,
 .compact-file,
-.compact-check,
-.compact-transfer {
+.compact-check {
   position: absolute;
 }
 .compact-handset {
@@ -130,13 +129,6 @@
 .compact-check svg {
   width: 68%;
   height: auto;
-}
-.compact-transfer {
-  left: 38%;
-  top: 46%;
-  width: 13%;
-  border-top: 0.8cqmin dotted #fbe4dc;
-  animation: compact-send 4s ease-in-out infinite;
 }
 /* Tilt the orbital plane and undo its rotation at each tile. The same
    clock and phase keep the app upright through a full revolution. */
@@ -242,24 +234,6 @@
   }
   to {
     transform: translate3d(7%, -5%, 13cqmin) rotateY(-6deg) rotateZ(5deg);
-  }
-}
-@keyframes compact-send {
-  0%,
-  65%,
-  100% {
-    opacity: 0;
-  }
-  0% {
-    transform: translate3d(0, 0, 17cqmin) rotate(-17deg);
-  }
-  20%,
-  45% {
-    opacity: 0.9;
-  }
-  65%,
-  100% {
-    transform: translate3d(140%, 2cqmin, 17cqmin) rotate(24deg);
   }
 }
 @keyframes compact-confirm {

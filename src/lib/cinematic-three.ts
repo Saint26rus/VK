@@ -287,7 +287,6 @@ export function mountCinematicScene(
     const orbitObjects: { group: THREE.Group; angle: number; phase: number }[] =
       [];
 
-    const transferPoints: THREE.Mesh[] = [];
     let fileObject: THREE.Group | undefined;
     let checkObject: THREE.Group | undefined;
 
@@ -461,19 +460,6 @@ export function mountCinematicScene(
       check.position.set(0.73, -0.48, 0.6);
       checkObject = check;
       stage.add(check);
-      Array.from({ length: 12 }, (_, i) => i).forEach((index) => {
-        const point = new THREE.Mesh(
-          new THREE.SphereGeometry(0.012 + index * 0.002, 10, 8),
-          new THREE.MeshBasicMaterial({
-            color: 0xf3ddd6,
-            transparent: true,
-            opacity: 0.6,
-          }),
-        );
-        point.position.z = 0.93;
-        transferPoints.push(point);
-        stage.add(point);
-      });
     }
 
     function sceneProgress() {
@@ -605,19 +591,6 @@ export function mountCinematicScene(
             0.122 * sin(t * 1.44),
           );
           checkObject.scale.setScalar(0.855 + 0.14 * pulse);
-          transferPoints.forEach((point, i) => {
-            const a = THREE.MathUtils.clamp((phase - 0.018 * i) / 0.52, 0, 1);
-            point.position.lerpVectors(
-              fileObject!.position,
-              checkObject!.position,
-              a,
-            );
-            point.position.z += 0.28 + 0.18 * sin(a * Math.PI);
-            point.position.y += 0.46 * sin(a * Math.PI);
-            point.scale.setScalar(0.54 + sin(a * Math.PI) * 0.82);
-            (point.material as THREE.MeshBasicMaterial).opacity =
-              sin(a * Math.PI) * 0.94;
-          });
         }
         updateFloor();
       }

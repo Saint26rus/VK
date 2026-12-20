@@ -164,8 +164,17 @@ test("touch scenes orbit without WebGL, video or live filters and stop offscreen
     .poll(async () => Math.abs((await x()) - start))
     .toBeGreaterThan(1);
   const spoke = scene.locator(".compact-spoke").first();
-  await page.locator(".cinema-install").scrollIntoViewIfNeeded();
+  const installer = page.locator(".cinema-install");
+  await installer.scrollIntoViewIfNeeded();
   await expect(spoke).toHaveCSS("animation-play-state", "paused");
+  await expect(installer.locator(".compact-check")).toHaveCSS(
+    "animation-play-state",
+    "running",
+  );
+  await expect(installer.locator(".compact-set > *")).toHaveCount(3);
+  await expect(
+    installer.locator(".compact-handset, .compact-file, .compact-check"),
+  ).toHaveCount(3);
   await scene.scrollIntoViewIfNeeded();
   await expect(spoke).toHaveCSS("animation-play-state", "running");
   await page

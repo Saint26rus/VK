@@ -54,7 +54,6 @@ export function CompactScene({ variant }: { variant: CinematicSceneVariant }) {
             <span className="compact-check">
               <Check />
             </span>
-            <span className="compact-transfer" />
           </>
         )}
       </div>
