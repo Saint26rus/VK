@@ -257,14 +257,16 @@ body.cinema-theme {
   box-shadow: 0 20px 70px #0000001a;
   color: #f0eaf5;
 }
-.cinema-theme :is(.catalog-card, .legal-document-card) {
-  transition:
-    transform 450ms var(--motion-ease),
-    border-color 350ms,
-    box-shadow 350ms;
-  transform-style: preserve-3d;
-}
 @media (hover: hover) and (pointer: fine) {
+  /* Only mouse hover tilts a card. Keeping every touch card in a separate
+     3D context can overwhelm WebKit above the animated background. */
+  .cinema-theme :is(.catalog-card, .legal-document-card) {
+    transition:
+      transform 450ms var(--motion-ease),
+      border-color 350ms,
+      box-shadow 350ms;
+    transform-style: preserve-3d;
+  }
   .cinema-theme :is(.catalog-card, .legal-document-card):hover {
     transform: perspective(1000px) rotateY(calc(var(--pointer-x, 0) * 3deg))
       rotateX(calc(var(--pointer-y, 0) * -3deg)) translateY(-6px);

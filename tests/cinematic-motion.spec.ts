@@ -183,11 +183,13 @@ test("touch scenes orbit without WebGL, video or live filters and stop offscreen
 
 test("original catalog imagery has scroll depth while its purchase controls stay aligned", async ({
   page,
+  isMobile,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/catalog");
   const card = page.locator(".catalog-card").first();
   await card.scrollIntoViewIfNeeded();
+  if (isMobile) await expect(card).toHaveCSS("transform-style", "flat");
   const icon = card.locator(".app-icon-artwork");
   await expect(icon).toHaveClass(/motion-image/);
   await expect
