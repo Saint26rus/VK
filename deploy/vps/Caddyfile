@@ -1,0 +1,14 @@
+{
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>uri delete
+			}
+		}
+	}
+}
+
+tapliapp.ru {
+	reverse_proxy app:3000
+}

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  ...(process.env.TAPLI_STANDALONE === "1" ? { output: "standalone" } : {}),
   poweredByHeader: false,
   experimental: { useTypeScriptCli: false },
   async headers() {

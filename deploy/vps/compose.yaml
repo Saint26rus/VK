@@ -1,0 +1,42 @@
+name: tapli
+
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/vps/Dockerfile
+    env_file: ${TAPLI_VPS_ENV_FILE:-../../.env.vps}
+    environment:
+      TAPLI_PUBLIC_ORIGIN: https://tapliapp.ru
+      TAPLI_INSTALLER_DIRECTORY: /var/lib/tapli/installer
+    volumes:
+      - installer:/var/lib/tapli/installer
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  caddy:
+    image: caddy:2.11-alpine
+    environment:
+      NO_PROXY: app,localhost,127.0.0.1,::1
+      no_proxy: app,localhost,127.0.0.1,::1
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  installer:
+  caddy-data:
+  caddy-config:
