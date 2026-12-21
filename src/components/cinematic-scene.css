@@ -1,0 +1,351 @@
+.cinematic-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  pointer-events: none;
+  contain: layout;
+}
+.cinematic-scene > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+.cinematic-scene[data-scene-state="ready"] > canvas {
+  opacity: 1;
+}
+.cinematic-scene-light {
+  position: absolute;
+  inset: 8% -10%;
+  background: radial-gradient(ellipse at 50% 50%, #84605322, transparent 65%);
+  filter: blur(35px);
+  z-index: -1;
+  transform-origin: 50% 60%;
+  animation: cinema-light-drift 16s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.cinematic-scene-orbit .cinematic-scene-light {
+  background: radial-gradient(ellipse, #7b798425, transparent 65%);
+}
+.cinematic-scene-installer .cinematic-scene-light {
+  background: radial-gradient(ellipse, #74768721, transparent 65%);
+}
+.cinematic-scene-poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  transition: opacity 450ms ease;
+}
+.cinematic-scene[data-scene-state="ready"] .cinematic-scene-poster {
+  opacity: 0;
+}
+.cinematic-scene[data-scene-state="fallback"] > canvas {
+  display: none;
+}
+.cinematic-poster-phone-wrap {
+  width: min(91%, 650px);
+  position: relative;
+  translate: calc(var(--pointer-x, 0) * 8px) calc(var(--pointer-y, 0) * -6px);
+  transform-origin: 60% 55%;
+  animation: cinema-poster-phone-drift 16s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.cinematic-poster-phone {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 40px 42px #0009);
+}
+.cinematic-poster-apps {
+  position: absolute;
+  left: 60%;
+  top: 32%;
+  width: 33%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 6px;
+}
+.cinematic-poster-apps img {
+  width: 100%;
+  border-radius: 25%;
+  box-shadow: 0 1px 3px #0003;
+}
+.cinematic-poster-orbit {
+  width: min(92%, 650px);
+  height: min(92%, 650px);
+  position: relative;
+  aspect-ratio: 1;
+  perspective: 1000px;
+}
+.cinematic-poster-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 27%;
+  aspect-ratio: 1;
+  color: #e8e7ff;
+  font-size: clamp(26px, 5vw, 52px);
+  font-weight: 750;
+  letter-spacing: -0.08em;
+  border: 1px solid #fff3;
+  border-radius: 30%;
+  background: linear-gradient(140deg, #7971a833, #20203166);
+  box-shadow:
+    0 20px 70px #08080d99,
+    inset 0 1px 3px #fff4;
+}
+.cinematic-poster-core > span {
+  display: none;
+}
+.cinematic-poster-orbit > img {
+  --angle: calc(var(--icon-index) * 45deg - 20deg);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 25%;
+  transform: translate(-50%, -50%) rotate(var(--angle))
+    translateX(clamp(90px, 23vw, 230px)) rotate(calc(-1 * var(--angle)));
+  box-shadow: 0 16px 30px #0006;
+  border: 1px solid #ffffff24;
+  animation: cinema-poster-orbit 36s linear infinite;
+  animation-play-state: paused;
+}
+.cinematic-poster-installer {
+  width: min(90%, 560px);
+  height: 70%;
+  position: relative;
+}
+.cinematic-poster-file {
+  position: absolute;
+  left: 5%;
+  top: 20%;
+  width: 42%;
+  aspect-ratio: 0.75;
+  background: linear-gradient(128deg, #77728596, #353043d9 35%, #191720ed);
+  box-shadow:
+    0 30px 60px #0008,
+    inset 0 1px 3px #fff4;
+  border: 1px solid #ffffff36;
+  border-radius: 18%;
+  transform: perspective(900px) rotateY(-17deg) rotateZ(-11deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #c9caff;
+  font-size: clamp(32px, 6vw, 68px);
+  overflow: hidden;
+  animation: cinema-poster-file-drift 13s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.cinematic-poster-file::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    120deg,
+    #ffffff26,
+    transparent 36% 72%,
+    #ffffff08
+  );
+  box-shadow:
+    inset 2px 1px 1px #ffffff26,
+    inset -2px -1px 1px #00000075;
+  pointer-events: none;
+}
+.cinematic-poster-file span {
+  font-size: 1.5em;
+  font-weight: 300;
+  line-height: 1;
+}
+.cinematic-poster-file strong {
+  font-size: 0.5em;
+  font-weight: 550;
+  margin-top: 20%;
+}
+.cinematic-poster-destination {
+  position: absolute;
+  right: 5%;
+  top: 5%;
+  width: 36%;
+  aspect-ratio: 0.49;
+  border: 5px solid #a692a7;
+  border-radius: 16%;
+  background: linear-gradient(145deg, #382033, #19101d);
+  transform: perspective(900px) rotateY(18deg) rotateZ(9deg);
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 30px 60px #0008,
+    inset 0 0 0 4px #0b0a12;
+  animation: cinema-poster-destination-drift 15s ease-in-out -4s infinite;
+  animation-play-state: paused;
+}
+.cinematic-poster-destination span {
+  display: grid;
+  place-items: center;
+  width: 55%;
+  aspect-ratio: 1;
+  border-radius: 28%;
+  color: #fff;
+  background: #7676df;
+  font-size: clamp(28px, 5vw, 56px);
+}
+@media (max-width: 760px) {
+  .cinematic-poster-phone-wrap {
+    width: min(98%, 450px);
+  }
+  .cinematic-poster-apps {
+    gap: 7px 4px;
+  }
+}
+.cinematic-scene[data-motion-visible="true"] .cinematic-scene-light,
+.cinematic-scene[data-motion-visible="true"]:not([data-scene-state="ready"])
+  :is(
+    .cinematic-poster-phone-wrap,
+    .cinematic-poster-orbit > img,
+    .cinematic-poster-file,
+    .cinematic-poster-destination
+  ) {
+  animation-play-state: running;
+}
+
+/* Independent image depth composes with the parent card's existing hover effect. */
+.motion-image {
+  translate: calc(var(--pointer-x, 0) * 4px)
+    calc(var(--image-scroll-y, 0px) + var(--pointer-y, 0) * 4px);
+  rotate: var(--image-scroll-turn, 0deg);
+}
+
+@keyframes cinema-light-drift {
+  0%,
+  100% {
+    transform: translate3d(-2%, 1%, 0) scale(0.98);
+    opacity: 0.64;
+  }
+  50% {
+    transform: translate3d(3%, -3%, 0) scale(1.09);
+    opacity: 1;
+  }
+}
+@keyframes cinema-poster-phone-drift {
+  0%,
+  100% {
+    transform: perspective(1100px) translate3d(0, 7px, 0) rotateX(1deg)
+      rotateY(-5deg) rotateZ(-1.3deg);
+  }
+  50% {
+    transform: perspective(1100px) translate3d(0, -11px, 0) rotateX(-1.5deg)
+      rotateY(4deg) rotateZ(1deg);
+  }
+}
+@keyframes cinema-poster-orbit {
+  from {
+    transform: translate(-50%, -50%) rotate(var(--angle))
+      translateX(clamp(90px, 23vw, 230px)) rotate(calc(-1 * var(--angle)))
+      rotateY(-8deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(calc(var(--angle) + 360deg))
+      translateX(clamp(90px, 23vw, 230px))
+      rotate(calc(-1 * var(--angle) - 360deg)) rotateY(-8deg);
+  }
+}
+@keyframes cinema-poster-file-drift {
+  0%,
+  100% {
+    transform: perspective(900px) translate3d(0, 6px, 0) rotateY(-19deg)
+      rotateZ(-11deg);
+  }
+  50% {
+    transform: perspective(900px) translate3d(0, -8px, 0) rotateY(-8deg)
+      rotateZ(-6deg);
+  }
+}
+@keyframes cinema-poster-destination-drift {
+  0%,
+  100% {
+    transform: perspective(900px) translate3d(0, -5px, 0) rotateY(19deg)
+      rotateZ(9deg);
+  }
+  50% {
+    transform: perspective(900px) translate3d(0, 7px, 0) rotateY(10deg)
+      rotateZ(5deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-poster-phone-wrap {
+    translate: none;
+  }
+  .cinematic-scene > canvas,
+  .cinematic-scene-poster {
+    transition: none;
+  }
+  .cinematic-scene
+    :is(
+      .cinematic-scene-light,
+      .cinematic-poster-phone-wrap,
+      .cinematic-poster-orbit > img,
+      .cinematic-poster-file,
+      .cinematic-poster-destination
+    ) {
+    animation: none;
+  }
+  .motion-image {
+    translate: none;
+    rotate: none;
+  }
+}
+body[data-motion-paused="true"] .cinematic-scene *,
+body[data-motion-paused="true"] .cinematic-scene *::before,
+body[data-motion-paused="true"] .cinematic-scene *::after {
+  animation-play-state: paused !important;
+}
+body[data-motion-paused="true"] .cinematic-scene > canvas,
+body[data-motion-paused="true"] .cinematic-scene-poster {
+  transition: none;
+}
+body[data-motion-paused="true"] .cinematic-poster-phone-wrap {
+  translate: none;
+}
+
+/* Still frames exported from the same studio camera with alpha. */
+.cinematic-home .cinematic-scene .cinematic-poster-photo-wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.cinematic-poster-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: contain;
+}
+@media (max-width: 760px) {
+  /* Keep the moving subject inside the safe area. Let its transparent
+     margins extend to the canvas edges so the first frame matches. */
+  .cinematic-home .cinematic-scene .cinematic-poster-photo-wrap {
+    width: 84%;
+    height: 84%;
+  }
+  .cinematic-poster-photo {
+    width: calc(100% / 0.84);
+    height: calc(100% / 0.84);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: none;
+  }
+}

@@ -1,0 +1,16 @@
+# Existing free demo: Supabase Auth/private owner delivery configured in Render.
+# Live customer checkout remains disabled. Secrets are managed in Render, not YAML.
+services:
+  - type: web
+    name: applo-store-demo
+    runtime: node
+    repo: https://github.com/Saint26rus/VK
+    branch: codex/applo-store
+    plan: free
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '24.22.3'

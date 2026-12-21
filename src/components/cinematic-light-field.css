@@ -1,0 +1,111 @@
+.cinema-lights {
+  --glow: #ff486c;
+  --glint: #ffe6d4;
+  --gleam: #ff906c;
+  position: absolute;
+  inset: 0 -7%;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 52% 50%, #000 54%, transparent 100%);
+}
+.cinematic-scene-orbit .cinema-lights {
+  --glow: #f65eaa;
+  --glint: #ffdcf1;
+  --gleam: #a699ff;
+}
+.cinematic-scene-installer .cinema-lights {
+  --glow: #8774ff;
+  --glint: #f5f0ff;
+  --gleam: #68ceff;
+}
+.cinema-lights-compact {
+  mask-image: none;
+  /* The mobile image already fades to transparent at its edges. */
+  --left-glow: 31%;
+  --right-glow: 30%;
+}
+.cinema-lights svg,
+.cinema-lights-compact img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(
+      ellipse var(--left-glow, 38%) 30% at 31% 55%,
+      color-mix(in srgb, var(--glow) 23%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse var(--right-glow, 32%) 35% at 70% 41%,
+      color-mix(in srgb, var(--gleam) 19%, transparent),
+      transparent
+    );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cinema-lights svg {
+    transform: translate3d(
+      calc(var(--pointer-x, 0) * -12px),
+      calc(
+        (var(--chapter-progress, 0) - 0.5) * 44px - var(--pointer-y, 0) * 11px
+      ),
+      0
+    );
+  }
+  .cinema-ribbon,
+  .cinema-orbits {
+    transform-origin: 50% 50%;
+    animation: cinema-sway 11s ease-in-out infinite alternate;
+  }
+  .cinema-orbits {
+    animation-duration: 8s;
+    animation-direction: alternate-reverse;
+  }
+  .cinema-pulse {
+    animation: cinema-travel 6s linear infinite;
+  }
+  .cinema-orbits .cinema-pulse {
+    animation-duration: 9s;
+    animation-direction: reverse;
+  }
+  .cinema-dust {
+    animation: cinema-float 9s ease-in-out infinite alternate;
+  }
+  .cinema-dust:last-child {
+    animation-delay: -5s;
+    animation-duration: 13s;
+    animation-direction: alternate-reverse;
+  }
+  .cinematic-scene:not([data-motion-visible="true"]) .cinema-lights * {
+    animation-play-state: paused;
+  }
+}
+.cinema-pulse {
+  stroke-dasharray: 1 5 12 4 2 476;
+  stroke-dashoffset: -160;
+}
+@keyframes cinema-sway {
+  from {
+    transform: rotate(-6deg) scaleY(0.95);
+  }
+  to {
+    transform: rotate(7deg) scaleY(1.09);
+  }
+}
+@keyframes cinema-travel {
+  to {
+    stroke-dashoffset: -1160;
+  }
+}
+@keyframes cinema-float {
+  0% {
+    transform: translate(-12px, 36px);
+    opacity: 0.4;
+  }
+  56% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(17px, -44px);
+    opacity: 0.55;
+  }
+}
